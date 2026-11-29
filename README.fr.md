@@ -129,11 +129,11 @@ Mais l'architecture n'a pas vocation à décréter que toute activité est un pr
 
 D'autres pratiques et méthodes doivent pouvoir enrichir les objets et les processus sans remettre en cause le socle :
 
-- PfM² ;
+- PfM² (gouvernance de portefeuille — squelette 29/11) ;
 - Scrum ;
 - Kanban ;
 - Lean ;
-- ITIL ;
+- ITIL / ITIL4 (pratiques — dont *IT portfolio management* — squelette 29/11) ;
 - méthodes internes ;
 - ou simplement une activité ne suivant aucun framework formalisé.
 
