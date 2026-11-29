@@ -69,16 +69,19 @@ endroit où placer les infos sur tous les projets à assister** : c'est **l'inve
 
 🔜 **WP-0045** — l'assistant propose les **méthodes à activer**. De base, il connaît :
 
-| Méthode | Usage |
-|---|---|
-| **PfM²** | gestion de **portefeuille** |
-| **PM²** | gestion de **projet** (v3.0.1 — la seule implémentée aujourd'hui dans `methode/PM2/fr/`) |
-| **PgM²** | gestion de **programmes** [À confirmer — verbatim 18/11 : « pour les projets »] |
-| **Scrum** | gestion de **produit** |
-| **ITIL** | gestion **ITSM (ESM)** |
+| Méthode | Usage | Dossier de connaissance |
+|---|---|---|
+| **PfM²** | gestion de **portefeuille** | [PfM2/fr/dossier.md](../methode/PfM2/fr/dossier.md) (squelette — WP-0067) |
+| **PM²** | gestion de **projet** (v3.0.1 — la seule implémentée aujourd'hui dans `methode/PM2/fr/`) | [PM2/fr/dossier.md](../methode/PM2/fr/dossier.md) |
+| **PgM²** | gestion de **programmes** [À confirmer — verbatim 18/11 : « pour les projets »] | [PgM2/fr/dossier.md](../methode/PgM2/fr/dossier.md) |
+| **Scrum** | gestion de **produit** | [Scrum/fr/dossier.md](../methode/Scrum/fr/dossier.md) |
+| **ITIL** | gestion **ITSM (ESM)** | [ITIL4/fr/dossier.md](../methode/ITIL4/fr/dossier.md) (squelette — WP-0067) |
 
-Aujourd'hui, l'arbo `methode/<M>/<lang>/` porte PM2/fr ; les places des autres méthodes sont
-réservées.
+**13 dossiers de connaissance** existent (29/11, WP-0068) — un par méthode,
+`methode/<M>/fr/dossier.md` (guides officiels, rôles, mise en place, artefacts, outils,
+articulations), y compris les **places réservées** (Scrum · SAFe · PRINCE2 · PMP(+PMBOK) ·
+PMFLEX · Lean · Lean6Sigma · GIH · Doc) : le dossier **précède** l'implémentation.
+Matrice de synthèse : [docs/synthese-methodes.md](synthese-methodes.md).
 
 > **Et c'est l'arbo qui décide** : une méthode existe si elle est **présente dans l'espace
 > `methode/`** (les méthodes maison comptent), **plusieurs versions** d'une même méthode sont

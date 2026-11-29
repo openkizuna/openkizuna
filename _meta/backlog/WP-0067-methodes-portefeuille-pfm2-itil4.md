@@ -36,7 +36,7 @@ phases, gates, artefacts, rôles — qui n'est **pas** celle d'un projet PM² (c
       (stratégie / budget / demande / amélioration continue) · le template par pratique
       retenue (format `DOC-*.P`/`GIH-*.P`) · version (ITIL4 2019) + convention versions
       (WP-0045)
-- [ ] **« Portefolio de l'assistant »** — trancher la nature ([À confirmer] 29/11) :
+- [ ] **« Portefolio de l'assistant »** — **TRANCHÉ 29/11 (verbatim utilisateur)** : ce n'est **pas** une « méthode maison » mais une **« méthode pour l'assistant »** = **la méthode du portefeuille de l'assistant** (PfM² + ITIL4 appliquées à CE portefeuille) — reste la forme dans `methode/` (dossier dédié [À confirmer le nom] ou extension des squelettes) :
       **méthode maison** (« marque locale » 27/11 — ex. `methode/PortefolioAssistant/fr/`)
       ou le **bénéficiaire** des 2 méthodes (le portefeuille de l'assistant tel qu'instancié
       29/11)

@@ -243,12 +243,16 @@ methode/
 ├── PM2/fr/            ← PM² français (méthode projet de référence)
 │   ├── 01 Lancement/ … 05 Cloture/   (templates PM2-01…33)
 │   ├── checklists/          (gate-RfP/RfE/RfC, role-*)
-│   └── referentiel-templates-PM2.md
+│   ├── referentiel-templates-PM2.md
+│   └── dossier.md           ← dossier de connaissance (WP-0068)
 ├── GestionImpactHumain/fr/  ← le côté humain du changement (GIH-01…07, transverse)
-├── PfM2/fr/           ← à venir : gestion du portefeuille
-├── PMFLEX/fr/         ← à venir
+├── Doc/fr/            ← la doc du produit, livrable par audience (DOC-*.P)
+├── PfM2/fr/           ← squelette : gestion du portefeuille (WP-0067)
+├── PgM2/fr/           ← place réservée : gestion de programmes
+├── ITIL4/fr/          ← squelette : pratiques IT (WP-0067)
+├── PMFLEX/fr/         ← place réservée (dossier : PMflex, BVA DE)
 ├── prosci/            ← slot « avec licence » (notice + contenu local-only, jamais poussé)
-└── (SAFe, Scrum, PRINCE2, PMP, Lean, Lean6Sigma…) ← places réservées
+└── (Scrum, SAFe, PRINCE2, PMP, Lean, Lean6Sigma…) ← places réservées
 ```
 
 ### 6.2 PM² (v3.0.1) en une ligne
@@ -277,3 +281,18 @@ bundle — c'est pour ça que le projet sync chez un tiers reste lisible.
   `.gitignore` qui empêche tout push. Tu y mets **tes propres templates** (tes notes, usage
   local) : les skills se génèrent alors **automatiquement**, comme pour toute méthode
   (WP-0040/0050).
+
+### 6.5 Les dossiers de connaissance (WP-0068)
+
+Chaque méthode a un **dossier de connaissance** : `methode/<M>/fr/dossier.md` (29/11 —
+**13/13 livrés**) : 10 sections — guides officiels (FR/EN/autres) · récap des rôles · mise
+en place · artefacts & templates · skills humaines · outils opensource · pratiques/métiers/
+compétences · sources & sites de référence · skills & MCP utiles · **liens, redondances,
+contradictions** avec les autres méthodes. Le dossier **précède l'implémentation** : une
+méthode réservée a son dossier, sans référentiel ni templates.
+
+- **Matrice de synthèse transversale** : [synthese-methodes.md](synthese-methodes.md) —
+  collisions de vocabulaire (audit 27/11), redondances d'artefacts, articulations, signaux.
+- **La famille M² du kit** : PM2 ↔ PM² (officiel v3.1) · PgM2 ↔ PM²-PgM (v1.0) · PfM2 ↔
+  PM²-PfM (v1.5) — les 3 modèles officiels sont **libres** (Commission européenne,
+  op.europa.eu) ; **PM²-Agile v3.0.1** (EN/ES/FR) = le **pont officiel PM²↔agile**.

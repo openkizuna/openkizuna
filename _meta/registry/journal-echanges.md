@@ -164,3 +164,11 @@
 - **Réponse** :
   >
 
+### 017 — WP-0068 : les dossiers PRINCE2 / PMP(+PMBOK) malgré journal 001
+- **Contexte** : journal 001 (18/11, traité) : PMBOK et PRINCE2 sont des **méthodes « non libres »** — présentées à titre d'exemple seulement, **pas à développer** dans le kit. Le 29/11 l'utilisateur tranche le périmètre des **dossiers de méthodes** (WP-0068) = « les 5 implémentées + places réservées », ce qui **inclut** PRINCE2 et PMP(+PMBOK). Position assistant : journal 001 = pas de *templates copiés* dans le kit ; un **dossier de connaissance** (résumé général + liens officiels, style **marque blanche** comme `GestionImpactHumain`) ne pose pas de problème — le dossier **précède** l'implémentation (effet WP-0045 : présence = visibilité, mais sans `referentiel*.md` pas de skills générées).
+- **Question** : cette lecture est-elle bonne — les **dossiers** PRINCE2 / PMP(+PMBOK) = connaissance générale + liens officiels **seulement**, le passage à des **templates dans le kit** restant conditionné à une décision future (licence/fork) ?
+- **Source** : session du 29/11/2026
+- **Tag** : draft
+- **Réponse** :
+  >
+
