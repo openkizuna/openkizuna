@@ -240,7 +240,7 @@ skill candidate (`ap-pm2-23…26`) + 3 checklists de rôle manquantes (`role-spo
 
 | # | Décision | Dossier source |
 |---|---|---|
-| **G1** | **PMFLEX (a)/(b)/(c)** — (a) référence seule · (b) fusion (2 temps : alignement PM²-PfM amont, puis PMflex-PfM référencé adaptation DE) · (c) référence + 2 extractions — **reco (c)** ; **bloquante pour PfM²** | PMFLEX §4.3/§10 |
+| **G1** ✅ **tranché 30/11 = (c)** | **PMFLEX (a)/(b)/(c)** → **(c) référence + 2 extractions** : (1) le **tailoring = une pratique** (dimension 5 : classification S/M/L des chantiers, 8 critères — skills candidates « Tailoring » + « S-O-S-Projektkompass » → enrichit PM2-27) · (2) le **guide PMflex Portfoliomanagement = matière d'entretien du WP-0067** (alimente le squelette PfM² sans l'écraser ; l'alignement amont se ferait sur le **PM²-PfM officiel v1.5**, pas sur l'adaptation DE). (a) fusion = duplication PM2 + dilution des contraintes 27-29/11 — écarté ; la voie (b) fusion 2 temps reste **fallback documenté** | PMFLEX §4.3/§10 · decisions 30/11 |
 | **G2** | **Journal 017 (draft)** — templates PRINCE2/PMBOK : **(a)** licence (rédaction dérivée sous licence des détenteurs) vs **(b)** marque blanche inspirée (connaissance générale + liens) | PMP §4.3/§10 · PRINCE2 §4.3 · journal 017 |
 | **G3** | **Note prosci locale** — GO pour créer la note dans le slot gitignoré `methode/prosci/` (jamais poussée) — en dernier, seulement si GO | GestionImpactHumain §10 · WP-0068 |
 | **G4** | **5 questions mode B PfM²/ITIL4** — phases/gates · catalogue (dès le départ) · rôles (owner + arbitrage) · indicateurs · pratiques `recommandé_par` — **fin des dossiers PfM2/ITIL4** | PfM2 fin · ITIL4 fin (WP-0067) |

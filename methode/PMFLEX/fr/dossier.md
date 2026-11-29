@@ -32,7 +32,8 @@ source: "session du 29/11/2026 — dossier de méthode (WP-0068) : synthèse du 
 > méthode portefeuille du kit — 3ᵉ source avec le PM²-PfM officiel UE) ; (2) le guide
 > PMflex **Agil** ↔ le dossier **Scrum** (l'adaptation **DE** du pont officiel UE **PM²-Agile
 > Guide v3.0.1** — EN/ES/FR). **Ce dossier est LA RÉFÉRENCE** pour comprendre ces 2
-> concurrences — la décision (a)/(b)/(c) du §4.3 est **bloquante** pour PfM2 (voir §10).
+> concurrences — la décision (a)/(b)/(c) du §4.3 est **tranchée le 30/11 : (c) référence
+> + 2 extractions** (décisions 30/11 — voir §10).
 
 ## 1. Guides officiels (FR/EN/autres)
 
@@ -240,8 +241,9 @@ source: "session du 29/11/2026 — dossier de méthode (WP-0068) : synthèse du 
 > (aucun artefact publié) ; (c) est **recommandé** — le plus abouti, cohérent avec WP-0045
 > (le dossier précède l'implémentation), WP-0068 (le dossier alimente sans écraser) et la
 > décision 27/11 (vocabulaire : en collision, le kit cède, la méthode garde son nom).
-> `[À confirmer]` cette trinité (a)/(b)/(c) + le découpage 2 temps de (b) par l'utilisateur
-> (sponsor).
+> **TRANCHÉ 30/11 : (c)** — référence + 2 extractions (décision utilisateur, consignée
+> `decisions.md` 30/11 — G1 de la synthèse) — casquette **sponsor**. Le découpage 2 temps
+> de (b) n'est plus applicable (voix conservée en fallback, §10).
 
 ## 5. Skills « humaines » nécessaires
 
@@ -325,8 +327,8 @@ générées, effet WP-0045).
 
 ### 9.2 Candidates
 
-> **Bloquées sur la décision (a)/(b)/(c) du §4.3** — si (c) est tranché, seules les
-> extractions ci-dessous sont envisagées (toutes `[À confirmer]`) :
+> **(c) tranché le 30/11 (G1)** — les extractions ci-dessous sont envisagées (toutes
+> `[À confirmer]` pour leur périmètre exact) :
 
 - **1 skill « Tailoring »** (l'apport unique PMflex, extraite en **pratique**) : classifier
   un chantier S/M/L (les 8 critères), choisir le pack d'artefacts adapté, proposer la revue
@@ -372,12 +374,12 @@ générées, effet WP-0045).
 > (2) les contraintes PfM2 (1 owner = décisions + budget, 1 chantier n'appartient qu'à
 > **un** portefeuille, zéro écrasement, **frontière espace perso** — jamais de scan)
 > n'existent **pas** chez le BVA ; (3) le BVA **n'a publié aucun artefact** de portefeuille
-> (seul le guide) → le kit peut devancer sur les templates. **La décision (a)/(b)/(c) du
-> §4.3 est BLOQUANTE pour PfM2** : si (b) fusion, elle se joue **en 2 temps** (1) alignement
-> sur le **PM²-PfM officiel** (l'amont), (2) PMflex-PfM référencé comme **adaptation DE** —
-> PfM2 devient la **marque locale** du kit (le flux hérite de PM²-PfM, les contraintes
-> 27-29/11 restent) ; si (a) ou (c), PfM2 garde son identité complète et consomme le guide
-> PMflex PfM en **matière d'entretien** (WP-0067).
+> (seul le guide) → le kit peut devancer sur les templates. **Décision tranchée 30/11 :
+> (c) référence + 2 extractions (G1)** — le risque de blocage est levé : PfM2 garde son
+> identité complète et consomme le guide PMflex PfM en **matière d'entretien** (WP-0067) ;
+> l'alignement amont éventuel se ferait sur le **PM²-PfM officiel v1.5** (pas sur
+> l'adaptation DE). La voie (b) fusion (2 temps : alignement amont → PMflex-PfM référencé
+> **adaptation DE**) reste **fallback documenté**.
 >
 > **PMFLEX ↔ Scrum (concurrent direct sur le pont)** — **hiérarchie en 2 niveaux**
 > (input session « dossier PM2 ») : le **pont officiel** PM²↔agile = le **PM²-Agile Guide
