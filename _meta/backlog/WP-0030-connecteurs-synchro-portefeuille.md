@@ -31,4 +31,5 @@ gestion « master »** d'un portefeuille (pointé dans WP-0029). La synchro est 
 
 ## Notes
 - Dépend de WP-0029 (le pointeur « master »).
-- Série « portefeuille » (WP-0028 → 0032).
+- **29/11** : le « lieu master » prend la sémantique de l'**owner** du chantier (décisions + budget, unique) — les connecteurs de synchro visent donc **l'owner** ; l'identification (pour information) dans les autres portefeuilles reste hors synchro.
+- Série « portefeuille » (WP-0028 → 0032) · voir **WP-0066** (portefeuille général au démarrage).

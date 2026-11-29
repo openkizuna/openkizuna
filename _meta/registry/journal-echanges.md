@@ -76,3 +76,91 @@
 - **Réponse** :
   >
 
+### 006 — WP-0059 : emplacement du brouillon démo
+- **Contexte** : WP-0059 — la démo « Portail de réservation de salles » (échine 9 actes + cartes open-world) est brouillonnée le 27/11 dans `docs/guide/cas-usage-a-experimenter/brouillon-demo-cartes.md` (v2). L'emplantement final de la section « Cas d'usage à expérimenter » reste à trancher (guide §3 vs doc dédiée).
+- **Question** : est-ce que le brouillon de la démo est à son **bon emplacement** (`docs/guide/cas-usage-a-experimenter/`), ou doit-il vivre ailleurs (espace `DOC-*.P` du produit, `methode/`…) ?
+- **Source** : session du 27/11/2026
+- **Tag** : traité
+- **Réponse** :
+  > oui, mais « cas d'usage à expérimenter » est **remplacé par chaque cas** — le nom générique sert de placeholder ; dans `docs/guides/[rep par guide]/`, le répertoire porte le **nom du cas** (ex. le cas démo → `docs/guides/demo/reservation-salles/`) — *amendé 27/11 par l'utilisateur : `docs/guide/` → `docs/guides/`, avec un niveau `demo/` au-dessus du nom du cas*
+
+### 007 — WP-0059 : les actes 0–1 (amont) sont-ils dans le kit ?
+- **Contexte** : WP-0059 — l'échine de la démo commence AVANT le RfP : **acte 0** (collecter ce qu'on a en tête / en documents) et **acte 1** (premier tri → pitch pour trouver un sponsor). Or aujourd'hui le kit démarre au `assistant new` + remplissage PM2-01 : la « pré-session » amont (sans projet créé, vue portefeuille) n'est pas un mode du kit. Position assistant : soit on joue la démo à partir de la carte 0 (qui simule l'amont), soit c'est un **gap à documenter** (le kit sait-il accompagner un pré-projet ?).
+- **Question** : les **actes 0–1 (amont, pré-projet)** font-ils partie du kit / de la démo — ou la démo démarre-t-elle à l'initialisation (acte 5) ?
+- **Source** : session du 27/11/2026
+- **Tag** : traité
+- **Réponse** :
+  > actes 0 et 1 **super important dans le kit** — l'amont (collecte → tri → pitch) est un mode à part entière du kit, pas un préambule hors périmètre
+
+### 008 — WP-0059 : qui déclenche `assistant new` pendant la démo ?
+- **Contexte** : WP-0059, acte 5 (« on peut passer en initialisation selon PM² »). La commande `assistant new <nom>` est **humaine** (PS/bash) — l'agent opencode ne la déclenche pas lui-même aujourd'hui. Or dans la démo, l'échéancier idéal est : le public dit « on passe en initialisation » → **l'agent crée le projet** → on remplit.
+- **Question** : pendant la démo, `assistant new` est-il déclenché **par l'humain** ou **par l'agent** — et si l'agent : est-ce un **candidat WP** à tracer (agent autorisé à exécuter `new`/`add`) ?
+- **Source** : session du 27/11/2026
+- **Tag** : traité
+- **Réponse** :
+  > **oui WP => new** — tracer un WP : l'agent déclenche `assistant new` lui-même (démo = le public dit « on passe en initialisation » → l'agent crée le projet → on remplit)
+
+### 009 — WP-0059 : forme de la version PowerPoint (ODP)
+- **Contexte** : WP-0059 — 3 versions du guide tranchées le 27/11 : MD manuel · MD prompt+contenu (démo) · **PowerPoint (format OpenOffice/ODP)**. La version ODP n'a pas encore de brouillon.
+- **Question** : la version **PowerPoint** est-elle une **présentation statique** (les 9 actes + les cartes, projetée) ou une **trame d'animation** (1 slide = 1 acte, le démoeur alterne slide et session opencode) ? Et qui la produit — l'utilisateur ou l'IA (outils ODP disponibles : LibreOffice headless ?) ?
+- **Source** : session du 27/11/2026
+- **Tag** : traité
+- **Réponse** :
+  > **un slide = une étape, une section = un step** — la trame suit l'échine 1:1 (la structure MD/ODP est alignée : chaque section MD = 1 slide ODP)
+
+### 010 — Nom du repo / répertoire (sans « PROJET »)
+- **Contexte** : décision 27/11 — opération de renommage complète : le mot « PROJET » sort du **nom du repo git et du répertoire** du kit (`assistant-projet-pm2` → ?). « chantier » **rejeté** par l'utilisateur pour le nom du repo. Contexte plus large : l'outil doit rester **ouvert** — « projet » n'est qu'un contexte parmi d'autres (portefeuille, kit, feedback) ; direction actée = l'outil est nommé **neutre** (`assistant`), le vocabulaire du type de chantier vient de la **méthode active** ; candidat évoqué par l'utilisateur : « gestionnaire d'activité avec méthodo ».
+- **Question** : quel **nom** pour le repo git + le répertoire (et l'outil) sans « PROJET » — et quel terme générique neutre utiliser **dans la doc** pour un « chantier » (« chantier » rejeté pour le nom du repo, mais l'est-il aussi pour la doc ?)
+- **Source** : session du 27/11/2026
+- **Tag** : draft
+- **Réponse** :
+  >
+
+### 011 — Poule / œuf : projet-générique et portefeuille
+- **Contexte** : méthode blanche « projet-générique » (défaut du contexte projet) et portefeuille PfM² (défaut du contexte portefeuille) — l'utilisateur a du mal (27/11) : « la poule ou l'œuf, j'ai du mal à faire portefeuille sans projet, et projet sans portefeuille ».
+- **Question** : **comment concevoir les deux ensemble** — quel est le point d'entrée de la conception (portefeuille → projet, ou l'inverse, ou ni l'un ni l'autre d'abord) — et la méthode blanche « projet-générique » existe-t-elle seulement comme base du renommage, ou faut-il vraiment **l'écrire** (baseline minimale + exemple de format de marque blanche) ?
+- **Source** : session du 27/11/2026
+- **Tag** : draft
+- **Réponse** :
+  >
+
+### 012 — Les 3 alternatives de surface pour les utilisateurs de l'assistant
+- **Contexte** : question du 28/11 (« l'assistant est-il mieux en opencode seul, dans VS Code ouvert dans le projet, ou dans Obsidian — en fait les 3 devraient fonctionner ») — réponse assistant : ce ne sont pas 3 alternatives symétriques mais **2 axes** (surface × coffre) : opencode seul (l'agent EST l'interface) · VS Code (héberge opencode, habitat de l'agent développement) · Obsidian (coffre, l'agent tourne **à côté**). Le 29/11 l'utilisateur précise : « je dis que ce sont **3 alternatives pour ceux qui utiliseront l'assistant** » — la question est de **conception / onboarding du kit**, pas de session perso. Constat : `docs/comment-commencer.md` n'a pas d'étape « choisis ta surface » — opencode y est proposé (✅ / 🔜 WP-0043), Obsidian reste en doc d'installation ; les 3 alternatives n'ont jamais été présentées comme **un choix par profil** (défaut = opencode seul, le plus résilient — dégradation WP-0026).
+- **Question** : comment présenter les 3 alternatives de surface (opencode seul / VS Code / Obsidian) aux utilisateurs de l'assistant — comme un **choix d'onboarding par profil** (défaut = opencode seul) ?
+- **Source** : session du 28-29/11/2026
+- **Tag** : draft
+- **Réponse** :
+  >
+
+### 013 — Portefeuille général : qui le crée et où
+- **Contexte** : décision 29/11 — le portefeuille général local est vérifié/créé **au démarrage** de l'assistant (1ʳᵉ action), **dossier à part du kit**, chantier lui-même (le premier créé). Périmètre WP-0066.
+- **Question** : **qui** le crée — le **moteur natif** (au bootstrap / à la 1ʳᵉ `new`) ou **l'agent** ? Et **où** le dossier général (config machine ? une racine dédiée ?) ?
+- **Source** : session du 29/11/2026
+- **Tag** : draft
+- **Réponse** :
+  >
+
+### 014 — Portefeuille général : l'enregistrement de l'appartenance
+- **Contexte** : décision 29/11 — 1 portefeuille **owner** (décisions + budget) + **N identifiés** (pour information). Le « master » de WP-0029 prend cette sémantique.
+- **Question** : quel **format d'enregistrement** — `master:` (= owner) dans le **frontmatter du chantier** + liste d'**identification** dans la fiche des autres portefeuilles ? (déclinaison : le chantier porte l'owner, les portefeuilles portent les identifiés ?)
+- **Source** : session du 29/11/2026
+- **Tag** : draft
+- **Réponse** :
+  >
+
+### 015 — Le kit lui-même est-il dans le portefeuille général ?
+- **Contexte** : décision 29/11 — le portefeuille général est « le premier chantier créé » ; l'inception du kit est aussi un chantier assisté.
+- **Question** : le **kit** (le projet assistant) est-il aussi **placé** dans le portefeuille général, ou reste-t-il un chantier **hors portefeuille** (hors arbitrage) ?
+- **Source** : session du 29/11/2026
+- **Tag** : draft
+- **Réponse** :
+  >
+
+### 016 — Forme de la pédagogie « équipe de décision »
+- **Contexte** : décision 29/11 — sur petit projet / portefeuille personnel, on fait l'exercice de gouvernance **pédagogiquement** : beaucoup de chantiers en cours + nécessité de faire des choix (comme une équipe de décision d'entreprise).
+- **Question** : quelle **forme** — un **flag à la création** du portefeuille / chantier (« mode pédagogie » activant la simulation), ou un **scénario de démo** tracé à part (voisin de WP-0059, cas « facile solo ») ?
+- **Source** : session du 29/11/2026
+- **Tag** : draft
+- **Réponse** :
+  >
+

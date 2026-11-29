@@ -9,7 +9,7 @@ sp_id: ""
 op_id: ""
 source: "session du 09/11 — plaidoyer utilisateur (verbatim) : « si je cumule ces différents rôles, je suis "obligé" de clarifier à chaque fois avec quelle casquette je parle. (ou de confirmer ce qui a été déduit.) ce "je" rends la chose ambigue. c'est pas "je me sens obligé" mais "je veux que le gestionnaire qui cumule soit obligé de le faire. Et c'est une contrainte "protectrice". Je suis convaincu qu'il faut arriver au plus vite à séparer les personnes physique qui assume ces responsabilités, même si la charge est faible. Eviter d'être juge et partie. le cumul de rôle est un probleme de charge mentale, pas de charge de travail. »"
 créé: 2026-11-09
-mis_a_jour: 2026-11-24 (décision utilisateur : **périmètre = CE projet seul (méta), PAS le produit** — la règle ne va pas dans AGENT-projet.md ; extension : + **justification** réclamée à chaque décision, l'assistant **propose** casquette + justification sur base de la mémoire ; fréquence tranchée = aux **décisions** ; décision consignée decisions.md 24/11)
+mis_a_jour: 2026-11-27 (vision utilisateur 27/11 : **2 types de rôles** — (1) rôle **template** (par méthode) = par défaut + **responsabilité générale** R-A-C-I(-…) envers les livrables → **1 `roles.md` par méthode** ; (2) rôle **effectif** (par chantier) = le défaut **adapté** via une **délégation** — source : l'outil **« délégation poker »** de l'utilisateur — formalisé dans **WP-0062** ; décision consignée decisions.md 27/11 · 2026-11-24 (décision utilisateur : **périmètre = CE projet seul (méta), PAS le produit** — la règle ne va pas dans AGENT-projet.md ; extension : + **justification** réclamée à chaque décision, l'assistant **propose** casquette + justification sur base de la mémoire ; fréquence tranchée = aux **décisions** ; décision consignée decisions.md 24/11)
 ---
 
 # WP-0034 — Contrainte protectrice : casquette obligatoire en cas de cumul de rôles
@@ -52,3 +52,10 @@ mémoire, l'humain tranche/corrige.
 - **Format de marquage** : `[À confirmer: casquette]` ?
 - Le `_meta/registry/roles.md` (mentionné PM2-03 §3) : créer maintenant avec
   la contrainte, ou attendre les rôles confirmés ?
+
+## Lien WP-0062 (27/11)
+La contrainte de ce WP **s'applique sur la casquette effectivement portée** —
+le rôle effectif (décision 27/11 : délégation qualifiée par l'outil
+« délégation poker »). Le vocabulaire des casquettes et les responsabilités
+générales (R-A-C-I par livrable) sont conçus dans **WP-0062** (1 `roles.md`
+par méthode).

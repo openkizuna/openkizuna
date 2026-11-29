@@ -4,14 +4,19 @@
   "instructions": ["AGENT-projet.md", "projet.md"],
   "mcp": {
     "servers": {
-      "home-assistant": {
-        "type": "remote",
-        "url": "http://homeassistant.local:8123/api/mcp",
-        "headers": {
-          "Authorization": "Bearer {file:C:/Users/<user>/.ha-token}"
-        },
-        "disabled": true
-      }
+      "miro": { "disabled": true },
+      "context7": { "disabled": true },
+      "playwright": { "disabled": true },
+      "github": { "disabled": true },
+      "sequential-thinking": { "disabled": true },
+      "gedcom": { "disabled": true },
+      "gedcom-ftb": { "disabled": true },
+      "wikitree": { "disabled": true },
+      "ovh": { "disabled": true },
+      "freellmapi-arceus": { "disabled": true },
+      "synology": { "disabled": true },
+      "lmstudio": { "disabled": true },
+      "gg-workspace": { "disabled": true }
     }
   }
 }

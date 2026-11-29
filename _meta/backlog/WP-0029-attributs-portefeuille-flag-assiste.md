@@ -9,7 +9,7 @@ sp_id: ""
 op_id: ""
 source: "session du 09/11/2026 — verbatim : « C'est dans ce portefeuille qu'on pourra peut-être mémoriser si le projet en question est assisté. Je peux avoir plusieurs portefeuille, je peux choisir une méthode de gestion distincte pour chaque portefeuille. Je peux me situer par rapport à ce portefeuille. Je peux pointer l'endroit de gestion master de ce portefeuille. »"
 créé: 2026-11-09
-mis_a_jour: 2026-11-09 (tracé)
+mis_a_jour: 2026-11-29 (décision 29/11 : le **« master »** porte une sémantique tranchée = l'**owner** du chantier — le portefeuille qui fournit **décisions + budget** ; un chantier a **1 seul owner** + peut être **identifié pour information** dans N autres portefeuilles ; création/au démarrage = **WP-0066**)
 ---
 
 # WP-0029 — Attributs d'un portefeuille + flag « assisté »
@@ -22,6 +22,7 @@ niveau projet, le **flag « assisté »** (le projet a-t-il un assistant / est-i
 l'écosystème d'assistance).
 
 ## Critères de réalisation
+- [ ] **Le portefeuille est créé à la mise en service** de l'assistant (décision 27/11) — pas seulement une vue
 - [ ] Plusieurs portefeuilles possibles (liste)
 - [ ] Par portefeuille : méthode de gestion (distincte), position de l'utilisateur, pointeur « master »
 - [ ] Par projet : flag « assisté » mémorisé **dans le portefeuille**
@@ -38,7 +39,10 @@ le coordinateur.
 ## Ouvert (à trancher)
 - Le flag « assisté » : binaire (oui/non) ou des degrés (assisté / opt-out / non-détecté) ?
 - Position de l'utilisateur : rôle libre ou vocabulaire (owner / contributeur / observateur) ?
-- Le pointeur « master » : un chemin local, une URL (OpenProject ?), un outil ?
+- Le pointeur « master » : un chemin local, une URL (OpenProject ?), un outil ? — **partiellement tranché 29/11** : le master = **l'owner** (décisions + budget), unique par chantier (journal 014 : le format d'enregistrement reste ouvert).
 
 ## Notes
 - Série « portefeuille » (WP-0028 → 0032).
+- **27/11** : la conception **ensemble** de la méthode blanche « projet-générique »
+  et du portefeuille (poule / œuf — utilisateur) est tracée dans **WP-0062**
+  (journal 011) — ce WP est l'implémentation du côté portefeuille.
