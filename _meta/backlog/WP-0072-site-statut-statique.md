@@ -1,4 +1,4 @@
----
+﻿---
 wp_id: WP-0072
 titre: "Site web STATIQUE du statut du projet — généré depuis le Markdown, consultable sans exécution (registres, documents, décisions, questions, risques, GIH, périmètre, acceptations)"
 type: livrable
@@ -8,9 +8,9 @@ phase: Planification
 roles: [cp]
 sp_id: ""
 op_id: ""
-source: "session du 30/11/2026 — verbatim utilisateur : « ajout d'une idée au backlog : générer un site web avec un statut du projet. un truc statique qui ne demande pas d'exécution. Qui permet de consulter la liste de chaque registre, chaque document de travail, les données à remonter au copil + décisions à prendre, les questions posées, qui doit y répondre, les risques à prendre en charge, l'analyse d'impact humain, les changements de périmètre, les livraisons en attente d'acceptation, ... »"
+source: "session du 30/11/2026 — verbatim utilisateur : « ajout d'une idée au backlog : générer un site web avec un statut du projet. un truc statique qui ne demande pas d'éxécution. Qui permet de consulter la liste de chaque registre, chaque document de travail, les données à remonter au copil + décisions à prendre, les questions posées, qui doit y répondre, les risques à prendre en charge, l'analyse d'impact humain, les changements de périmètre, les livraisons en attente d'acceptation, ... » + verbatim 30/11 : « je donne bcp d'exemples de gestion de projets mais pou d'autres méthodes ca sera autre chose (défini dans la méthode, configuré dans l'instance) »"
 créé: 2026-11-30
-mis_a_jour: 2026-11-30 (tracé — idée de l'utilisateur, pas encore tranchée (scope / moteur / destination))
+mis_a_jour: 2026-11-30 (tracé + **amendement 30/11** : la liste de sections = **exemples PM²** — le catalogue est **défini dans la méthode** (son référentiel) et **configuré dans l'instance** (sections activées) ; pas encore tranché (scope / moteur / destination))
 ---
 
 # WP-0072 — Le site statique du statut du projet
@@ -25,7 +25,15 @@ la galerie).
 
 ## Ce que le site fait consulter (la liste de l'utilisateur — ouverte, `...`)
 
-| Section du site | Alimenté par (source de vérité) |
+> ⚠️ **La liste ci-dessous = des EXEMPLES PM²** (la méthode active du kit aujourd'hui).
+> Pour **d'autres méthodes** (PfM², Scrum, …) ce sera **autre chose** — **défini dans la
+> méthode** (son référentiel énumère le catalogue de sections du site de statut + leurs
+> sources) et **configuré dans l'instance** (les sections activées) — verbatim 30/11 :
+> « je donne bcp d'exemples de gestion de projets mais pour d'autres méthodes ca sera
+> autre chose (défini dans la méthode, configuré dans l'instance) ». Cohérent 27/11 :
+> c'est la **méthode active qui fournit la structure** (pas le kit).
+
+| Section du site | Alimenté par (source de vérité) — **exemple PM²** |
 |---|---|
 | **Le statut global** | frontmatter de `projet.md` (phase, gate, rôles) + `_meta/fiche.md` |
 | **Les registres** (liste de chaque registre) | `_meta/registry/` — `decisions.md` · `journal-echanges.md` · `connexions.md` · `abreviations.md` · `plan-semaine-*.md` · … |
@@ -49,8 +57,17 @@ la galerie).
       pas de JS requis pour le fondamental) ; ouvrir dans le navigateur suffit
 - [ ] **Source unique** : le site ne contient **aucune donnée** qui ne soit pas dans le
       Markdown (zéro saisie directe dans le site — c'est une **vue**, jamais un éditeur)
-- [ ] **Découverte dynamique** des sections (registre = tout fichier de `_meta/registry/`,
-      doc = tout artefact de phase) — une nouvelle source = une nouvelle section, zéro code
+- [ ] **Catalogue des sections fourni par la méthode** : le référentiel de la méthode active
+      (PM² aujourd'hui) énumère les sections du site de statut + leurs sources — la liste
+      ci-dessus = **exemples PM² seulement**, **jamais codée en dur** dans le générateur ;
+      autre méthode (PfM², Scrum…) → autre catalogue (règle 27/11 : la méthode fournit la
+      structure/vocabulaire)
+- [ ] **Configuration instance** : la config machine **active/désactive** les sections du
+      catalogue de la méthode (« défini dans la méthode, configuré dans l'instance » —
+      verbatim 30/11)
+- [ ] **Découverte dynamique** des sources dans chaque section (registre = tout fichier de
+      `_meta/registry/`, doc = tout artefact de phase) — une nouvelle source = un nouvel
+      item, zéro code
 - [ ] **Les `[À confirmer]`** sont rendus visibles (le site met en lumière la dette de
       validation — le « qui doit y répondre » = le rôle de l'entrée de journal)
 - [ ] **Destination** [À trancher] : (a) dossier `site/` gitignoré (regénéré à la demande)
