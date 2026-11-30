@@ -53,16 +53,69 @@ Le projet est déclaré **« double »** au portefeuille : **2 portées = 2 proj
 
 **Recommandés** : CM · SPO · QAM → à identifier (`_meta/registry/roles.md` à la 1re confirmation — WP-0034)
 
-## 3. État de la phase (mis à jour par l'assistant à chaque artefact rempli)
+## 3. État de la phase (mode rattrapage — audit « ce qui existe déjà », 30/11)
+
+> **Rattrapage** (30/11 — « la charrue avant les boeufs ») : le projet **vit depuis le 26/10**
+> (inception, conduit jour après jour dans `_meta/`) ; les documents de Lancement **rattrapent**
+> l'existant, au lieu d'en précéder. L'audit ci-dessous est **rempli sur preuve** (ce qui
+> existe), pas simulé. Le concept « tolérance à la charrue avant les boeufs » = **skill à
+> prévoir** (journal 021).
+
+### 3.1 Ce qui existe déjà (preuve, 30/11)
+| Preuve | État |
+|---|---|
+| **Git** | **47 commits** ; 1ᵉʳ = `9de9009` « Kit PM2 : base publique générique » — le kit est **construit**, pas à construire |
+| **Kit fonctionnel** | 13 méthodes livrées (`methode/`) · 40+ skills (`ap-*`) · outillage `assistant.ps1`/`.sh` + `install` · `LICENSE` MIT + section « Origine & forks » (30/11, WP-0069) |
+| **Conduite** | `_meta/fiche.md` (v27ah) · `decisions.md` (55 lignes) · journal 001–021 · **~70 WPs** (0069 fait · 0070/0071 tracés) |
+| **Les 3 docs de Lancement** | PM2-01 **fait** (0 `[À confirmer]`) · PM2-02 **en cours** (7/7, §6/§7 `[À confirmer]`) · PM2-03 **en cours** (7/7, §1/§3/§4 `[À confirmer]`) |
+| **GO** | donné par le sponsor le porteur le **09/11** (PM2-03 §7) — le projet est **formellement lancé de fait** |
+
+### 3.2 Checklist RfP (remplie sur preuve — vert/rouge par case, source : `checklists/gate-RfP.md`)
+| Case | État | Preuve / écart |
+|---|---|---|
+| **PM2-01** complétée + signature demandeur | ✅ | statut `fait`, 0 `[À confirmer]`, demandeur le demandeur (24/11) |
+| **PM2-02** complété, **valeur chiffrée** | 🔴 | 7/7 mais **valeur volontairement qualitative** (06/11 — pas de chiffrage) + §6 challengers + §7 double portée `[À confirmer]` |
+| **PM2-03** complétée, approuvée Sponsor | 🟠 | approuvée (GO 09/11) mais §1/§3/§4 `[À confirmer]` (double portée · challengers · dates comités) |
+| **Go/no-go** Sponsor | ✅ | GO le porteur 09/11 (PM2-03 §7) |
+| **Sponsor** identifié + actif | ✅ | le porteur (conduit le projet) |
+| **BM** identifié | 🟠 | = le porteur (**cumul** — pas un rôle séparé) |
+| **CP / gestionnaire** désigné | 🟠 | = le porteur (**cumul**) |
+| **Fournisseur/MOE** + distinction MOE≠gestionnaire | 🟠 | = le porteur (**cumul assumé 30/11** — la distinction **pas** respectée en pratique) |
+| Rôles recommandés SPO · QAM envisagés | 🔴 | non envisagés (projet solo) |
+| Périmètre dans/hors noir sur blanc | ✅ | PM2-03 §1 |
+| Critères de succès mesurables | ✅ | PM2-01 §6 (« utilisé » = le moins mesurable) |
+| Risque principal + **1ʳᵉ réponse** | ✅ | Risk 1 (pro-Copilot) : **1ʳᵉ réponse posée 30/11** — livrables agnostiques LLM/harness (LLM Copilot possible + alternative Microsoft à opencode) ; Risk 2 (trop geek) : réponse = suite non bloquante (PM2-03 §5) |
+| Budget d'ordre de grandeur | ✅ | temps porteur+challengers + tokens IA (PM2-03 §6) |
+| Méthode choisie + appropriée | ✅ | PM² |
+| **PASSAGE EN PLANIFICATION** signé | 🔴 | non signé (date vide) |
+
+### 3.3 Position assistant — le projet est prêt ; la checklist **générique** ne colle pas
+**Pour** : sur la substance, le Lancement est **fait** (kit construit, GO donné, périmètre/budget/
+critères/méthode posés). Les rouges restants ne sont **pas des trous de projet** mais **3
+frictions entre la checklist générique et la réalité d'un projet solo déjà en exécution de fait** :
+1. **Valeur chiffrée** — le business case est **volontairement qualitatif** (06/11, pas d'enveloppe) ;
+   chiffre**r** irait **contre** le 06/11 et contre la règle « ne jamais inventer » → **à trancher**
+   (exception « valeur qualitative acceptée » vs chiffre).
+2. **Rôles cumulés** — les 4 casquettes = le porteur (assumé 30/11, contrainte protectrice) ; la checklist
+   veut 4 rôles **séparés** ; la séparation est **envisagée** (« au plus vite ») → **à trancher**
+   (blocant RfP vs déploiement en exécution).
+3. ~~**1ʳᵉ réponse au risque**~~ → **levée 30/11** : Risk 1 (pro-Copilot) = les livrables
+   **gardent** la possibilité d'utiliser le **LLM Copilot** (dans opencode) **et** une
+   **alternative à opencode de chez Microsoft** [À confirmer : quel produit] (PM2-03 §5 +
+   décision 30/11) ; Risk 2 = suite non bloquante.
+
++ **3 `[À confirmer]` factuels** : le **rôle exact des challengers** (PM2-02 §6 · PM2-03 §3) · les
+**dates des comités IA/PMO/COP** (PM2-03 §4) · la **double portée** comme décision structurante
+(PM2-02 §7 · PM2-03 §1).
+
+### 3.4 Tableau de phase
 | Phase | Artefacts dus | Fait | Check du gate |
 |---|---|---|---|
-| **Lancement** | PM2-01 · PM2-02 · PM2-03 | **1 fait** (PM2-01) · **2 en cours** (PM2-02 · PM2-03) | RfP : **GO 09/11** — checklist **non verte** : 3 `[À confirmer]` restants |
-| **Planification** | PM2-04 → PM2-16 (envisagés) | 0/? | ☐ RfE |
-| **Exécution** | PM2-18 + livrables | 0/? | — |
+| **Lancement** | PM2-01 · PM2-02 · PM2-03 | PM2-01 fait · PM2-02/03 en cours | 🔴 RfP non vert (3 frictions + 3 `[À confirmer]` — §3.3) |
+| **Planification** | PM2-04 → PM2-16 (envisagés) | 0/? | ☐ RfE (**bloqué** tant que RfP rouge) |
+| **Exécution** | PM2-18 + livrables | ⚠️ le kit **EST** le livrable — **déjà en exécution de fait** (47 commits) | — |
 | **Suivi & Contrôle** | PM2-19/22 · PM2-21 | — | — |
 | **Clôture** | PM2-33 | 0/1 | ☐ RfC |
-
-**`[À confirmer]` restants avant vert RfP** : PM2-02 §6 (rôle des challengers) · PM2-03 §3 (rôle des challengers) · PM2-03 §4 (dates des comités IA/PMO/COP). (source : PM2-01/02/03 + note fiche 05/11)
 
 ## 4. Les plans de gestion envisagés (anti-surcharge)
 | Document | Statut : envisagé / utilisé / ignoré | Pourquoi |
