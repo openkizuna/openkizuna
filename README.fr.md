@@ -496,8 +496,14 @@ La langue principale actuelle des templates est le **français**. Les variantes 
 
 ## Licence
 
-**CC BY-SA 4.0** pour le contenu.  
-**MIT** pour `tools/`.
+**MIT** (voir [LICENSE](./LICENSE)).
+
+## Origine & forks
+
+- **Origine** : ce dépôt est l'**original** de ce travail — le nom **assistant-méthode** (repo : `assistant-projet-pm2`, renommage en cours) y est attaché.
+- **Forks & noms** : un fork ou un dérivé doit **citer son origine** (ce dépôt + l'auteur) et utiliser un **nom distinct, non trompeur** — il ne doit pas se présenter comme l'original, ni comme une extension officielle.
+- **Fork de votre organisation** (`assistant-méthode-organisation`, privé, GitLab) : préconfiguration de votre organisation du kit ; flux **unidirectionnel** — ses modifications ne remontent pas vers ce dépôt.
+- Les **contributions PM²** référencées (guides officiels) restent sous leur licence d'origine (CC BY) — fichiers séparés, crédités.
 
 ---
 

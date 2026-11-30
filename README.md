@@ -29,6 +29,6 @@ A **Markdown assistant + AI-agent protocol** to set up and run a project followi
 
 <p align="center">
 
-CC BY-SA 4.0 (content) · MIT (`tools/`)
+MIT
 
 </p>

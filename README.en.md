@@ -122,4 +122,10 @@ The assistant is driven at **3 levels**, **each working standalone** — you los
 PM²-friendly : keep the templates **generic** (no company data in the public repo). Language : templates are in **French** (the contribution language here) — English variants welcome.
 
 ## License
-CC BY-SA 4.0 (content) · MIT (`tools/`).
+MIT (see [LICENSE](./LICENSE)).
+
+## Origin & forks
+- **Origin** : this repository is the **original** of this work — the name **assistant-méthode** (repo: `assistant-projet-pm2`, rename pending) is attached to it.
+- **Forks & names** : a fork or a derivative must **cite its origin** (this repository + the author) and use a **distinct, non-misleading name** — it must not present itself as the original or as an official extension.
+- **votre organisation fork** (`assistant-méthode-organisation`, private, GitLab) : votre organisation pre-configuration of the kit; **one-way flow** — its changes never flow back to this repository.
+- Referenced **PM² contributions** (official guides) stay under their original license (CC BY) — separate files, credited.
