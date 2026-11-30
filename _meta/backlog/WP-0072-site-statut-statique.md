@@ -1,0 +1,78 @@
+---
+wp_id: WP-0072
+titre: "Site web STATIQUE du statut du projet — généré depuis le Markdown, consultable sans exécution (registres, documents, décisions, questions, risques, GIH, périmètre, acceptations)"
+type: livrable
+statut: a-faire
+priorite: moyenne
+phase: Planification
+roles: [cp]
+sp_id: ""
+op_id: ""
+source: "session du 30/11/2026 — verbatim utilisateur : « ajout d'une idée au backlog : générer un site web avec un statut du projet. un truc statique qui ne demande pas d'exécution. Qui permet de consulter la liste de chaque registre, chaque document de travail, les données à remonter au copil + décisions à prendre, les questions posées, qui doit y répondre, les risques à prendre en charge, l'analyse d'impact humain, les changements de périmètre, les livraisons en attente d'acceptation, ... »"
+créé: 2026-11-30
+mis_a_jour: 2026-11-30 (tracé — idée de l'utilisateur, pas encore tranchée (scope / moteur / destination))
+---
+
+# WP-0072 — Le site statique du statut du projet
+
+## Objectif
+
+Une **génération** (commande native, déterministe, zéro IA) qui transforme le Markdown du
+projet en un **site statique** consultable **sans exécution** : on ouvre le HTML généré
+(`file://`) — pas de serveur, pas de build au moment de la lecture. La **source de vérité
+reste le Markdown** ; le site est une **vue** (comme `projet.md` est la fiche, le site est
+la galerie).
+
+## Ce que le site fait consulter (la liste de l'utilisateur — ouverte, `...`)
+
+| Section du site | Alimenté par (source de vérité) |
+|---|---|
+| **Le statut global** | frontmatter de `projet.md` (phase, gate, rôles) + `_meta/fiche.md` |
+| **Les registres** (liste de chaque registre) | `_meta/registry/` — `decisions.md` · `journal-echanges.md` · `connexions.md` · `abreviations.md` · `plan-semaine-*.md` · … |
+| **Les documents de travail** | les artefacts PM² par phase (`01 Lancement/`…`05 Cloture/`, frontmatter `statut`/`date_maj`/`source`) |
+| **Données à remonter au copil + décisions à prendre** | les `[À confirmer]` des artefacts + le verdict du gate en attente + la file de `decisions.md` (les non-consignées) |
+| **Les questions posées, qui doit y répondre** | `journal-echanges.md` (1 entrée = question + tag `draft`/`prêt`/`traité` + le **rôle** visé) |
+| **Les risques à prendre en charge** | PM2-13 (registre risque + réponses) — et le risque principal de la charte (PM2-03 §5) |
+| **L'analyse d'impact humain** | `methode/GestionImpactHumain/` — les 7 docs GIH-01..07 du projet |
+| **Les changements de périmètre** | PM2-12 (plan changements) + PM2-21 (demandes de modification) |
+| **Les livraisons en attente d'acceptation** | PM2-08 (plan d'acceptation) + les livrables de phase non acceptés |
+
+> La liste est **ouverte** (le `...` de l'utilisateur) : une section = 1 source Markdown
+> détectée — **découverte dynamique** (comme WP-0045 pour les méthodes : ce qui est présent
+> dans l'arbo existe), jamais codée en dur.
+
+## Critères de réalisation
+
+- [ ] **Commande native** `assistant site` (PS + bash, parité) : lit le Markdown du projet →
+      génère l'HTML — **déterministe** (même input = même output, testable)
+- [ ] **Statique = sans exécution au moment de la lecture** : HTML autonome (pas de serveur,
+      pas de JS requis pour le fondamental) ; ouvrir dans le navigateur suffit
+- [ ] **Source unique** : le site ne contient **aucune donnée** qui ne soit pas dans le
+      Markdown (zéro saisie directe dans le site — c'est une **vue**, jamais un éditeur)
+- [ ] **Découverte dynamique** des sections (registre = tout fichier de `_meta/registry/`,
+      doc = tout artefact de phase) — une nouvelle source = une nouvelle section, zéro code
+- [ ] **Les `[À confirmer]`** sont rendus visibles (le site met en lumière la dette de
+      validation — le « qui doit y répondre » = le rôle de l'entrée de journal)
+- [ ] **Destination** [À trancher] : (a) dossier `site/` gitignoré (regénéré à la demande)
+      · (b) `site/` **commitée** dans le repo (GitHub Pages = le « pas d'exécution » poussé
+      à fond) · (c) les deux
+- [ ] **Zéro dépendance lourde** — le signal 29/11 vaut : *MkDocs Material EOL 05/2027*
+      (fiche v27ac) → privilégier un générateur **intégré au kit** (PS+bash, ou 1 binaire)
+      plutôt qu'un framework de SSG [À confirmer]
+- [ ] Parité PS + bash, fichiers en LF, tests sandbox
+
+## Notes
+
+- **Rattachement** : le site = **l'état de l'art du gate** rendu consultable (complète
+  `menu` WP-0039 — la surface IA/natife) ; c'est le **reporting visuel** du §3 de
+  `projet.md` (l'audit rempli sur preuve du 30/11 est le **premier cas d'usage** : ce que
+  l'audit a dû reconstruire à la main, le site l'affiche).
+- **Famille** : WP-0039 (`menu` = l'état au terminal) · WP-0047 (scan v2 — la détection des
+  sources) · WP-0045 (découverte par présence) · WP-0071 (`.code-workspace` = l'autre vue
+  du portefeuille) · signal MkDocs (fiche v27ac).
+- **Étendue** : un site **par chantier** (comme 1 fiche, 1 `.code-workspace`) ; le
+  portefeuille a sa vue à lui (le `projet.md` §3.4 + les 29 fiches = un futur « dashboard
+  portefeuille » — hors périmètre ici).
+- **Idée, pas décision** : le scope exact (liste des sections), le moteur et la destination
+  sont **à trancher** avant en-cours — 1 WP = 1 tâche faisable, la granularité dira
+  probablement « 1 section = 1 sous-WP ».
