@@ -3,14 +3,14 @@ wp_id: WP-0072
 titre: "Site web STATIQUE du statut du projet — généré depuis le Markdown, consultable sans exécution (registres, documents, décisions, questions, risques, GIH, périmètre, acceptations)"
 type: livrable
 statut: a-faire
-priorite: moyenne
+priorite: basse
 phase: Planification
 roles: [cp]
 sp_id: ""
 op_id: ""
 source: "session du 30/11/2026 — verbatim utilisateur : « ajout d'une idée au backlog : générer un site web avec un statut du projet. un truc statique qui ne demande pas d'éxécution. Qui permet de consulter la liste de chaque registre, chaque document de travail, les données à remonter au copil + décisions à prendre, les questions posées, qui doit y répondre, les risques à prendre en charge, l'analyse d'impact humain, les changements de périmètre, les livraisons en attente d'acceptation, ... » + verbatim 30/11 : « je donne bcp d'exemples de gestion de projets mais pou d'autres méthodes ca sera autre chose (défini dans la méthode, configuré dans l'instance) »"
 créé: 2026-11-30
-mis_a_jour: 2026-11-30 (tracé + **amendement 30/11** : la liste de sections = **exemples PM²** — le catalogue est **défini dans la méthode** (son référentiel) et **configuré dans l'instance** (sections activées) ; pas encore tranché (scope / moteur / destination))
+mis_a_jour: 2026-11-30 (tracé + **amendement 30/11** : la liste de sections = **exemples PM²** — le catalogue est **défini dans la méthode** (son référentiel) et **configuré dans l'instance** (sections activées) + **amendement 2 30/11** : **bonus** (priorité basse) — GO conditionnel = exécution autonome d'une nuit par opencode **sur une branche git** ; interactivité optionnelle = **DataTables v3** (sans jQuery, MIT) ; pas encore tranché (scope / moteur / destination))
 ---
 
 # WP-0072 — Le site statique du statut du projet
@@ -76,6 +76,14 @@ la galerie).
 - [ ] **Zéro dépendance lourde** — le signal 29/11 vaut : *MkDocs Material EOL 05/2027*
       (fiche v27ac) → privilégier un générateur **intégré au kit** (PS+bash, ou 1 binaire)
       plutôt qu'un framework de SSG [À confirmer]
+- [ ] **Interactivité = option légère, pas un framework** : les tables du site peuvent être
+      enrichies par **DataTables v3** (réf de l'utilisateur : « ce que je faisais il y a 10 ans
+      avec DataTables de jQuery ») — état vérifié 30/11 : **3.1.6** (v3.0.0 = 24/07/2026),
+      **sans jQuery** (dependency-free, TypeScript), **core MIT** (le « Plus » payant =
+      Editor/CardView — hors périmètre) ; 1 `datatables.min.js` CDN ou embarqué dans le
+      dossier généré = tri/recherche/pagination **dans le navigateur** sans serveur —
+      le site **reste consultable sans JS** (les tables HTML brutes = le fondamental,
+      DataTables = l'enrichissement optionnel) [À confirmer]
 - [ ] Parité PS + bash, fichiers en LF, tests sandbox
 
 ## Notes
@@ -93,3 +101,11 @@ la galerie).
 - **Idée, pas décision** : le scope exact (liste des sections), le moteur et la destination
   sont **à trancher** avant en-cours — 1 WP = 1 tâche faisable, la granularité dira
   probablement « 1 section = 1 sous-WP ».
+- **Positionnement + mode d'exécution (verbatim 30/11)** : « le 72 c'est vraiment du
+  bonus, mais si opencode sait la prendre en charge **une nuit dans une branche git**,
+  c'est parti » → **priorité basse (bonus)** ; le **GO = conditionnel** : une
+  **exécution autonome d'une nuit** par opencode (agent développement) **sur une branche
+  git dédiée** — pas en master, validation le lendemain (cohérent décision 29/11 :
+  l'assistant gère, opencode réalise). Le WP sert de **spécification** de cette nuit
+  (le catalogue PM² + la contrainte statique + DataTables v3 option = tout ce qu'il faut
+  pour démarrer sans décision humaine pendant la nuit).
