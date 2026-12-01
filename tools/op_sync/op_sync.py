@@ -423,6 +423,30 @@ def cmd_plan(conn, project_id):
     return 0
 
 
+def op_error_detail(body):
+    """Le détail lisible d'une erreur API v3 (liste des contraintes violées)."""
+    if not isinstance(body, dict):
+        return str(body)[:200]
+    parts = [body.get("message", "")]
+    for e in body.get("errors", []):
+        if isinstance(e, str):
+            parts.append(e)
+        elif isinstance(e, dict):
+            parts.append(e.get("message", str(e)))
+    return " | ".join(p for p in parts if p)[:400]
+
+
+def default_type_id(conn, project_id):
+    """L'id du **type par défaut** du projet (l'API v3 l'exige à la création si
+    le projet n'a qu'un type ; sinon le projet le déduit). None si indisponible."""
+    code, body = http(conn, "GET", f"/api/v3/projects/{project_id}")
+    if code == 200 and isinstance(body, dict):
+        t = body.get("default_work_package_type")
+        if isinstance(t, dict) and t.get("id"):
+            return int(t["id"])
+    return None
+
+
 def cmd_sync(conn, project_id, dry_run, op_type):
     if not project_id:
         return fail("projet OpenProject inconnu — remplis `op_id` dans la fiche ou passe --project")
@@ -430,6 +454,13 @@ def cmd_sync(conn, project_id, dry_run, op_type):
     wps_op, err = op_get_wps(conn, project_id)
     if wps_op is None:
         return fail(f"lecture OpenProject impossible — {err} (verify d'abord)")
+    # le type de work package : --type (id numérique) sinon le **défaut du projet**
+    # (l'API v3 refuse une création sans type sur la plupart des instances — 422)
+    type_id = int(op_type) if op_type and op_type.isdigit() else default_type_id(conn, project_id)
+    if type_id:
+        print(f"Type de work package utilisé : {type_id}")
+    else:
+        print("⚠ Type de work package : non résolu — essai sans (possible 422) ; --type <id>")
     created = updated = skipped = 0
     for w in wps:
         o = find_linked(wps_op, w)
@@ -442,18 +473,15 @@ def cmd_sync(conn, project_id, dry_run, op_type):
                 if code in (200, 204):
                     updated += 1
                 else:
-                    print(f"  ! {w['wp_id']} : update sujet échoué (code {code})")
+                    print(f"  ! {w['wp_id']} : update sujet échoué (code {code}) — {op_error_detail(body)}")
             continue
         payload = {
             "project_id": int(project_id),
             "subject": wp_subject(w),
             "description": f"WP local : `{w['file'].relative_to(root()).as_posix()}`",
         }
-        if op_type:
-            # type « Tâche » par défaut — l'id du type dépend de l'instance ;
-            # on ne l'envoie que si l'utilisateur a donné un id numérique.
-            if op_type.isdigit():
-                payload["work_package_type"] = {"id": int(op_type)}
+        if type_id:
+            payload["work_package_type"] = {"id": type_id}
         if dry_run:
             print(f"  [dry-run] création : {payload['subject']}")
             created += 1
@@ -467,7 +495,7 @@ def cmd_sync(conn, project_id, dry_run, op_type):
             print(f"  + {w['wp_id']} → OP {new_id}  ({w['titre'][:50]})")
             wps_op.append(body)  # visible par la suite dans cette passe
         else:
-            print(f"  ! {w['wp_id']} : création échouée (code {code}) — {str(body)[:120]}")
+            print(f"  ! {w['wp_id']} : création échouée (code {code}) — {op_error_detail(body)}")
     action = "CRÉATION" if not dry_run else "DRY-RUN (rien écrit)"
     print(f"Sync {action} terminée : {created} créés, {updated} sujets mis à jour, "
           f"{skipped} déjà liés, {len(wps) - created - updated - skipped} en échec.")
