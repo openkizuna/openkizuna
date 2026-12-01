@@ -424,7 +424,10 @@ def cmd_plan(conn, project_id):
 
 
 def op_error_detail(body):
-    """Le détail lisible d'une erreur API v3 (liste des contraintes violées)."""
+    """Le détail lisible d'une erreur API v3 (liste des contraintes violées).
+
+    OpenProject liste les attributs fautifs dans `_embedded.details`
+    (ex. `PropertyConstraintViolation` → `attribute: description`)."""
     if not isinstance(body, dict):
         return str(body)[:200]
     parts = [body.get("message", "")]
@@ -433,18 +436,32 @@ def op_error_detail(body):
             parts.append(e)
         elif isinstance(e, dict):
             parts.append(e.get("message", str(e)))
+    emb = body.get("_embedded") or {}
+    for d in (emb.get("details") or []):
+        if isinstance(d, dict) and d.get("attribute"):
+            parts.append(f"attribut : {d.get('attribute')}")
     return " | ".join(p for p in parts if p)[:400]
 
 
-def default_type_id(conn, project_id):
-    """L'id du **type par défaut** du projet (l'API v3 l'exige à la création si
-    le projet n'a qu'un type ; sinon le projet le déduit). None si indisponible."""
+def resolve_wp_type(conn, project_id):
+    """Le type du projet à utiliser à la création — **référence du 25/11** :
+    le script qui a créé les 30 tickets lisait `/projects/<id>/types` et prenait
+    « Tâche » (id 1). Fallback : 1er type du projet, puis type par défaut global."""
+    code, body = http(conn, "GET", f"/api/v3/projects/{project_id}/types")
+    if code == 200 and isinstance(body, dict):
+        elems = (body.get("_embedded") or {}).get("elements") or []
+        if elems:
+            for t in elems:
+                name = (t.get("name") or "").lower()
+                if name in ("tâche", "tache", "task"):
+                    return t.get("id"), t.get("name")
+            return elems[0].get("id"), elems[0].get("name")
     code, body = http(conn, "GET", f"/api/v3/projects/{project_id}")
     if code == 200 and isinstance(body, dict):
         t = body.get("default_work_package_type")
         if isinstance(t, dict) and t.get("id"):
-            return int(t["id"])
-    return None
+            return t.get("id"), t.get("name")
+    return None, None
 
 
 def cmd_sync(conn, project_id, dry_run, op_type):
@@ -454,11 +471,11 @@ def cmd_sync(conn, project_id, dry_run, op_type):
     wps_op, err = op_get_wps(conn, project_id)
     if wps_op is None:
         return fail(f"lecture OpenProject impossible — {err} (verify d'abord)")
-    # le type de work package : --type (id numérique) sinon le **défaut du projet**
-    # (l'API v3 refuse une création sans type sur la plupart des instances — 422)
-    type_id = int(op_type) if op_type and op_type.isdigit() else default_type_id(conn, project_id)
+    # le type de work package : --type (id numérique) sinon celui du projet (25/11)
+    type_id, type_name = (int(op_type), None) if op_type and op_type.isdigit() \
+        else resolve_wp_type(conn, project_id)
     if type_id:
-        print(f"Type de work package utilisé : {type_id}")
+        print(f"Type de work package : {type_id} {type_name or '(par --type)'}")
     else:
         print("⚠ Type de work package : non résolu — essai sans (possible 422) ; --type <id>")
     created = updated = skipped = 0
@@ -475,18 +492,23 @@ def cmd_sync(conn, project_id, dry_run, op_type):
                 else:
                     print(f"  ! {w['wp_id']} : update sujet échoué (code {code}) — {op_error_detail(body)}")
             continue
+        # **payload du 25/11** (le seul qui a marché sur cette instance) :
+        # endpoint scoped /projects/<id>/work_packages + description en objet
+        # {format, raw} + type_id (int) — la string brute de description
+        # avait renvoyé 422 (MultipleErrors) dans les passes du 01/12.
         payload = {
-            "project_id": int(project_id),
             "subject": wp_subject(w),
-            "description": f"WP local : `{w['file'].relative_to(root()).as_posix()}`",
+            "description": {
+                "format": "plain",
+                "raw": f"WP local : {w['file'].relative_to(root()).as_posix()}",
+            },
+            "type_id": type_id,
         }
-        if type_id:
-            payload["work_package_type"] = {"id": type_id}
         if dry_run:
             print(f"  [dry-run] création : {payload['subject']}")
             created += 1
             continue
-        code, body = http(conn, "POST", "/api/v3/work_packages", payload)
+        code, body = http(conn, "POST", f"/api/v3/projects/{project_id}/work_packages", payload)
         if code in (200, 201) and isinstance(body, dict):
             new_id = str(body.get("id", ""))
             write_frontmatter_field(w["file"], "op_id", new_id)
@@ -580,4 +602,3 @@ def main(argv=None):
 
 if __name__ == "__main__":
     sys.exit(main())
-  
