@@ -122,6 +122,7 @@ def read_connexion():
         "token_env": cfg.get("openproject_token_env", "OP_API_TOKEN"),
         "token_file": cfg.get("openproject_token_file", ".assistant-projet.env"),
         "cookie_env": cfg.get("openproject_cookie_env", "OP_SSO_COOKIE"),
+        "user_agent": cfg.get("openproject_user_agent", ""),
         "config_file": str(cfg_file),
     }
     if conn["token_file"] and not os.path.isabs(conn["token_file"]):
@@ -213,10 +214,18 @@ def http(conn, method, path, payload=None, retries=1):
     + 1 retry sur 5xx (transitoire)."""
     url = conn["url"] + path
     data = json.dumps(payload).encode() if payload is not None else None
+    # UA navigateur (défaut) : certaines passerelles APM/BIG-IP filtrent
+    # l'User-Agent « script » — le mode d'emploi note le `op_ua` de config
+    # pour l'adapter. Env OP_USER_AGENT ou config `openproject_user_agent`.
+    ua = (os.environ.get("OP_USER_AGENT")
+          or conn.get("user_agent")
+          or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+             "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36")
     headers = {
         "Authorization": f"Bearer {conn['token']}",
         "Content-Type": "application/json",
         "Accept": "application/json",
+        "User-Agent": ua,
     }
     if conn["cookie"]:
         headers["Cookie"] = conn["cookie"]
@@ -515,6 +524,9 @@ def main(argv=None):
     ap.add_argument("cmd", choices=["verify", "status", "plan", "sync"])
     ap.add_argument("--project", help="id du projet OpenProject (sinon lu du frontmatter)")
     ap.add_argument("--root", help="racine du chantier à synchroniser (sinon montée depuis le cwd)")
+    ap.add_argument("--cookie", help="cookie SSO à utiliser pour CETTE passe (remplace le fichier ; "
+                                     "le remède du burst : coller le cookie + lancer la sync en 1 commande, "
+                                     "zéro latence fichier — ne JAMAIS écrire dans le .env)")
     ap.add_argument("--dry-run", action="store_true", help="sync : affiche les créations sans écrire")
     ap.add_argument("--type", help="id numérique du type de work package OP (optionnel, défaut type de l'instance)")
     args = ap.parse_args(argv)
@@ -523,6 +535,8 @@ def main(argv=None):
     if args.root:
         ROOT = Path(args.root).resolve()
     conn = read_connexion()
+    if args.cookie:
+        conn["cookie"] = args.cookie.strip().strip('"').strip("'")
     project_id = find_project_id(args.project)
 
     if args.cmd == "verify":

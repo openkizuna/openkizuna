@@ -115,9 +115,45 @@ python tools/op_sync/op_sync.py sync            # 4. GO
 |---|---|
 | `401` | token expiré ou mal copié → en recréer un (2.1) |
 | `erreur réseau` / timeout | VPN / passerelle : l'instance est-elle joignable (le navigateur passe-t-il) ? |
-| `401` avec cookie expiré | passerelle SSO/BIG-IP : recoller `OP_SSO_COOKIE` (copier l'en-tête `Cookie` du navigateur connecté) |
+| `réponse HTML (page de session)` | cookie SSO expiré → le **recopier** depuis le navigateur (voir ci-dessous) |
+| `réponse HTML` **intermittent** (ça passe, ça casse) | la passerelle APM **assèche** la session SSO en quelques requêtes (observé 01/12 : session morte après ~10 s, `Set-Cookie: MRHSequence=deleted`, page de logout **mise en cache** `Age: …`). Contournement : **faire la sync d'une traite** (1 `sync` complet, pas 5 requêtes espacées de quelques minutes) + cookie **copié dans la minute** de la capture |
 | `projet N inaccessible` | l'`op_id` est mauvais, ou le token n'a pas les droits sur ce projet |
 | `aucun WP trouvé` | exécuter depuis la racine du chantier ; vérifier que `_meta/backlog/WP-*.md` existent |
+
+**Recopier un cookie SSO (passerelle BIG-IP)** : ouvrir l'instance dans le
+navigateur (connecté) → **F12 → Network** → rafraîchir → 1ʳᵉ requête vers
+l'instance → **Request Headers → `Cookie: …`** → copier la valeur **complète**
+→ remplacer la ligne `OP_SSO_COOKIE=…` dans le fichier de secrets. **Le faire
+immédiatement avant le `sync`** (la session APM est courte — la section
+dépannage ci-dessus).
+
+**User-Agent** : l'outil envoie par défaut un UA **navigateur** (certaines
+passerelles APM filtrent les UA « script »). Pour l'adapter : config
+`openproject_user_agent = …` ou env `OP_USER_AGENT`.
+
+### Mode burst (passerelle APM à session courte — observé 01/12 sur projet.example.org)
+
+Si la session SSO meurt en **quelques minutes** (page de logout mise en cache,
+`MRHSequence=deleted`) : **colle le cookie et lance la sync dans la même
+commande**, en **une seule passe** — zéro latence entre la capture et l'usage :
+
+```powershell
+# 1. F12 → Network → copier la valeur complète de l'en-tête Cookie (navigateur connecté)
+# 2. Dans PowerShell, à la suite :
+$cookie = 'gig_bootstrap_3_……'   # coller ici (guillemets simples — pas d'apostrophe dans le cookie)
+python tools/op_sync/op_sync.py sync --cookie $cookie
+```
+
+- `--cookie <valeur>` : cookie **temporaire** pour cette passe seulement — **jamais
+  écrit** dans le fichier de secrets (celui-ci garde son rôle de référence).
+- La sync d'un backlog complet fait ~N×2 requêtes (1 lecture paginée + 1 création
+  par WP) en quelques dizaines de secondes — **1 passe suffit**.
+- Si la passe est **coupée** au milieu (session morte en cours de route) : les WPs
+  déjà créés sont **reconnus** à la passe suivante (par `op_id` écrit + par sujet)
+  → re-coller un cookie frais + relancer `sync` = **reprise là où on s'est arrêté**
+  (idempotence).
+- La vraie cause (session APM trop courte pour l'API) = **question à poser à
+  l'administrateur de votre organisation** (durée de session APM / bypass pour les appels API tokenisés).
 
 > **Certificats** : l'outil ne vérifie pas le certificat TLS (`CERT_NONE`) — certains
 > proxies d'entreprise (BIG-IP) font du MITM. Sur une instance sans proxy, préférer
