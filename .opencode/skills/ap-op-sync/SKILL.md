@@ -1,0 +1,75 @@
+---
+name: "ap-op-sync — Synchroniser les WPs avec OpenProject"
+description: "Synchronise les WPs du chantier (_meta/backlog/, 1 fichier = 1 WP) avec OpenProject via l'outil isolé tools/op_sync/op_sync.py : crée les work packages manquants, remplit les op_id du frontmatter, ne supprime JAMAIS côté OpenProject. À utiliser quand l'utilisateur demande de synchroniser / connecter / publier les WPs ou le backlog vers OpenProject, ou de vérifier l'état de la connexion OpenProject."
+---
+
+# ap-op-sync — Synchronisation des WPs avec OpenProject
+
+> **Skill comportemental du kit** (hors générateur `tools/gen_skills.py`). L'outil :
+> `tools/op_sync/op_sync.py` (Python stdlib, **bien isolé** — voir
+> `tools/op_sync/README.md` pour la connexion **manuelle** pas à pas). Ce skill est
+> la face **assistée** : l'IA pilote l'outil, annonce chaque écriture, et n'invente
+> rien (pas d'id, pas de projet, pas de token).
+
+## Ce que le skill sait faire (déclencheurs)
+
+- « **sync OpenProject** » / « synchronise les WPs » / « publie le backlog sur OpenProject »
+- « **vérifie la connexion OpenProject** » / le token ne passe plus
+- « **état de la sync** » / quels WPs sont liés
+- « le projet X n'est pas sur OpenProject » → création du projet cible (`op_id`)
+
+## Protocole
+
+1. **Localiser la racine du chantier** : celle de la session (le cwd) ; si l'outil
+   sync un autre chantier que le cwd : passer `--root <dossier>`.
+2. **Toujours `verify` d'abord** (lecture seule) :
+   `python tools/op_sync/op_sync.py verify` — si échec : **ne pas deviner** ;
+   proposer la **connexion manuelle** (`tools/op_sync/README.md` §2 : token,
+   `.assistant-projet.env`, `.assistant.config`, `op_id`) — c'est une action
+   **humaine** (créer le token, coller le cookie SSO) ; l'IA prépare les valeurs,
+   l'humain valide/colle.
+3. **`plan` avant toute écriture** : montrer **ce qui sera créé** (liste) et
+   **demander le GO** avant `sync` (règle du kit : annonce + confirmation avant
+   action — comme `bootstrap`).
+4. **`sync`** (après GO) : les `op_id` sont écrits dans les frontmatter des WPs
+   (jamais le reste) + 1 ligne de log dans `_meta/registry/connexions.md`.
+   Annoncer le récap (N créés / N déjà liés / N échecs).
+5. **Échec 401 / cookie** : proposer l'action humaine correspondante (recréer le
+   token / recoller `OP_SSO_COOKIE` depuis le navigateur) — jamais de tentative
+   silencieuse en boucle.
+6. **Idempotence** : re-sync sans changement = aucun écrit ; le dire (« déjà à
+   jour ») au lieu de refaire.
+
+## Règles non négociables (miroirs de l'outil)
+
+- **Jamais de suppression** côté OpenProject — un orphelin (`op_id` local sans WP
+  OP) est **signalé**, l'humain tranche.
+- **Jamais d'invention** : pas d'`op_id`, pas d'`--project`, pas de token inventés
+  — lu de la config / du frontmatter / demandé.
+- **Direction unique** : le Markdown local est la source de vérité ; OpenProject
+  est un miroir. Un changement fait dans OP n'est **pas** repris dans le local
+  (la sync retour est un WP de suivi — le signaler si demandé).
+- **1 WP = 1 work package** ; le sujet = `WP-NNNN — <titre>` (clé de reconnaissance
+  de l'idempotence — ne pas le reformuler manuellement).
+- Le **type** de work package par défaut = celui de l'instance ; `--type <id>`
+  seulement si l'utilisateur donne un **id numérique** (le nom « Tâche » ne
+  suffit pas à l'API).
+
+## Commandes (à exécuter via le shell)
+
+| Besoin | Commande |
+|---|---|
+| Test de connexion | `python tools/op_sync/op_sync.py verify` |
+| État des liens | `python tools/op_sync/op_sync.py status` |
+| Prévisualisation | `python tools/op_sync/op_sync.py plan` |
+| Sync (après GO) | `python tools/op_sync/op_sync.py sync` |
+| Sync sans écrire | `python tools/op_sync/op_sync.py sync --dry-run` |
+| Autre chantier | ajouter `--root <dossier>` |
+| Projet précis | ajouter `--project <id>` |
+
+## Si ça prend de l'ampleur (plugin)
+
+L'outil est **isolé par conception** (`tools/op_sync/` ne référence rien en dehors)
+— le passage en plugin = copier `tools/op_sync/` + ce skill et adapter les 3
+sources de config (`.assistant.config` / `.assistant-projet.env` / `_meta/`).
+Voir `tools/op_sync/README.md` §5.

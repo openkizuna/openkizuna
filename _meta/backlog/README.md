@@ -34,4 +34,4 @@ Chaque WP est un fichier Markdown : **frontmatter YAML = la partie « ticket »*
 - **Granularité** : un WP = une tâche faisable, pas un livrable entier.
 - **Changement de statut** → mettre à jour `mis_a_jour` (et `logs/` si décision notable).
 - **Jamais de suppression** : un WP terminé reste `fait` ; un WP abandonné passe `annule`.
-- **Export** : les futurs scripts (`tools/backlog_to_sp.py`, `tools/backlog_to_op.py`) n'écrivent dans le frontmatter que `sp_id` / `op_id` — jamais le reste.
+- **Export** : les scripts d'export n'écrivent dans le frontmatter que `sp_id` / `op_id` — jamais le reste. **OpenProject : existant** — `tools/op_sync/op_sync.py` (WP-0074 : verify/plan/sync, 1 WP = 1 work package, jamais de suppression côté OP, skill `ap-op-sync`, mode d'emploi `tools/op_sync/README.md`). SuperProductivity : à prévoir.

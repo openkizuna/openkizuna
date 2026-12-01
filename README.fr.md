@@ -615,7 +615,7 @@ L'assistant se pilote à **3 niveaux**, **chacun fonctionnel seul** — on perd 
 
 **Actuellement implémentées** :
 - **SuperProductivity** : 1 WP = 1 tâche (tag `pm2`, frontmatter `sp_id`)
-- **OpenProject** : artefacts = docs à importer ; WPS = packages de travail (plus tard : lecture/écriture MCP)
+- **OpenProject** : artefacts = docs à importer ; WPs = packages de travail ; **sync des WPs** : outil isolé `tools/op_sync/` (1 WP = 1 work package, jamais de suppression côté OP) + skill `ap-op-sync` (mode d'emploi `tools/op_sync/README.md`)
 - **GitHub Issues / GitLab Issues** : les WPs du backlog (`_meta/backlog/`, 1 fichier = 1 WP) sont transformables en tickets (`op_id` / `sp_id` en frontmatter)
 
 **Idées de connexions (non implémentées)** — à proposer dans l'issue :

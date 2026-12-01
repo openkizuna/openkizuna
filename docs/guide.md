@@ -211,7 +211,7 @@ Ajouter une méthode = créer le dossier + son contenu (le hook `methode:` du pr
 | Outil | Usage |
 |---|---|
 | **SuperProductivity** | 1 WP / tâche du plan de travail = 1 tâche (tag `pm2`, `sp_id` dans le frontmatter) |
-| **OpenProject** | l'artefact MD = **doc à importer** ; le WP = package de travail (`op_id`) — plus tard : lecture/écriture directe via MCP (17.9) |
+| **OpenProject** | l'artefact MD = **doc à importer** ; le WP = package de travail (`op_id`) ; **sync des WPs** : outil isolé `tools/op_sync/` (verify/plan/sync, stdlib seule) + skill `ap-op-sync` — mode d'emploi `tools/op_sync/README.md` (connexion manuelle) ; plus tard : lecture/écriture directe via MCP (17.9) |
 | **GitHub / GitLab Issues** | les WPs du backlog (`_meta/backlog/`, 1 fichier = 1 WP) sont transformables en tickets |
 
 **Règle forge (WP-0038)** : un espace git → le MCP de sa forge (GitHub global ; GitLab :

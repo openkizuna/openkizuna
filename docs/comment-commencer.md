@@ -97,7 +97,8 @@ Lean6Sigma) est-il maintenu en places réservées, ou remplacé par cette liste 
 **JIRA · OpenProject · SuperProductivity · Ivanti** · GitHub/GitLab Issues · …
 
 ✅ déjà implémentés : SuperProductivity (1 WP = 1 tâche, `sp_id`), OpenProject (artefacts = docs à
-importer, WPs = packages de travail, `op_id`), GitHub/GitLab Issues (ticketisation du backlog).
+importer, WPs = packages de travail, `op_id` ; **sync des WPs** = outil `tools/op_sync/` + skill
+`ap-op-sync` — mode d'emploi `tools/op_sync/README.md`), GitHub/GitLab Issues (ticketisation du backlog).
 → détails : [guide §5](guide.md#5-connexions).
 
 ## 7. Le premier scan
