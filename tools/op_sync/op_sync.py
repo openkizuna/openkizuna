@@ -254,32 +254,50 @@ def _loads(body):
     try:
         return json.loads(body)
     except (ValueError, TypeError):
-        low = body[:4000].lower()
-        if "big-ip" in low or "f5" in low and "logout" in low:
-            return ("réponse HTML (page BIG-IP) — le cookie de session SSO a expiré : "
-                    "recopier l'en-tête `Cookie` du navigateur connecté dans `OP_SSO_COOKIE` "
-                    "(README §4)")
+        if body.lstrip()[:1] == "<":
+            return ("réponse HTML au lieu de JSON (page passerelle/session — le cookie SSO "
+                    "a probablement expiré) : recopier l'en-tête `Cookie` du navigateur "
+                    "connecté dans `OP_SSO_COOKIE` (README §4)")
         return f"réponse non-JSON : {body[:160].strip()!r}…"
 
 
-def op_get_wps(conn, project_id):
-    """Tous les work packages du projet (pagination). Renvoie liste ou None (erreur)."""
+def _list_wps_paged(conn, base):
+    """Liste paginée : renvoie (liste, ok, erreur). Pagination moderne
+    (`_links.next`) si présente, sinon arrêt à la première page (API v3 anciennes).
+    Une réponse **non-JSON** (page HTML = cookie expiré) = échec, jamais « 0 wp »."""
     out, page = [], 1
     while True:
-        code, body = http(conn, "GET",
-                          f"/api/v3/work_packages?filter[project]={project_id}&page={page}&limit=100")
-        if code != 200:
-            return None
-        items = body.get("work_packages", []) if isinstance(body, dict) else []
+        sep = "&" if "?" in base else "?"
+        code, body = http(conn, "GET", f"{base}{sep}page={page}&limit=100")
+        if code != 200 or not isinstance(body, dict):
+            return None, False, f"code {code} : {body}"
+        items = body.get("work_packages", [])
         out.extend(items)
-        links = body.get("_links", {}) if isinstance(body, dict) else {}
-        nxt = links.get("next")
-        if not items or not nxt:
-            break
+        links = body.get("_links", {})
+        if not items or not links.get("next"):
+            return out, True, ""
         page += 1
         if page > 50:  # garde-fou
-            break
-    return out
+            return out, True, ""
+
+
+def op_get_wps(conn, project_id):
+    """Tous les work packages du projet (pagination). Renvoie (liste, erreur).
+
+    **Résilience de syntaxe** (versions d'OpenProject diverses) : on essaie dans
+    l'ordre (1) le filter moderne `filter[project]`, (2) le paramètre legacy
+    `project_id`, (3) l'endpoint par projet `/projects/<id>/work_packages`.
+    On retient le 1er essai qui passe (200 + JSON) ; la fin de liste (0 wp) est
+    une réponse valide, pas un échec."""
+    last_err = ""
+    for base in (f"/api/v3/work_packages?filter[project]={project_id}",
+                 f"/api/v3/work_packages?project_id={project_id}",
+                 f"/api/v3/projects/{project_id}/work_packages"):
+        out, ok, err = _list_wps_paged(conn, base)
+        if ok:
+            return out, ""
+        last_err = err
+    return None, last_err
 
 # ------------------------------------------------------------ mapping WP → OP -
 
@@ -312,10 +330,14 @@ def cmd_verify(conn, project_id):
     print(f"Instance : {conn['url']}")
     print(f"Token    : {'oui' if conn['token'] else 'NON'} (via {conn['token_file'] or 'env'})")
     print(f"Cookie   : {'oui (passerelle SSO)' if conn['cookie'] else 'non (non requis ici)'}")
+    # Le endpoint `/api/v3/me` n'existe pas sur toutes les versions — on ne
+    # bloque pas dessus : le vrai test = la lecture du projet cible.
     code, body = http(conn, "GET", "/api/v3/me")
     if code == 200 and isinstance(body, dict):
         name = (body.get("name") or body.get("login") or "inconnu")
         print(f"Connexion : OK — utilisateur API « {name} »")
+    elif code in (200, 404):
+        print(f"Connexion : OK (token accepté) — « /me » indisponible sur cette version")
     elif code == 401:
         return fail("401 — token refusé (expiré ? à recréer dans OpenProject)")
     elif code == 0:
@@ -341,9 +363,9 @@ def cmd_status(conn, project_id):
     if not project_id:
         print("Projet OP : inconnu (op_id du frontmatter vide — passe --project ou remplis la fiche)")
         return 0
-    wps_op = op_get_wps(conn, project_id)
+    wps_op, err = op_get_wps(conn, project_id)
     if wps_op is None:
-        return fail("lecture des work packages OpenProject impossible (vérifie la connexion — verify)")
+        return fail(f"lecture des work packages OpenProject impossible — {err} (verify d'abord)")
     known = {str(w.get("id")) for w in wps_op}
     orphans = [w for w in linked if w["fm"].get("op_id", "") not in known]
     matched = 0
@@ -367,9 +389,9 @@ def cmd_plan(conn, project_id):
         return fail("aucun WP trouvé (_meta/backlog/ absent ou vide)")
     wps_op = []
     if project_id:
-        wps_op = op_get_wps(conn, project_id)
+        wps_op, err = op_get_wps(conn, project_id)
         if wps_op is None:
-            return fail("lecture OpenProject impossible (verify d'abord)")
+            return fail(f"lecture OpenProject impossible — {err} (verify d'abord)")
     to_create, to_update, ok, orphans = [], [], [], []
     for w in wps:
         o = find_linked(wps_op, w) if wps_op else None
@@ -396,9 +418,9 @@ def cmd_sync(conn, project_id, dry_run, op_type):
     if not project_id:
         return fail("projet OpenProject inconnu — remplis `op_id` dans la fiche ou passe --project")
     wps = list_wps()
-    wps_op = op_get_wps(conn, project_id)
+    wps_op, err = op_get_wps(conn, project_id)
     if wps_op is None:
-        return fail("lecture OpenProject impossible (verify d'abord)")
+        return fail(f"lecture OpenProject impossible — {err} (verify d'abord)")
     created = updated = skipped = 0
     for w in wps:
         o = find_linked(wps_op, w)
@@ -516,3 +538,4 @@ def main(argv=None):
 
 if __name__ == "__main__":
     sys.exit(main())
+  
