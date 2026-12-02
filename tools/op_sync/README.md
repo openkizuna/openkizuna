@@ -159,6 +159,10 @@ python tools/op_sync/op_sync.py sync
   (idempotence).
 - Hors terminal interactif (script/pipeline) : pas de prompt, l'outil continue
   sans cookie et échoue proprement si la passerelle en exige un.
+- **Session morte EN COURS de passe** (le cookie colle mais la passerelle le
+  refuse à mi-route) : l'outil le **détecte** (réponse HTML = page de session),
+  **demande un cookie frais** au terminal et **relance la même commande**
+  (idempotente — les WPs créés avant la coupure sont reconnus, max 3 passes).
 - La vraie cause (session APM trop courte pour l'API) = **question à poser à
   l'administrateur de votre organisation** (durée de session APM / bypass pour les appels API tokenisés).
 
