@@ -6,17 +6,18 @@ priorite: haute
 phase: Lancement
 roles: [cp]
 sp_id: ""
-op_id: "487887"
+op_id: "PROJET-181"
 source: "test utilisateur du 01/11/2026 — « y, o, Y et O = Oui » ; l'utilisateur a répondu O aux 4 connexions, tout est passé NON"
 créé: 2026-11-01
-mis_a_jour: 2026-11-01
-op_id_doublon: []
+mis_a_jour: "2026-11-01 (miroir CSV 02/12)"
+op_id_doublon: [PROJET-40, PROJET-109]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487887
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-181
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487887"
 ---
 
 # WP-0011 — Accepter « o » (oui) dans les questions du wizard

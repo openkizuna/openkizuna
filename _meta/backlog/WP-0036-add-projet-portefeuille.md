@@ -6,17 +6,18 @@ priorite: haute
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: "487911"
+op_id: "PROJET-205"
 source: "session du 12/11/2026 — verbatim : 'on doit ajouter une commande /as-pf-add-project pour AJOUTER un projet au portefeuille, il va demander si c'est un projet trouvé lors du scan (ou trouvable si on le lance) ou si c'est un projet à créer. Si je choisis de le créer, il va demander où le mettre en montrant les racines (donc répertoire parent des répertoires qui contiennent des projets) et hop il le crée et l'initialise'"
 créé: 2026-11-12
-mis_a_jour: 2026-11-12
-op_id_doublon: []
+mis_a_jour: "2026-11-12 (miroir CSV 02/12)"
+op_id_doublon: [PROJET-28, PROJET-64, PROJET-133]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487911
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-205
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487911"
 ---
 
 # WP-0036 — Ajouter un projet au portefeuille (existant via scan OU création)

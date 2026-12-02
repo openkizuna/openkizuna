@@ -7,17 +7,18 @@ priorite: haute
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: "487918"
+op_id: "PROJET-212"
 source: "session du 18/11/2026 — verbatim : 'on va devoir rendre l'assistant démarrable en standalone ou en lançant opencode à la racine. En cas de démarrage standalone, il va proposer l'install optionnelle de opencode, en affichant le contenu du fichier de documentation \"Avantage et inconvénient de l'utilisation de opencode\", ensuite il propose \"installer\", \"ne pas installer\". Si je choisis de pas installer, je rappelle qu'il y a une option dans le menu pour si changement d'avis plus tard.'"
 créé: 2026-11-18
-mis_a_jour: 2026-11-18
-op_id_doublon: []
+mis_a_jour: "2026-11-18 (miroir CSV 02/12)"
+op_id_doublon: [PROJET-71, PROJET-140]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487918
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-212
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487918"
 ---
 
 # WP-0043 — Lancement standalone + opencode optionnel

@@ -7,17 +7,18 @@ priorite: haute
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: "487935"
+op_id: "PROJET-229"
 source: "session du 27/11/2026 — journal-echanges 007, réponse utilisateur : « actes 0 et 1 super important dans le kit »"
 créé: 2026-11-27
-mis_a_jour: 2026-11-27
-op_id_doublon: []
+mis_a_jour: "2026-11-27 (miroir CSV 02/12)"
+op_id_doublon: [PROJET-88, PROJET-157]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487935
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-229
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487935"
 ---
 
 # WP-0061 — Le mode amont (pré-projet) : collecte → tri → pitch

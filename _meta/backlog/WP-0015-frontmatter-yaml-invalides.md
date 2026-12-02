@@ -6,17 +6,18 @@ priorite: haute
 phase: Lancement
 roles: [cp]
 sp_id: ""
-op_id: "487891"
+op_id: "PROJET-185"
 source: "erreur signalée sur GitHub le 01/11/2026 — « Error in user YAML: mapping values are not allowed in this context at line 1 column 87 » sur le frontmatter de l'agent"
 créé: 2026-11-01
-mis_a_jour: 2026-11-01
-op_id_doublon: []
+mis_a_jour: "2026-11-01 (miroir CSV 02/12)"
+op_id_doublon: [PROJET-44, PROJET-113]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487891
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-185
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487891"
 ---
 
 # WP-0015 — Frontmatter YAML invalides (deux-points dans les valeurs)

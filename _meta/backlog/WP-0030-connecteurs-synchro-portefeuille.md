@@ -6,17 +6,18 @@ priorite: basse
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: "487905"
+op_id: "PROJET-199"
 source: "session du 09/11/2026 — verbatim : « Je peux pointer l'endroit de gestion master de ce portefeuille. On tentera de proposer des connecteurs de synchronisation avec ce portefeuille. »"
 créé: 2026-11-09
-mis_a_jour: 2026-11-09 (tracé)
-op_id_doublon: []
+mis_a_jour: "2026-11-09 (tracé) (miroir CSV 02/12)"
+op_id_doublon: [PROJET-58, PROJET-127]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487905
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-199
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487905"
 ---
 
 # WP-0030 — Connecteurs de synchronisation portefeuille

@@ -6,17 +6,18 @@ priorite: moyenne
 phase: Lancement
 roles: [cp]
 sp_id: ""
-op_id: "487884"
+op_id: "PROJET-178"
 source: "session du 01/11/2026 — demande utilisateur « un README.en.md et un README.fr.md, le .md présente un texte pour indiquer d'aller lire dans la bonne langue »"
 créé: 2026-11-01
-mis_a_jour: 2026-11-01
-op_id_doublon: []
+mis_a_jour: "2026-11-01 (miroir CSV 02/12)"
+op_id_doublon: [PROJET-37, PROJET-106]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487884
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-178
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487884"
 ---
 
 # WP-0006 — README multilingue (fr/en)

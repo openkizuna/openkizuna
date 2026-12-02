@@ -7,17 +7,18 @@ priorite: haute
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: "487947"
+op_id: "PROJET-241"
 source: "session du 01/12/2026 — verbatim utilisateur : « dans outil, crée moi un outil pour synchroniser les WP avec Openproject. Un mode d'emploi expliquera comment faire la connexion manuellement. Mais si on utilise opencode, un skill facilitera au maximume la chose. Ceci est un outil de l'assitant, mais bien isolé pour en faire un plugin si ca prend de l'ampleur. »"
 créé: 2026-12-01
-mis_a_jour: "2026-12-02 — **INCIDENT 3×72 doublons (syncs de ce matin) + fix** : la lecture du projet 1234 renvoyait une liste **vide en silence** (l’instance l'instance OP répond en shape `_embedded`, l’outil lisait le niveau `work_packages`) → chaque passe ne voyait rien et recréait tout (69 v0.1 + 2×72 v0.2). Fix : `_extract_items` lit les 2 shapes de liste (+ `total`/`next`) + **garde-fou anti-doublons** (lecture 0 ticket alors que des WPs locaux sont déjà liés = **refus de créer**, message de cause) + commande **`audit`** (lecture seule : tous les tickets par sujet, doublons flaggés, canonique proposé, orphelins — le regard avant sync) + **cookie mémorisé dans le fichier de secrets** (décision utilisateur : le prompt ne se pose QUE si le cookie est vide ou mort ; `_save_cookie` remplace la ligne, reste du fichier intact, pas de création de fichier). État commit `be74bd7` : frontmatter des 72 WPs = la sync réelle du matin (`op_id` + miroir `op_*` ; les 69 lignes `mis_a_jour` re-vérifiées = l’état `touch_wa` normal, pas de note écrasée). **Reste** : `audit` live cookie frais (CONFIRMER le shape de liste + voir les ~246 tickets) → classification des doublons par la prochaine sync → nettoyage OP des ~216 doublons (geste humain) + sync retour + config TLS + question administrateur de votre organisation (session APM). **v0.2 (après-midi) : miroir frontmatter + description = contenu note + actions de conflit + propose 1 question au démarrage · matin : reprise auto du burst + prompt cookie + cause du 422 (payload 25/11) · 5 corruptions SynologyDrive recollées. (sync OP 2026-12-02)"
-op_id_doublon: []
+mis_a_jour: "2026-12-02 — **INCIDENT 3×72 doublons (syncs de ce matin) + fix** : la lecture du projet 1234 renvoyait une liste **vide en silence** (l’instance l'instance OP répond en shape `_embedded`, l’outil lisait le niveau `work_packages`) → chaque passe ne voyait rien et recréait tout (69 v0.1 + 2×72 v0.2). Fix : `_extract_items` lit les 2 shapes de liste (+ `total`/`next`) + **garde-fou anti-doublons** (lecture 0 ticket alors que des WPs locaux sont déjà liés = **refus de créer**, message de cause) + commande **`audit`** (lecture seule : tous les tickets par sujet, doublons flaggés, canonique proposé, orphelins — le regard avant sync) + **cookie mémorisé dans le fichier de secrets** (décision utilisateur : le prompt ne se pose QUE si le cookie est vide ou mort ; `_save_cookie` remplace la ligne, reste du fichier intact, pas de création de fichier). État commit `be74bd7` : frontmatter des 72 WPs = la sync réelle du matin (`op_id` + miroir `op_*` ; les 69 lignes `mis_a_jour` re-vérifiées = l’état `touch_wa` normal, pas de note écrasée). **Reste** : `audit` live cookie frais (CONFIRMER le shape de liste + voir les ~246 tickets) → classification des doublons par la prochaine sync → nettoyage OP des ~216 doublons (geste humain) + sync retour + config TLS + question administrateur de votre organisation (session APM). **v0.2 (après-midi) : miroir frontmatter + description = contenu note + actions de conflit + propose 1 question au démarrage · matin : reprise auto du burst + prompt cookie + cause du 422 (payload 25/11) · 5 corruptions SynologyDrive recollées. (sync OP 2026-12-02) (miroir CSV 02/12)"
+op_id_doublon: [PROJET-100, PROJET-169]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487947
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-241
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487947"
 ---
 
 # WP-0074 — Synchronisation des WPs avec OpenProject (outil isolé)

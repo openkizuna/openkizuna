@@ -7,17 +7,18 @@ priorite: haute
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: "487936"
+op_id: "PROJET-230"
 source: "session du 27/11/2026 — décisions 27/11 (dimensions, 2 types de rôles, vocabulaire neutre, portefeuille à la mise en service, poule/œuf)"
 créé: 2026-11-27
-mis_a_jour: 2026-11-27
-op_id_doublon: []
+mis_a_jour: "2026-11-27 (miroir CSV 02/12)"
+op_id_doublon: [PROJET-89, PROJET-158]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487936
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-230
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487936"
 ---
 
 # WP-0062 — Conception : modèle des dimensions (contexte × méthode × casquette × pratique)

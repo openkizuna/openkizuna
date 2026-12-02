@@ -7,17 +7,18 @@ priorite: moyenne
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: "487927"
+op_id: "PROJET-221"
 source: "session du 22/11/2026 — verbatim : 'j'ai commencé à relire le readme. fr, c'est génial. Mais c'est gros. Ca me ressemble \"tout vouloir dire d'un coup\". Je suis partisant de l'ajout d'une table des matières.'"
 créé: 2026-11-22
-mis_a_jour: 2026-11-22
-op_id_doublon: []
+mis_a_jour: "2026-11-22 (miroir CSV 02/12)"
+op_id_doublon: [PROJET-80, PROJET-149]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487927
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-221
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487927"
 ---
 
 # WP-0052 — Sommaire (table des matières) du README.fr.md

@@ -6,17 +6,18 @@ priorite: haute
 phase: Lancement
 roles: [cp]
 sp_id: ""
-op_id: "487892"
+op_id: "PROJET-186"
 source: "dÃ©cision utilisateur du 02/11/2026 â€” Â« quand l'install demande la clÃ© API, Ã§a devrait gÃ©nÃ©rer le fichier d'environnement, c'est une valeur de config Â» + Â« _projet doit Ãªtre une valeur par dÃ©faut mais venir d'une valeur de config ; .env est commun, quid si un autre outil veut aussi l'utiliser ? Â»"
 crÃ©Ã©: 2026-11-02
-mis_a_jour: "2026-11-02 (implÃ©mentÃ© ps+sh, tests sandbox : migration token, .env gÃ©nÃ©rÃ©, scan depuis config, meta_folder respectÃ©)"
-op_id_doublon: []
+mis_a_jour: "2026-11-02 (implÃ©mentÃ© ps+sh, tests sandbox : migration token, .env gÃ©nÃ©rÃ©, scan depuis config, meta_folder respectÃ©) (miroir CSV 02/12)"
+op_id_doublon: [PROJET-45, PROJET-114]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487892
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-186
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487892"
 ---
 
 # WP-0017 â€” Config machine `.assistant.config` + secrets `.assistant-projet.env`

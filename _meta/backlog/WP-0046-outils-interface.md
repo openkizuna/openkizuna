@@ -7,17 +7,18 @@ priorite: moyenne
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: "487921"
+op_id: "PROJET-215"
 source: "session du 18/11/2026 — verbatim : 'Ensuite l'outil propose la liste des outils avec lequel il peut s'interfacer (JIRA, Openproject, SuperProductivity, Ivanti, …)'"
 créé: 2026-11-18
-mis_a_jour: 2026-11-18
-op_id_doublon: []
+mis_a_jour: "2026-11-18 (miroir CSV 02/12)"
+op_id_doublon: [PROJET-74, PROJET-143]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487921
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-215
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487921"
 ---
 
 # WP-0046 — Les outils d'interface

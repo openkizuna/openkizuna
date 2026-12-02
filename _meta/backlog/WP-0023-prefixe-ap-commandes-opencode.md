@@ -6,17 +6,18 @@ priorite: haute
 phase: Lancement
 roles: [cp]
 sp_id: ""
-op_id: "487898"
+op_id: "PROJET-192"
 source: "session du 04/11/2026 — verbatim : 'le /statut devrait être /ap-statut-projet, toutes les commandes devraient commencer par /ap-' + '/ap- assurément pour se distinguer des éventuelles commandes ajoutée par le gestionnaire du projet qui voudrait lui aussi utiliser opencode'"
 créé: 2026-11-04
-mis_a_jour: 2026-11-04
-op_id_doublon: []
+mis_a_jour: "2026-11-04 (miroir CSV 02/12)"
+op_id_doublon: [PROJET-14, PROJET-51, PROJET-120]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487898
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-192
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487898"
 ---
 
 # WP-0023 — Préfixe `/ap-` : l'espace slash opencode est partagé, le nôtre est réservé

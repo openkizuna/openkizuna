@@ -6,17 +6,18 @@ priorite: moyenne
 phase: Lancement
 roles: [cp]
 sp_id: ""
-op_id: "487881"
+op_id: "PROJET-175"
 source: "session du 26/10/2026 — demande utilisateur"
 créé: 2026-10-26
-mis_a_jour: 2026-10-26
-op_id_doublon: []
+mis_a_jour: "2026-10-26 (miroir CSV 02/12)"
+op_id_doublon: [PROJET-34, PROJET-103]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487881
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-175
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487881"
 ---
 
 # WP-0003 — Backup / restore du projet (gzip)

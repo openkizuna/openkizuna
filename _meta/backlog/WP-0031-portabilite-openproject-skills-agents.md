@@ -6,17 +6,18 @@ priorite: moyenne
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: "487906"
+op_id: "PROJET-200"
 source: "session du 09/11/2026 — verbatim : « Idéalement les skill et agent à développer dans le cadre de cet assistant seront compatible pour une utilisation par openproject (sans avoir mon assistant) »"
 créé: 2026-11-09
-mis_a_jour: 2026-11-09 (tracé)
-op_id_doublon: []
+mis_a_jour: "2026-11-09 (tracé) (miroir CSV 02/12)"
+op_id_doublon: [PROJET-59, PROJET-128]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487906
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-200
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487906"
 ---
 
 # WP-0031 — Portabilité OpenProject des skills/agents

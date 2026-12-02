@@ -7,17 +7,18 @@ priorite: haute
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: "487915"
+op_id: "PROJET-209"
 source: "session du 17/11/2026 — verbatim : 'il faut aussi remettre de l'ordre dans le repo je vois à la racine 01 Lancement 02 . 03 . 04 . 05 cloture, ca dois aller dans le rep methode/PM2/fr parce qu'on va ajouter PfM2 pour la gestion du portefeuille, PMFLEX, et laisser la place pour SaFE, SCRUM, PRINCE2, PMP, LEAN, LEAN6SIGMA, ...'"
 créé: 2026-11-17
-mis_a_jour: 2026-11-17
-op_id_doublon: []
+mis_a_jour: "2026-11-17 (miroir CSV 02/12)"
+op_id_doublon: [PROJET-68, PROJET-137]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487915
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-209
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487915"
 ---
 
 # WP-0040 — Arborescence multi-méthodes `methode/<M>/<lang>/` (livrable)

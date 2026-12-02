@@ -7,17 +7,18 @@ priorite: moyenne
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: "487917"
+op_id: "PROJET-211"
 source: "session du 18/11/2026 — verbatim : 'pour le document \"Comment commencer\" on doit raconter comme si on n'est pas dans le second-cerveau' (+ le flux en 6 points, → WP-0043…0047)"
 créé: 2026-11-18
-mis_a_jour: 2026-11-18
-op_id_doublon: []
+mis_a_jour: "2026-11-18 (miroir CSV 02/12)"
+op_id_doublon: [PROJET-70, PROJET-139]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487917
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-211
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487917"
 ---
 
 # WP-0042 — Doc « Comment commencer »

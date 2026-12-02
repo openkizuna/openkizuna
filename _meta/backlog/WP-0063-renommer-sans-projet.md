@@ -7,17 +7,18 @@ priorite: haute
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: "487937"
+op_id: "PROJET-231"
 source: "session du 27/11/2026 — décision 27/11 (opération de renommage complète) — le nom : journal-echanges 010 (draft)"
 créé: 2026-11-27
-mis_a_jour: 2026-11-27
-op_id_doublon: []
+mis_a_jour: "2026-11-27 (miroir CSV 02/12)"
+op_id_doublon: [PROJET-90, PROJET-159]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487937
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-231
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487937"
 ---
 
 # WP-0063 — Opération de renommage complète (sans « PROJET »)

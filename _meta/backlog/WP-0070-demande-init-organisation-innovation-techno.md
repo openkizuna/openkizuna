@@ -7,17 +7,18 @@ priorite: haute
 phase: Lancement
 roles: [sponsor]
 sp_id: ""
-op_id: "487944"
+op_id: "PROJET-238"
 source: "session du 30/11/2026 — verbatim : « préparer une demande d'initialisation de celui votre organisation au portefeuille de projets technos » (affinité : registre du portefeuille technos du 25/09 — « déclarer ce que je fais avec ce second-cerveau » = action l'utilisateur, même mécanique de déclaration)"
 créé: 2026-11-30
-mis_a_jour: 2026-11-30
-op_id_doublon: []
+mis_a_jour: "2026-11-30 (miroir CSV 02/12)"
+op_id_doublon: [PROJET-97, PROJET-166]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487944
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-238
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487944"
 ---
 
 # WP-0070 — Demande d'initialisation votre organisation au portefeuille « technos »

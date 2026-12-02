@@ -7,17 +7,18 @@ priorite: haute
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: "487941"
+op_id: "PROJET-235"
 source: "session du 29/11/2026 — verbatim : « ce ne sont pas les phases d'un portefeuille mais d'un projet donc elles ne sont pas correctes. mais on va améliorer ca, il faut ajouter les méthodos gestion de portefeuille PfM2 et ITIL4 et Portefolio de l'assistant » (décision 29/11 dans decisions.md)"
 créé: 2026-11-29
-mis_a_jour: 2026-11-29 (tracé — 2 squelettes créés dans le kit : `methode/PfM2/fr/referentiel-portefeuille-PfM2.md` + `methode/ITIL4/fr/referentiel-portefeuille-ITIL4.md`)
-op_id_doublon: []
+mis_a_jour: "2026-11-29 (tracé — 2 squelettes créés dans le kit : `methode/PfM2/fr/referentiel-portefeuille-PfM2.md` + `methode/ITIL4/fr/referentiel-portefeuille-ITIL4.md`) (miroir CSV 02/12)"
+op_id_doublon: [PROJET-94, PROJET-163]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487941
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-235
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487941"
 ---
 
 # WP-0067 — Les méthodes du portefeuille

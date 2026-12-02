@@ -7,17 +7,18 @@ priorite: haute
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: "487919"
+op_id: "PROJET-213"
 source: "session du 18/11/2026 — verbatim 1 : 'on va proposer de choisir un endroit où placer les infos sur tous les projets à assister. c'est l'inventaire local, ce n'est pas un portefeuille mais il sera possible de proposer un portefeuille qui reprendra les éléments de cet inventaire.' + verbatim 2 (scénario conseillé) : 'commencer par se créer un inventaire local, c'est un répertoire avec une liste de fichiers .md qui reprend tous les \"chantiers\" repérés, et dans ce document on trouve la fiche mémoire du chantier. c'est une copie de la fiche qui se trouve aussi à la racine du chantier.'"
 créé: 2026-11-18
-mis_a_jour: 2026-11-18
-op_id_doublon: []
+mis_a_jour: "2026-11-18 (miroir CSV 02/12)"
+op_id_doublon: [PROJET-72, PROJET-141]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487919
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-213
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487919"
 ---
 
 # WP-0044 — L'inventaire local

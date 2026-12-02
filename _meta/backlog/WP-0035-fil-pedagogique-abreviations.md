@@ -6,17 +6,18 @@ priorite: moyenne
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: "487910"
+op_id: "PROJET-204"
 source: "session du 10/11 — feedback 1 utilisateur (verbatim) : « pas sur que le lecteur connaisse déjà les abréviation, donc on peut un inclure un fil pédagogique, donc donner les noms complets et l'abréviation entre (). Et noter que l'intervenant à assimilé l'abréviation quand il l'a utilisé 3 fois (ou qu'il l'ai demandé explicitement). Assimilé = on peut utiliser l'abréviation seule »"
 créé: 2026-11-10
-mis_a_jour: 2026-11-10 (tracé — brouillon ; registre initialisé le jour même)
-op_id_doublon: []
+mis_a_jour: "2026-11-10 (tracé — brouillon ; registre initialisé le jour même) (miroir CSV 02/12)"
+op_id_doublon: [PROJET-63, PROJET-132]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487910
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-204
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487910"
 ---
 
 # WP-0035 — Fil pédagogique des abréviations

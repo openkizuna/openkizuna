@@ -6,17 +6,18 @@ priorite: haute
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: "487913"
+op_id: "PROJET-207"
 source: "session du 17/11/2026 — verbatim : 'Dès qu'il y a git il y a lieu d'y activer les mcp git, + celui de la forge utilisée (github/gitlab)'"
 créé: 2026-11-17
-mis_a_jour: 2026-11-17
-op_id_doublon: []
+mis_a_jour: "2026-11-17 (miroir CSV 02/12)"
+op_id_doublon: [PROJET-66, PROJET-135]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487913
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-207
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487913"
 ---
 
 # WP-0038 — Règle forge (MCP par forge) + MCP GitLab

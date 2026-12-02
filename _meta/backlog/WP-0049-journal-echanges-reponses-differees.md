@@ -7,17 +7,18 @@ priorite: haute
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: "487924"
+op_id: "PROJET-218"
 source: "session du 18/11/2026 — verbatim : 'On va ajouter une règle à l'agent. Quand on est dans une discussion et que des questions sont posées, elles sont copiées dans un fichier \"journal des échanges\", toutes les questions sont ajoutées à ce document, avec une zone dédiée à la réponse et un tag [draft-prêt-traité-complèté]. draft (statut initial) = réponse à ignorer pour le moment. prêt = considérer la réponse comme si elle avait été mise dans le prompt de l'époque. traité, une fois que la réponse a été traitée par l'ia (c'est l'ia qui change ce statut). complèté/amandé = c'est comme prêt sauf que on est déjà passé par l'état traité, c'est donc un complément, ne pas ignorer le passé. Attention devant chaque question on représise le contexte de la question, éventuellement les réponses précédentes. selon un flag de config de l'assistant un notepad ouvre le fichier chaque fois qu'il est modifié.' + 'pout moi tu peux ajouter dans le fichier config de l'assistant pour tous les projets un \"oui\" pour l'ouverture de l'editeur de note en cas de crea/modif de celle ci et y mettre notepad++'"
 créé: 2026-11-18
-mis_a_jour: 2026-11-18
-op_id_doublon: []
+mis_a_jour: "2026-11-18 (miroir CSV 02/12)"
+op_id_doublon: [PROJET-30, PROJET-77, PROJET-146]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487924
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-218
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487924"
 ---
 
 # WP-0049 — Le journal des échanges (réponses différées)

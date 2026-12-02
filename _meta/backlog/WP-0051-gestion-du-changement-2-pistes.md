@@ -7,17 +7,18 @@ priorite: haute
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: "487926"
+op_id: "PROJET-220"
 source: "session du 20/11/2026 — verbatim : 'hier j'ai eu une formation prosci (c) pour la gestion du changement, j'aimerai ajouter des skills de la gestion \"humaine\" de l'activité, mais prosci est (c) il faut donc prévoir un truc pour ne pas être dans l'illégalité. d'une part en proposant des skills en marque blanche/Creative commons et d'autre part \"avec licence\" (mais ca moi je développe pas)' — formation Prosci (C) du 19/11"
 créé: 2026-11-20
-mis_a_jour: 2026-11-20
-op_id_doublon: []
+mis_a_jour: "2026-11-20 (miroir CSV 02/12)"
+op_id_doublon: [PROJET-79, PROJET-148]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487926
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-220
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487926"
 ---
 
 # WP-0051 — Gestion du changement : le côté « humain » de l'activité (2 pistes)

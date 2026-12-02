@@ -6,17 +6,18 @@ priorite: haute
 phase: Lancement
 roles: [cp]
 sp_id: ""
-op_id: "487895"
+op_id: "PROJET-189"
 source: "session du 03/11/2026 — verbatim : 'ok mais maintenant je suis dans le rep du projet, je devrais pouvoir lancer cet update sans retourner dans le repo qui gère les projets'"
 créé: 2026-11-03
-mis_a_jour: 2026-11-03
-op_id_doublon: []
+mis_a_jour: "2026-11-03 (miroir CSV 02/12)"
+op_id_doublon: [PROJET-17, PROJET-48, PROJET-117]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487895
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-189
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487895"
 ---
 
 # WP-0020 — `update` : le projet resync son kit sans revenir au repo du kit

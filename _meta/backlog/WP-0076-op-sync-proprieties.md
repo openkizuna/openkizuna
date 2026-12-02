@@ -7,17 +7,18 @@ priorite: moyenne
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: "487949"
+op_id: "PROJET-243"
 source: "session du 02/12/2026 — verbatim utilisateur : « ajouter dans la note les propriétés du ticket ; pour le moment on met les propriétés mandatory ; j'imagine par la suite une option de l'outil (au même niveau que sync) pour synchroniser les propriétés, avec une config locale qui connaît par type de ticket OP les propriétés à placer dans le frontmatter des notes »"
 créé: 2026-12-02
-mis_a_jour: "2026-12-02"
-op_id_doublon: []
+mis_a_jour: "2026-12-02 (miroir CSV 02/12)"
+op_id_doublon: [PROJET-171]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487949
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-243
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487949"
 ---
 
 # WP-0076 — op_sync `properties` (propriétés de ticket → frontmatter)

@@ -7,17 +7,18 @@ priorite: haute
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: "487914"
+op_id: "PROJET-208"
 source: "session du 17/11/2026 — verbatim : 'ajoutons une commande à l'assistant qui va fonctionner dans ou hors de opencode. /assistant-menu : elle affiche un menu des actions à envisager au vu de l'état du projet' + 'ajouter un ticket de type livrable qui \"assistant menu\" v1'"
 créé: 2026-11-17
-mis_a_jour: 2026-11-18
-op_id_doublon: []
+mis_a_jour: "2026-11-18 (miroir CSV 02/12)"
+op_id_doublon: [PROJET-13, PROJET-67, PROJET-136]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487914
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-208
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487914"
 ---
 
 # WP-0039 — « assistant menu » v1 (livrable)

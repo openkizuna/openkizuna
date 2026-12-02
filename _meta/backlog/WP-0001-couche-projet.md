@@ -6,17 +6,18 @@ priorite: haute
 phase: Lancement
 roles: [cp]
 sp_id: ""
-op_id: "487879"
+op_id: "PROJET-173"
 source: "session du 26/10/2026"
 créé: 2026-10-26
-mis_a_jour: 2026-10-26
-op_id_doublon: []
+mis_a_jour: "2026-10-26 (miroir CSV 02/12)"
+op_id_doublon: [PROJET-32, PROJET-101]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487879
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-173
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487879"
 ---
 
 # WP-0001 — Couche _projet/ + format des WPs

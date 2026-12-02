@@ -6,17 +6,18 @@ priorite: haute
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: "487912"
+op_id: "PROJET-206"
 source: "session du 17/11/2026 — verbatim : 'il est censé gérer un inventaire de tous les espaces projets de mon écosysteme, avec ou sans git... ce scan rempli un registre que tu peux utiliser pour trouver ces espaces'"
 créé: 2026-11-17
-mis_a_jour: 2026-11-17
-op_id_doublon: []
+mis_a_jour: "2026-11-17 (miroir CSV 02/12)"
+op_id_doublon: [PROJET-65, PROJET-134]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487912
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-206
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487912"
 ---
 
 # WP-0037 — scan → registre d'inventaire (machine)

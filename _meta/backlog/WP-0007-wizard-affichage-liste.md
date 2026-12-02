@@ -6,17 +6,18 @@ priorite: haute
 phase: Lancement
 roles: [cp]
 sp_id: ""
-op_id: "487885"
+op_id: "PROJET-179"
 source: "rapport utilisateur du 01/11/2026 — test d'installation, étape « liste des dossiers détectés »"
 créé: 2026-11-01
-mis_a_jour: 2026-11-01
-op_id_doublon: []
+mis_a_jour: "2026-11-01 (miroir CSV 02/12)"
+op_id_doublon: [PROJET-38, PROJET-107]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487885
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-179
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487885"
 ---
 
 # WP-0007 — Fix wizard : liste des dossiers détectés sur une seule ligne

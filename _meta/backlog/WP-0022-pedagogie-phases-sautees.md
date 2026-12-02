@@ -6,17 +6,18 @@ priorite: haute
 phase: Lancement
 roles: [cp]
 sp_id: ""
-op_id: "487897"
+op_id: "PROJET-191"
 source: "session du 04/11/2026 — verbatim : 'il faut être plus pédagogique au début, l'utilisateur ne connait pas l'assistant et connait mal PM²'"
 créé: 2026-11-04
-mis_a_jour: 2026-11-04
-op_id_doublon: []
+mis_a_jour: "2026-11-04 (miroir CSV 02/12)"
+op_id_doublon: [PROJET-19, PROJET-50, PROJET-119]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487897
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-191
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487897"
 ---
 
 # WP-0022 — Pédagogie : les 4 phases, et les phases sautées sont signalées

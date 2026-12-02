@@ -7,17 +7,18 @@ priorite: basse
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: "487950"
+op_id: "PROJET-244"
 source: "session du 02/12/2026 — verbatim utilisateur : « autre note à garder en mémoire, on le fera après quand ce qui est ci-dessus est stabilisé ; c'est décrire ce fonctionnement pour les autres outils de sync (car là je bosse sur OP, mais il faudrait le permettre pour jira, planner, … et superproductivity) »"
 créé: 2026-12-02
-mis_a_jour: "2026-12-02"
-op_id_doublon: []
+mis_a_jour: "2026-12-02 (miroir CSV 02/12)"
+op_id_doublon: [PROJET-172]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487950
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-244
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487950"
 ---
 
 # WP-0077 — Généraliser le fonctionnement de sync aux autres outillages

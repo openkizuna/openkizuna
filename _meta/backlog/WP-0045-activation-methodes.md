@@ -7,17 +7,18 @@ priorite: moyenne
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: "487920"
+op_id: "PROJET-214"
 source: "session du 18/11/2026 — verbatim 1 : 'on propose ensuite les méthodes à activer. De base l'assistant connait PfM² pour la gestion de portefeuille, PM² pour la gestion de projet, PgM² pour les projets, Scrum pour la gestion de produit, ITIL pour la gestion ITSM (ESM).' + verbatim 2 : 'pour la partie méthode, il faudra permettre les méthodes maison, donc c'est la présence d'une méthode dans l'espace méthode qui fait qu'elle existe, il peut aussi y avoir plusieurs version de la même méthode (ITIL v3, 4, v5) ; certaines méthodes viennent du repo git de mon projet, d'autres pas. Toutes les méthodes sont fournies au format markdown.'"
 créé: 2026-11-18
-mis_a_jour: 2026-11-18
-op_id_doublon: []
+mis_a_jour: "2026-11-18 (miroir CSV 02/12)"
+op_id_doublon: [PROJET-73, PROJET-142]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487920
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-214
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487920"
 ---
 
 # WP-0045 — Activer les méthodes

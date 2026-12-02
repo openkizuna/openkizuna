@@ -7,17 +7,18 @@ priorite: haute
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: "487922"
+op_id: "PROJET-216"
 source: "session du 18/11/2026 — verbatim : 'on propose de lancer un premier scan. 1° on cherche des répertoires qui contiennent des indicateurs de présence d'objet métiers d'un chantier projet : .git, .obsidian, .vcscode, … 2° on propose la liste des trouvailles, ça sera mémorisé dans le dépôt d'inventaire. Pour chaque dossier on pourra choisir entre \"projet\", \"projet assisté\", \"portefeuille\", \"dossier\" (contenant plusieurs chantiers), produit, programme … Dans cette liste on va afficher les chantiers trouvés et leur propriété (les fichiers config à la racine) dont surtout celui de l'assistant — chaque projet qui est gouverné par l'assistant a son propre manifeste. Si on change de \"root\" pour se placer dans un chantier alors l'assistant du chantier prend le relais.'"
 créé: 2026-11-18
-mis_a_jour: 2026-11-18
-op_id_doublon: []
+mis_a_jour: "2026-11-18 (miroir CSV 02/12)"
+op_id_doublon: [PROJET-75, PROJET-144]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487922
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-216
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487922"
 ---
 
 # WP-0047 — Le premier scan v2

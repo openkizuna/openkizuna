@@ -6,17 +6,18 @@ priorite: haute
 phase: Lancement
 roles: [cp]
 sp_id: ""
-op_id: "487896"
+op_id: "PROJET-190"
 source: "session du 04/11/2026 — verbatim : 'il faut ajouter un journal des remarques au vol pour remonter dans le projet assistant les améliorations à y faire'"
 créé: 2026-11-04
-mis_a_jour: 2026-11-04
-op_id_doublon: []
+mis_a_jour: "2026-11-04 (miroir CSV 02/12)"
+op_id_doublon: [PROJET-18, PROJET-49, PROJET-118]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487896
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-190
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487896"
 ---
 
 # WP-0021 — `remark` : journal des remarques au vol

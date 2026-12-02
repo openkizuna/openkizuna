@@ -6,17 +6,18 @@ priorite: haute
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: "487900"
+op_id: "PROJET-194"
 source: "session du 04/11/2026 — verbatim : 'on a un repo pour l'assistant connecté ou pas à github. Cet assistant se déploie dans d'autres dossiers, en vue de les rendre autonomes mais pouvant se reposer sur le repo assistant : l'assistant déploie dans chaque projet la doc du projet et la config de connexion à l'assistant. Si un répertoire de projet est synchronisé chez un autre utilisateur, il a la doc + la config de l'assistant, mais pas forcément l'assistant : la config s'accompagne d'un script d'install qui, si l'assistant n'est pas détecté, le cherche (local, puis distant sur le repo git) sans IA, en expliquant tout à l'utilisateur tiers ; une fois installé, il propose la même opération pour le harness opencode'"
 créé: 2026-11-04
-mis_a_jour: 2026-11-05 (fait : implémentation PS + bash complète, tests T1-T7 verts PS+bash, docs à jour — voir section Livraison)
-op_id_doublon: []
+mis_a_jour: "2026-11-05 (fait : implémentation PS + bash complète, tests T1-T7 verts PS+bash, docs à jour — voir section Livraison) (miroir CSV 02/12)"
+op_id_doublon: [PROJET-53, PROJET-122]
 op_id_closed: []
-op_url: https://projet.example.org/work_packages/487900
-op_type: "? (?)"
-op_statut: "?"
+op_url: https://projet.example.org/work_packages/PROJET-194
+op_type: "Tâche"
+op_statut: "Nouveau"
 op_cree: "2026-12-02"
 op_modifie: "2026-12-02"
+op_id_num: "487900"
 ---
 
 # WP-0025 — Le projet mince : data portable + outillage dans le repo assistant
