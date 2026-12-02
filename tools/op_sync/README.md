@@ -113,6 +113,7 @@ python tools/op_sync/op_sync.py sync            # 4. GO
 
 | Symptôme | Cause probable / remède |
 |---|---|
+| **Prompt `OP_SSO_COOKIE >` visible mais le clavier n'accepte rien** | le **copier du cookie** a mis la console Windows en **mode Mark** (QuickEdit) — le programme est **suspendu** pendant l'attente. Touche **ÉCHAP** → le clavier revient → coller le cookie. (Alternative : désactiver QuickEdit — clic droit sur la barre de titre → Propriétés → Options → décocher « Activer la sélection au survol ». L'outil affiche le rappel à chaque prompt.) |
 | `401` | token expiré ou mal copié → en recréer un (2.1) |
 | `erreur réseau` / timeout | VPN / passerelle : l'instance est-elle joignable (le navigateur passe-t-il) ? |
 | `réponse HTML (page de session)` | cookie SSO expiré → le **recopier** depuis le navigateur (voir ci-dessous) |

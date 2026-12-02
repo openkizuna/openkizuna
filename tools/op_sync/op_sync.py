@@ -576,6 +576,18 @@ def _setup_console():
             pass
 
 
+def _ask(prompt, hint_freeze=True):
+    """`input()` avec garde : entrée fermée (EOF) ou Ctrl+C = message clair,
+    jamais de traceback. Retourne la valeur (ou "" si vide/fermée)."""
+    try:
+        return input(prompt)
+    except (EOFError, KeyboardInterrupt):
+        print()
+        print("(entrée interrompue / fermée — la passe continue sans cookie ; "
+              "sinon : copier le cookie dans `OP_SSO_COOKIE=` du fichier de secrets)")
+        return ""
+
+
 def read_cookie_interactive(conn, reason=""):
     """Le cookie SSO **manquant ou mort** est **demandé au terminal** au moment de
     la passe — le remède du burst : l'outil lit le fichier de secrets, et si le
@@ -588,6 +600,8 @@ def read_cookie_interactive(conn, reason=""):
     _setup_console()
     if not sys.stdin.isatty():
         return False
+    freeze = ("⚠ Si le clavier semble **figer** après un copier/coller : touche "
+              "**ÉCHAP** (mode Mark de la console), puis recoller.")
     if conn["cookie"]:
         if not reason:
             return True
@@ -595,8 +609,9 @@ def read_cookie_interactive(conn, reason=""):
         print("Recopie un cookie **frais** de l'en-tête `Cookie: …` du navigateur "
               "connecté à l'instance")
         print("(F12 → Network → 1ʳᵉ requête → Request Headers) — dans la minute.")
+        print(freeze)
         print("Laisser vide = abandonner cette passe.")
-        v = input("OP_SSO_COOKIE (frais) > ").strip().strip('"').strip("'")
+        v = _ask("OP_SSO_COOKIE (frais) > ").strip().strip('"').strip("'")
         if v:
             conn["cookie"] = v
             print("(cookie frais utilisé pour cette passe — pas écrit dans le fichier de secrets)")
@@ -605,8 +620,10 @@ def read_cookie_interactive(conn, reason=""):
     print("Cookie SSO vide dans le fichier de secrets.")
     print("Recopie l'en-tête complet `Cookie: …` du navigateur connecté à "
           "l'instance (F12 → Network → 1ʳᵉ requête → Request Headers) —")
-    print("dans la minute (la session APM est courte). Laisser vide = continuer sans.")
-    v = input("OP_SSO_COOKIE > ").strip().strip('"').strip("'")
+    print("dans la minute (la session APM est courte).")
+    print(freeze)
+    print("Laisser vide = continuer sans.")
+    v = _ask("OP_SSO_COOKIE > ").strip().strip('"').strip("'")
     if v:
         conn["cookie"] = v
         print("(cookie utilisé pour cette passe — pas écrit dans le fichier de secrets)")
