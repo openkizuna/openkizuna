@@ -241,10 +241,15 @@ def http(conn, method, path, payload=None, retries=1):
         try:
             with urllib.request.urlopen(req, context=ctx, timeout=30) as r:
                 body = r.read().decode("utf-8", errors="replace")
-                return r.status, _loads(body)
+                code, b = r.status, _loads(body)
+                if isinstance(b, str) and b.startswith(DEAD_SESSION):
+                    conn["dead_session"] = True  # la passerelle a refusé la session
+                return code, b
         except urllib.error.HTTPError as e:
             body = e.read().decode("utf-8", errors="replace")
             last = (e.code, _loads(body) if body else str(e))
+            if isinstance(last[1], str) and last[1].startswith(DEAD_SESSION):
+                conn["dead_session"] = True
             if e.code in (502, 503, 504) and attempt < retries:
                 time.sleep(2)
                 continue
@@ -571,19 +576,32 @@ def _setup_console():
             pass
 
 
-def read_cookie_interactive(conn):
-    """Le cookie SSO manquant (vide dans le fichier de secrets) est **demandé au
-    terminal** au moment de la passe — le remède du burst sans variable : l'outil
-    lit le fichier de config, et si le cookie y est vide, il te le demande et
-    utilise la réponse **pour cette passe seulement** (jamais écrite dans le
-    fichier). Seuls les terminaux interactifs (TTY) sont interrogés — une
-    exécution scriptée/pipée continue sans cookie (et échouera proprement si
-    la passerelle en exige un)."""
+def read_cookie_interactive(conn, reason=""):
+    """Le cookie SSO **manquant ou mort** est **demandé au terminal** au moment de
+    la passe — le remède du burst : l'outil lit le fichier de secrets, et si le
+    cookie y est vide (ou si la passerelle a refusé la session, `reason`), il te
+    le demande et utilise la réponse **pour cette passe seulement** (jamais
+    écrite dans le fichier). Seuls les terminaux interactifs (TTY) sont
+    interrogés — une exécution scriptée/pipée continue sans cookie (et échouera
+    proprement si la passerelle en exige un). Renvoie True si un cookie a été
+    lu/conservé, False sinon."""
     _setup_console()
-    if conn["cookie"]:
-        return
     if not sys.stdin.isatty():
-        return
+        return False
+    if conn["cookie"]:
+        if not reason:
+            return True
+        print(f"⚠ Cookie du fichier de secrets : la passerelle a refusé la session.")
+        print("Recopie un cookie **frais** de l'en-tête `Cookie: …` du navigateur "
+              "connecté à l'instance")
+        print("(F12 → Network → 1ʳᵉ requête → Request Headers) — dans la minute.")
+        print("Laisser vide = abandonner cette passe.")
+        v = input("OP_SSO_COOKIE (frais) > ").strip().strip('"').strip("'")
+        if v:
+            conn["cookie"] = v
+            print("(cookie frais utilisé pour cette passe — pas écrit dans le fichier de secrets)")
+            return True
+        return False
     print("Cookie SSO vide dans le fichier de secrets.")
     print("Recopie l'en-tête complet `Cookie: …` du navigateur connecté à "
           "l'instance (F12 → Network → 1ʳᵉ requête → Request Headers) —")
@@ -592,6 +610,23 @@ def read_cookie_interactive(conn):
     if v:
         conn["cookie"] = v
         print("(cookie utilisé pour cette passe — pas écrit dans le fichier de secrets)")
+        return True
+    return False
+
+
+DEAD_SESSION = "réponse HTML au lieu de JSON"
+
+
+def _dispatch(cmd, conn, project_id, dry_run, op_type):
+    if cmd == "verify":
+        return cmd_verify(conn, project_id)
+    if cmd == "status":
+        return cmd_status(conn, project_id)
+    if cmd == "plan":
+        return cmd_plan(conn, project_id)
+    if cmd == "sync":
+        return cmd_sync(conn, project_id, dry_run, op_type)
+    return fail("commande inconnue")
 
 
 def main(argv=None):
@@ -612,6 +647,7 @@ def main(argv=None):
     if args.root:
         ROOT = Path(args.root).resolve()
     conn = read_connexion()
+    cookie_arg = bool(args.cookie)
     if args.cookie:
         conn["cookie"] = args.cookie.strip().strip('"').strip("'")
     else:
@@ -620,16 +656,22 @@ def main(argv=None):
         read_cookie_interactive(conn)
     project_id = find_project_id(args.project)
 
-    if args.cmd == "verify":
-        return cmd_verify(conn, project_id)
-    if args.cmd == "status":
-        return cmd_status(conn, project_id)
-    if args.cmd == "plan":
-        return cmd_plan(conn, project_id)
-    if args.cmd == "sync":
-        return cmd_sync(conn, project_id, args.dry_run, args.type)
-    return fail("commande inconnue")
+    # **Reprise automatique du burst** : la session APM meurt en quelques minutes —
+    # si la passerelle refuse (réponse HTML = page de session), on demande un
+    # cookie FRAIS au terminal et on **relance la même commande** (idempotente :
+    # les WPs créés avant la coupure sont reconnus par op_id/sujet). Max 3 passes.
+    code = 0
+    for attempt in range(3):
+        conn["dead_session"] = False
+        code = _dispatch(args.cmd, conn, project_id, args.dry_run, args.type)
+        if code != 0 and conn.get("dead_session") and not cookie_arg:
+            if read_cookie_interactive(conn, reason="session morte (réponse HTML de la passerelle)"):
+                cookie_arg = True  # la passe suivante utilise le cookie frais saisi
+                print("— reprise de la passe avec le cookie frais —")
+                continue
+        break
+    return code
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main()) 
