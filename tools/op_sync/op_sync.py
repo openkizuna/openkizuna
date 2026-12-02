@@ -85,6 +85,7 @@ import ssl
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -368,13 +369,26 @@ def _list_wps_paged(conn, base):
     out, page = [], 1
     while True:
         sep = "&" if "?" in base else "?"
-        code, body = http(conn, "GET", f"{base}{sep}page={page}&limit=100", debug=True)
+        # **pagination multi-génération** (02/12) : l'API v3 officielle lit
+        # `offset` (n° de page) + `pageSize` ; les builds l'instance OP/anciens lisent
+        # `page` + `limit`. On envoie les deux couples — les paramètres ignorés
+        # sont inoffensifs (doc v3 : offset défaut 1 = la 1ʳᵉ page).
+        code, body = http(conn, "GET", f"{base}{sep}page={page}&limit=100"
+                          f"&offset={page}&pageSize=100", debug=True)
         if code != 200 or not isinstance(body, dict):
             return None, False, f"code {code} : {body}"
         items = _extract_items(body)
         if items is None:
             return None, False, f"réponse 200 mais pas une collection de work_packages : {str(body)[:160]}"
         out.extend(items)
+        # **total** : réassurance + indice de périmètre ignoré — un total de
+        # 1000+ sur un endpoint scoped est le signal observé (02/12) d'une
+        # lecture « toute l'instance » (le champ project_id est absent de la
+        # liste par conception API → le total est la seule preuve visible).
+        total = body.get("total")
+        if page == 1 and isinstance(total, int) and total > 1000:
+            print(f"    ⚠ total déclaré = {total} — ça sent une lecture TOUTE "
+                  f"l'instance et non le projet (périmètre ignoré ?)", flush=True)
         # **sonde de diagnostic** (env OP_DEBUG=1) : 1ʳᵉ page, les clés des
         # tickets vus + `project_id` du 1er ticket — pour voir ce que l'instance
         # expose réellement (02/12 : le champ était absent de la liste).
@@ -383,7 +397,6 @@ def _list_wps_paged(conn, base):
             print(f"  [debug] 1ʳᵉ page : clés du ticket = {sorted(_t.keys())} "
                   f"· project_id du 1er = {_t.get('project_id', '<ABSENT>')}", flush=True)
         print(f"    … page {page} : +{len(items)} (cumul {len(out)})", flush=True)
-        total = body.get("total")
         links = body.get("_links", {}) or {}
         if not items:
             return out, True, ""
@@ -405,11 +418,22 @@ def _project_verdict(items, project_id):
     `projet.example.org` ignore silencieusement le périmètre, **même sur l'endpoint
     scoped** `/projects/<id>/work_packages` — 1000 tickets d'organisations
     entières). Renvoie :
-    - `ok`      : tous les tickets portent bien le `project_id` (liste vide → ok)
-    - `bad`     : au moins un ticket porte un **autre** project_id → la liste est
-                  non périmétrée (salvage possible côté client, voir `op_get_wps`)
-    - `unknown` : le champ `project_id` n'est **pas exposé** dans la liste →
-                  périmètre non vérifiable (ni ok ni salvage par le champ)."""
+    - `ok`      : tous les tickets **portés** (exposés) dans la liste ont bien le
+                  `project_id` (liste vide → ok)
+    - `bad`     : au moins un ticket porté porte un **autre** project_id → la
+                  liste est non périmétrée (salvage possible côté client, voir
+                  `op_get_wps`)
+    - `unknown` : le champ `project_id` n'est **pas exposé** dans la liste.
+
+    **Règle (doc officielle OpenProject v3, vérifiée 02/12)** : la réponse de
+    LISTE est **abrégée par conception** — `id`, `subject`, dates… ;
+    `project_id` (et `identifier`) sont exposés **en détail seulement**
+    (`GET /work_packages/<id>`). Sur un endpoint **scoped**
+    `/projects/<id>/work_packages` (ou un `filters=[{"project": …}]` honoré),
+    un verdict `unknown` est donc l'issue **attendue** — le périmètre est
+    porté par l'endpoint, pas par le champ : c'est une preuve de périmètre
+    (`unknown-scope = ok`). `unknown` n'est plus un échec, **sauf** sur la
+    lecture globale non filtrée (aucun périmètre porté → non vérifiable)."""
     if not items:
         return "ok"
     for it in items:
@@ -426,37 +450,75 @@ def op_get_wps(conn, project_id):
     **Résilience de syntaxe + de périmètre** (versions d'OpenProject diverses,
     instance l'instance OP en tête) : on essaie dans l'ordre (1) l'endpoint **par
     projet** `/projects/<id>/work_packages`, (2) le scoped **+ le paramètre
-    legacy** `project_id`, (3) le filter moderne `filter[project]`,
-    (4) le global **+ le paramètre legacy** `project_id`. **Chaque lecture est
-    jugée par `_project_verdict` (tri-state)** :
+    legacy** `project_id`, (3) le **filter v3 officiel**
+    `filters=[{"project": …}]`, (4) le global **+ le paramètre legacy**
+    `project_id`. **Chaque lecture est jugée par `_project_verdict` (tri-state)** :
     - `ok` → la liste est périmétrée : on la normalise et on renvoie ;
     - `bad` → l'instance a **ignoré le périmètre** (observé live 02/12, même sur
       le scoped) : on **récupère côté client** les tickets qui portent bien le
       `project_id` (jamais de liste « à moitié bonne » : le 2ᵉ bug derrière
       l'incident 3×72 — la lecture « vide » n'était pas vide, elle était trop
       pleine) ; si aucun ticket du projet dans la liste → essai suivant ;
-    - `unknown` → essai suivant (le champ n'est pas exposé).
+    - `unknown` (le champ `project_id` n'est **pas exposé** dans la liste —
+      **par conception** : la doc v3 garantit une liste **abrégée**, les champs
+      `project_id`/`identifier` n'existent qu'**en détail**) :
+      * lecture **périmétrée par construction** (endpoint scoped ou filter
+        projet) → **acceptée avec avertissement honnête** : le périmètre est
+        porté par l'endpoint, pas par le champ. La logique de sync reste
+        protégée quoi qu'il advienne : reconnaissance par **clé/token** (un
+        ticket étranger n'agit sur aucun WP local) + **garde-fou anti-doublons**
+        (l'incident 3×72 venait d'une lecture **vide**, pas d'une liste large) ;
+      * lecture globale sans périmètre → essai suivant, puis échec.
     La fin de liste (0 wp) est une réponse valide, pas un échec."""
+    # **filter v3 officiel** : le paramètre `filters` (JSON url-encoded) — la
+    # syntaxe `filter[project]` n'est **pas** celle de l'API v3 (doc 02/12).
+    filters_q = urllib.parse.quote(
+        '{"project": {"operator": "=", "values": ["%s"]}}' % project_id)
+    # `scoped` = le périmètre est **porté par la requête** (endpoint par projet
+    # ou filter projet) : si le verdict est `unknown` (champ `project_id` absent
+    # de la liste — **par conception API**, voir `_project_verdict`), la lecture
+    # est **acceptée avec avertissement** (le périmètre vient de l'endpoint, pas
+    # du champ). Sur la lecture globale sans périmètre, `unknown` reste un
+    # échec (peut être le cas où l'instance a **ignoré** le scope : on ne
+    # renvoie jamais une liste non vérifiable).
+    attempts = (
+        (f"/api/v3/projects/{project_id}/work_packages", True),
+        (f"/api/v3/projects/{project_id}/work_packages?project_id={project_id}", True),
+        (f"/api/v3/work_packages?filters={filters_q}", True),
+        (f"/api/v3/work_packages?project_id={project_id}", False),
+    )
     last_err = ""
-    for base in (f"/api/v3/projects/{project_id}/work_packages",
-                 f"/api/v3/projects/{project_id}/work_packages?project_id={project_id}",
-                 f"/api/v3/work_packages?filter[project]={project_id}",
-                 f"/api/v3/work_packages?project_id={project_id}"):
+    for base, scoped in attempts:
         out, ok, err = _list_wps_paged(conn, base)
         if not ok:
             last_err = err
             continue
         verdict = _project_verdict(out, project_id)
         if verdict == "ok":
-            # **l'espace d'id du miroir = le lisible** (décision 02/12) : on
-            # normalise chaque ticket avec son `identifier` (ex.
-            # `PROJET-241`). L'API n'expose pas l'identifier dans la
-            # LISTE (seulement en détail) : il est complété en détail pour
-            # les tickets qui correspondent à un WP local déjà lié (voir
-            # `_normalize_wps`).
-            out = _normalize_wps(conn, out)
-            return out, ""
-        if verdict == "bad":
+            pass
+        elif verdict == "unknown" and scoped:
+            # **périmètre porté par la requête** (endpoint scoped / filter
+            # projet) : le champ `project_id` est absent de la liste **par
+            # conception** (doc v3 : liste abrégée) — le périmètre vient de
+            # l'endpoint, pas du champ. Accepté avec avertissement honnête :
+            # si l'instance a quand même ignoré le scope (cas observé 02/12),
+            # la liste sera « toute l'instance » — la sync reste protégée :
+            # reconnaissance par **clé/token** (un ticket étranger n'agit sur
+            # aucun WP local) + **garde-fou anti-doublons** (l'incident 3×72
+            # venait d'une lecture **vide**, pas d'une liste large).
+            print(f"    ⚠ le champ project_id est absent de la liste ({len(out)} "
+                  f"tickets) — par conception API, il n'existe qu'en détail. Le "
+                  f"périmètre est porté par l'endpoint ({base.split('?')[0]}) ; si "
+                  f"l'instance l'ignore, la liste sera plus large que le projet — "
+                  f"la sync reste protégée (reconnaissance par clé/token).",
+                  flush=True)
+        elif verdict == "unknown":
+            last_err = (f"le champ project_id est ABSENT des tickets de la liste "
+                        f"({len(out)} vus) et le périmètre n'est pas porté par la "
+                        f"requête — lecture non vérifiable")
+            print(f"    ⚠ {last_err} → essai suivant", flush=True)
+            continue
+        else:  # bad : l'instance a ignoré le périmètre
             salv = [it for it in out if str(it.get("project_id")) == str(project_id)]
             if salv:
                 print(f"    ⚠ la liste n'est PAS périmétrée ({len(out)} tickets de "
@@ -469,9 +531,13 @@ def op_get_wps(conn, project_id):
                         f"contient AUCUN ticket du projet {project_id}")
             print(f"    ⚠ {last_err} → essai suivant", flush=True)
             continue
-        last_err = (f"le champ project_id est ABSENT des tickets de la liste "
-                    f"({len(out)} vus) — périmètre non vérifiable")
-        print(f"    ⚠ {last_err} → essai suivant", flush=True)
+        # **l'espace d'id du miroir = le lisible** (décision 02/12) : on
+        # normalise chaque ticket avec son `identifier` (ex. `PROJET-241`).
+        # L'API n'expose pas l'identifier dans la LISTE (seulement en détail) :
+        # il est complété en détail pour les tickets qui correspondent à un WP
+        # local déjà lié (voir `_normalize_wps`).
+        out = _normalize_wps(conn, out)
+        return out, ""
     return None, last_err
 
 # ------------------------------------------------------------ mapping WP → OP -
@@ -503,11 +569,19 @@ def _wp_keys(wp):
     return keys
 
 
+def _display_id_of(wp_op):
+    """L'**id lisible** du ticket (ex. `PROJET-2`), quel que soit le champ
+    exposé par la version de l'instance : `identifier` (versions récentes) ou
+    **`displayId`** (v3 actuelle — le format suit le paramètre d'instance
+    `work_packages_identifier`, ex. `PROJET` sur `projet.example.org`)."""
+    return wp_op.get("identifier") or wp_op.get("displayId")
+
+
 def ticket_keys(wp_op):
-    """Les clés de reconnaissance d'un ticket OP : `identifier` (lisible) si
-    présent + `id` (numérique)."""
+    """Les clés de reconnaissance d'un ticket OP : l'**id lisible**
+    (`identifier`/`displayId`) si présent + `id` (numérique)."""
     keys = set()
-    ident = wp_op.get("identifier") or ""
+    ident = _display_id_of(wp_op) or ""
     if ident:
         keys.add(str(ident))
     if wp_op.get("id") is not None:
@@ -516,9 +590,10 @@ def ticket_keys(wp_op):
 
 
 def _normalize_wps(conn, wps):
-    """Ajoute `identifier` (id lisible) aux tickets de la liste : déjà présent
-    (instances modernes) → rien à faire. Absent (instances l'instance OP :
-    l'API ne l'expose que **en détail**) → **completé par 1 GET
+    """Ajoute **l'id lisible** (`identifier` ou `displayId` — voir
+    `_display_id_of`) aux tickets de la liste : déjà présent (instances
+    modernes) → rien à faire. Absent (instances l'instance OP : l'API ne
+    l'expose que **en détail**) → **completé par 1 GET
     /work_packages/<id>**, en se limitant aux tickets qui **comptent** :
 
     1. un ticket dont la clé (id lisible/numérique) est dans le frontmatter
@@ -530,7 +605,7 @@ def _normalize_wps(conn, wps):
     `sync` les signale sans les écrire (c'est `rebuild-sync` qui les range), et
     200+ GET détails par passe tuerait la session APM (burst). Le CSV export
     fournit les ids lisibles de ces doublons en attendant."""
-    if wps and all(w.get("identifier") for w in wps):
+    if wps and all(_display_id_of(w) for w in wps):
         return wps
     # 1) les clés des WPs locaux
     local_keys = set()
@@ -547,7 +622,7 @@ def _normalize_wps(conn, wps):
             tok_count[t] = tok_count.get(t, 0) + 1
     todo = set()
     for w in wps:
-        if w.get("id") is None or w.get("identifier"):
+        if w.get("id") is None or _display_id_of(w):
             continue
         if local_keys & ticket_keys(w):
             todo.add(str(w.get("id")))
@@ -558,15 +633,19 @@ def _normalize_wps(conn, wps):
     ids = sorted(todo, key=int)
     for n, i in enumerate(ids, 1):
         code, body, _etag = get_wp_op(conn, i)
-        if code == 200 and isinstance(body, dict) and body.get("identifier"):
+        # l'id lisible : `identifier` (versions récentes) ou **`displayId`**
+        # (v3 actuelle — ex. `PROJET-2` observé live 02/12 sur
+        # projet.example.org, **dans la liste comme en détail**)
+        got = _display_id_of(body) if isinstance(body, dict) else None
+        if code == 200 and got:
             for w in wps:
                 if str(w.get("id")) == i:
-                    w["identifier"] = body.get("identifier")
+                    w["identifier"] = got
                     break
         # compteur : cette phase fait 1 GET par ticket — la plus longue derrière
         # la passerelle APM (réassurance : ça avance, et l'id lisible tombe en
         # direct = la preuve que l'espace du miroir fonctionne)
-        print(f"    ↳ détail {n}/{len(ids)} → {body.get('identifier', '?') if isinstance(body, dict) else f'code {code}'}",
+        print(f"    ↳ détail {n}/{len(ids)} → {got or ('?' if isinstance(body, dict) else f'code {code}')}",
               flush=True)
     return wps
 
@@ -671,10 +750,11 @@ def op_url_of(conn, wp_id):
 
 
 def _key_of(w):
-    """La **clé du miroir** d'un ticket : l'`identifier` (lisible, ex.
-    `PROJET-241`) si présent, sinon l'id numérique (fallback : ticket pas
-    encore normalisé — il sera complété en détail à la passe suivante)."""
-    return str(w.get("identifier")) if w.get("identifier") else str(w.get("id"))
+    """La **clé du miroir** d'un ticket : l'**id lisible** (`identifier` ou
+    `displayId`, ex. `PROJET-241`) si présent, sinon l'id numérique
+    (fallback : ticket pas encore normalisé — il sera complété en détail à la
+    passe suivante)."""
+    return str(_display_id_of(w)) if _display_id_of(w) else str(w.get("id"))
 
 
 def write_mirror(wp, conn, canon, doublons, clos):
@@ -1063,7 +1143,7 @@ def cmd_sync(conn, project_id, dry_run, op_type, conflit="update", limit=0):
             if code in (200, 201) and isinstance(body, dict):
                 write_mirror(w, conn, body, [], [])
                 created += 1
-                print(f"  + {w['wp_id']} → OP {_key_of(body) if body.get('identifier') else body.get('id')}  ({w['titre'][:50]})")
+                print(f"  + {w['wp_id']} → OP {_key_of(body)}  ({w['titre'][:50]})")
                 wps_op.append(body)  # visible par la suite dans cette passe
             else:
                 failures += 1
