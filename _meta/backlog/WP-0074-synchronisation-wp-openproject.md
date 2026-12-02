@@ -10,7 +10,7 @@ sp_id: ""
 op_id: "PROJET-241"
 source: "session du 01/12/2026 — verbatim utilisateur : « dans outil, crée moi un outil pour synchroniser les WP avec Openproject. Un mode d'emploi expliquera comment faire la connexion manuellement. Mais si on utilise opencode, un skill facilitera au maximume la chose. Ceci est un outil de l'assitant, mais bien isolé pour en faire un plugin si ca prend de l'ampleur. »"
 créé: 2026-12-01
-mis_a_jour: "2026-12-02 — **INCIDENT 3×72 doublons (syncs de ce matin) + fix** : la lecture du projet 1234 renvoyait une liste **vide en silence** (l’instance l'instance OP répond en shape `_embedded`, l’outil lisait le niveau `work_packages`) → chaque passe ne voyait rien et recréait tout (69 v0.1 + 2×72 v0.2). Fix : `_extract_items` lit les 2 shapes de liste (+ `total`/`next`) + **garde-fou anti-doublons** (lecture 0 ticket alors que des WPs locaux sont déjà liés = **refus de créer**, message de cause) + commande **`audit`** (lecture seule : tous les tickets par sujet, doublons flaggés, canonique proposé, orphelins — le regard avant sync) + **cookie mémorisé dans le fichier de secrets** (décision utilisateur : le prompt ne se pose QUE si le cookie est vide ou mort ; `_save_cookie` remplace la ligne, reste du fichier intact, pas de création de fichier). État commit `be74bd7` : frontmatter des 72 WPs = la sync réelle du matin (`op_id` + miroir `op_*` ; les 69 lignes `mis_a_jour` re-vérifiées = l’état `touch_wa` normal, pas de note écrasée). **Reste** : `audit` live cookie frais (CONFIRMER le shape de liste + voir les ~246 tickets) → classification des doublons par la prochaine sync → nettoyage OP des ~216 doublons (geste humain) + sync retour + config TLS + question administrateur de votre organisation (session APM). **v0.2 (après-midi) : miroir frontmatter + description = contenu note + actions de conflit + propose 1 question au démarrage · matin : reprise auto du burst + prompt cookie + cause du 422 (payload 25/11) · 5 corruptions SynologyDrive recollées. (sync OP 2026-12-02) (miroir CSV 02/12)"
+mis_a_jour: "2026-12-02 — **v0.3 : l'espace d'id LISIBLE = clé du miroir (décision 02/12)** : `op_id` = `PROJET-NNN` (le `identifier` du ticket, visible dans l'UI/exports) + **`op_id_num`** (id numérique en trace — rétro-compat des miroirs pré-02/12) ; `op_url` en espace lisible ; reconnaissance = `op_id` puis `op_id_num`, **sans clé** : le **token `WP-NNNN`** du sujet (consigne : chercher sur l'id, pas sur le titre qui peut être modifié — le sujet complet n'est plus une clé) ; `_normalize_wps` complète l'`identifier` en détail pour les tickets qui comptent (liens + groupes de token uniques ; **pas** les doublons — burst APM) ; **split sync / rebuild-sync** : `sync` crée + rafraîchit le contenu des WPs à ticket unique et **signale** les WPs à 2+ tickets (« à réconcilier »), ne les traite plus — le classement + les actions de conflit (`--conflit`) passent à `rebuild-sync` (à implémenter) ; `audit`/`plan` regroupent par **token** (pas par sujet). Sandbox v0.3 vert (mock fidèle : liste SANS identifier, détail AVEC). **Prémâche miroir depuis l'export CSV 02/12** (commit `fa2e6ad`) : les 72 notes en espace lisible + `op_id_num` + `op_id_doublon` (ids lisibles) + `op_statut`/`op_type` corrigés (les « ? » de la lecture aveugle). **INCIDENT 3×72 doublons (syncs de ce matin) + fix** : la lecture du projet 1234 renvoyait une liste **vide en silence** (l’instance l'instance OP répond en shape `_embedded`, l’outil lisait le niveau `work_packages`) → chaque passe ne voyait rien et recréait tout (69 v0.1 + 2×72 v0.2). Fix : `_extract_items` lit les 2 shapes de liste (+ `total`/`next`) + **garde-fou anti-doublons** (lecture 0 ticket alors que des WPs locaux sont déjà liés = **refus de créer**, message de cause) + commande **`audit`** (lecture seule : tous les tickets par sujet, doublons flaggés, canonique proposé, orphelins — le regard avant sync) + **cookie mémorisé dans le fichier de secrets** (décision utilisateur : le prompt ne se pose QUE si le cookie est vide ou mort ; `_save_cookie` remplace la ligne, reste du fichier intact, pas de création de fichier). État commit `be74bd7` : frontmatter des 72 WPs = la sync réelle du matin (`op_id` + miroir `op_*` ; les 69 lignes `mis_a_jour` re-vérifiées = l’état `touch_wa` normal, pas de note écrasée). **Reste** : `rebuild-sync` (commande : classement doublons + actions de conflit) → passe live (audit + sync cookie frais, ~243 tickets) → nettoyage OP des ~216 doublons (geste humain) + sync retour + config TLS + question administrateur de votre organisation (session APM). **v0.2 (après-midi) : miroir frontmatter + description = contenu note + actions de conflit + propose 1 question au démarrage · matin : reprise auto du burst + prompt cookie + cause du 422 (payload 25/11) · 5 corruptions SynologyDrive recollées. (sync OP 2026-12-02) (miroir CSV 02/12) (v0.3 02/12)"
 op_id_doublon: [PROJET-100, PROJET-169]
 op_id_closed: []
 op_url: https://projet.example.org/work_packages/PROJET-241
@@ -38,7 +38,10 @@ prend de l'ampleur.
       (urllib/ssl/re) ; ne référence **rien** en dehors de lui (à part la lecture
       des fichiers de config du chantier) → le passage en plugin = copier le dossier
 - [x] **4 commandes** : `verify` (token + projet, lecture seule) · `status` (liens +
-      orphelins, lecture seule) · `plan` (prévisualisation) · `sync` (écrit)
+      orphelins, lecture seule) · `plan` (prévisualisation) · `sync` (écrit) ·
+      **+ `audit`** (lecture seule : tous les tickets groupés par **token**,
+      doublons flaggés, canonique proposé, orphelins — le diagnostic de
+      l'incident 3×72)
 - [x] **Mode d'emploi** `tools/op_sync/README.md` — connexion **manuelle** pas à pas
       (créer le token → `.assistant-projet.env` → `.assistant.config` ou env directes
       → `op_id` dans la fiche) + dépannage + règles d'or
@@ -46,9 +49,11 @@ prend de l'ampleur.
       d'abord, `plan` + **GO** avant `sync`, l'action humaine (token/cookie) est
       signalée jamais devinée, annonce de chaque écriture
 - [x] **Règles d'or** (miroirs entre outil + skill + README) : **jamais de
-      suppression** côté OpenProject (orphelin = signalé) · écriture minimale
-      (`op_id` + `mis_a_jour` seulement) · **idempotence** (sujet `WP-NNNN — <titre>`
-      = clé de reconnaissance) · source de vérité = le Markdown local
+      suppression** côté OpenProject (orphelin = signalé) · écriture bornée
+      (miroir `op_*` + `mis_a_jour` seulement) · **idempotence** (reconnaissance
+      par `op_id`/`op_id_num` ou, sans clé, par le **token `WP-NNNN`** du sujet —
+      le sujet complet n'est plus une clé, v0.3) · source de vérité = le Markdown
+      local
 - [x] **Sandbox** : mock API v3 (serveur local) — séquence complète verte
       (verify → status → plan → sync --dry-run → sync → idempotence → orphelin)
 - [x] **Passage live** sur l'instance réelle (`projet.example.org`) — `verify` : config
@@ -73,10 +78,26 @@ prend de l'ampleur.
       description + type) · cloture = passe à « Clôturé » + nouveau ticket qui
       référence `Remplace OP <id> (clôturé le …)` · **propose = 1 seule question au
       démarrage**, réponse appliquée à tous ; `--limit N` pour un test en douceur
-- [ ] **v0.2 — validation terrain** : 1 passe `sync` réelle sur `projet.example.org`
-      (critère : le récap + les miroirs écrits dans les WPs) ; les **doublons
-      créés cet après-midi** seront rangés par la 1ʳᵉ passe (classement, sans rien
-      supprimer) — le nettoyage OP restera un geste humain
+- [x] **v0.3 — l'espace d'id LISIBLE = clé du miroir** (décision 02/12) : `op_id`
+      = le `identifier` du ticket (`PROJET-NNN`) · `op_id_num` = l'id numérique en
+      trace (rétro-compat des miroirs pré-02/12) · `op_url` / `op_id_doublon` /
+      `op_id_closed` en ids lisibles ; reconnaissance = `op_id` puis `op_id_num`,
+      **sans clé** : le **token `WP-NNNN`** du sujet (le sujet complet n'est plus
+      une clé) ; l'`identifier` (absent de la liste sur les instances l'instance OP)
+      est **complété en détail** pour les tickets qui comptent (liens + groupes de
+      token uniques, **pas** les doublons — burst APM)
+- [x] **v0.3 — split sync / rebuild-sync** (décision 02/12) : `sync` crée +
+      rafraîchit le contenu des WPs à **ticket unique** et **signale** les WPs à
+      2+ tickets (« à réconcilier ») sans les traiter — le classement des doublons
+      + les actions de conflit (`--conflit`) passent à **`rebuild-sync`**
+- [ ] **v0.3 — `rebuild-sync`** : la commande de réconciliation (classer les
+      doublons dans le frontmatter + appliquer l'action `--conflit` sur le
+      canonique) — le traitant des ~216 doublons de l'incident
+- [ ] **v0.3 — validation terrain** : 1 passe `audit` + `sync` réelle sur
+      `projet.example.org` (cookie frais) — critère : `audit` liste les ~243 tickets
+      par token, `sync` signale les 72 WPs à réconcilier sans en créer un seul
+      (le miroir est déjà en espace lisible via l'export CSV, commit `fa2e6ad`) —
+      le nettoyage OP restera un geste humain
 
 ## Notes
 
@@ -93,7 +114,9 @@ prend de l'ampleur.
 - **Décisions v0** : (1) le **statut/priorité/phase ne sont PAS pushés à la
   création** (mapping des ids de statut/priorité **par instance** — l'outil ne
   devine pas) ; la reprise des statuts côté OP n'existe pas (direction unique) ;
-  (2) le **sujet** = `WP-NNNN — <titre>` : stable, lisible, = clé d'idempotence ;
+  (2) le **sujet** = `WP-NNNN — <titre>` : stable, lisible, porte le **token
+  `WP-NNNN`** = la clé de reconnaissance (v0.3 : le sujet complet n'est plus une
+  clé — le titre peut être modifié) ;
   (3) l'outil **monte depuis le cwd** pour trouver la racine du chantier
   (`--root` sinon) — depuis le bundle, il sync le kit lui-même ;
   (4) `--type` = **id numérique** seulement (le nom « Tâche » ne suffit pas à l'API

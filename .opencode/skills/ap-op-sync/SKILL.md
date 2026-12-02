@@ -1,6 +1,6 @@
 ---
 name: "ap-op-sync — Synchroniser les WPs avec OpenProject"
-description: "Synchronise les WPs du chantier (_meta/backlog/, 1 fichier = 1 WP) avec OpenProject via l'outil isolé tools/op_sync/op_sync.py : crée les work packages manquants, écrit le miroir op_* du ticket dans le frontmatter, met le contenu de la note dans la description du ticket, gère les conflits (skip/update/ecrase/cloture/propose), ne supprime JAMAIS côté OpenProject. À utiliser quand l'utilisateur demande de synchroniser / connecter / publier les WPs ou le backlog vers OpenProject, ou de vérifier l'état de la connexion OpenProject."
+description: "Synchronise les WPs du chantier (_meta/backlog/, 1 fichier = 1 WP) avec OpenProject via l'outil isolé tools/op_sync/op_sync.py (v0.3) : crée les work packages manquants, écrit le miroir op_* du ticket dans le frontmatter **en espace d'id lisible** (op_id = PROJET-NNN + op_id_num en trace), met le contenu de la note dans la description du ticket, reconnaît par op_id/op_id_num ou par le token WP-NNNN du sujet, signale les WPs à 2+ tickets (à réconcilier → rebuild-sync), ne supprime JAMAIS côté OpenProject. À utiliser quand l'utilisateur demande de synchroniser / connecter / publier les WPs ou le backlog vers OpenProject, ou de vérifier l'état de la connexion OpenProject."
 ---
 
 # ap-op-sync — Synchronisation des WPs avec OpenProject
@@ -30,14 +30,26 @@ description: "Synchronise les WPs du chantier (_meta/backlog/, 1 fichier = 1 WP)
    l'humain valide/colle.
 3. **`plan` avant toute écriture** : montrer **ce qui sera créé** (liste) et
    **demander le GO** avant `sync` (règle du kit : annonce + confirmation avant
-   action — comme `bootstrap`).
+   action — comme `bootstrap`). Le plan montre aussi les WPs **à réconcilier**
+   (2+ tickets) — `sync` ne les traite pas.
+3bis. **`audit` (optionnel, recommandé après un incident)** : le **regard**
+   sur l'état réel côté OP — tous les tickets groupés par **token `WP-NNNN`**,
+   doublons flaggés, canonique proposé (le plus récent actif), orphelins
+   signalés. Lecture seule — c'est le diagnostic de l'incident 3×72 (la lecture
+   « aveugle » y saute aux yeux : 0 ticket vu alors que le projet en a).
 4. **`sync`** (après GO) : les `op_id` sont écrits dans les frontmatter des WPs
    (jamais le reste) + 1 ligne de log dans `_meta/registry/connexions.md`.
-   Annoncer le récap (N créés / N déjà liés / N échecs).
-   **v0.2** : le frontmatter porte aussi le **miroir** du ticket (`op_id_doublon` /
-   `op_id_closed` / `op_type` / `op_statut` / `op_cree` / `op_modifie` / `op_url`)
-   et la **description du ticket = le contenu de la note**. Un `sync` **range**
-   d'abord les doublons existants (classement, sans rien supprimer).
+   Annoncer le récap (N créés / N ok / N à réconcilier / N échecs).
+   **v0.3** : le miroir est en **espace d'id lisible** — `op_id` =
+   `PROJET-NNN` (le `identifier` du ticket, visible dans l'UI), `op_id_num`
+   = l'id numérique en trace (rétro-compat des miroirs pré-02/12). La
+   reconnaissance = `op_id` puis `op_id_num`, et **sans clé** : le **token
+   `WP-NNNN`** du sujet du ticket (le sujet complet n'est plus une clé — le
+   titre peut être modifié). La **description du ticket = le contenu de la
+   note**. Un WP avec **2+ tickets** est **signalé** (« à réconcilier »),
+   pas traité par `sync` — c'est le rôle de `rebuild-sync` (à implémenter,
+   WP-0074 : classement `op_id`/`op_id_doublon`/`op_id_closed` + action de
+   conflit `--conflit`).
 5. **Échec 401 / cookie** : proposer l'action humaine correspondante (recréer le
    token / recoller `OP_SSO_COOKIE` depuis le navigateur) — jamais de tentative
    silencieuse en boucle.
@@ -53,15 +65,20 @@ description: "Synchronise les WPs du chantier (_meta/backlog/, 1 fichier = 1 WP)
 - **Direction unique** : le Markdown local est la source de vérité ; OpenProject
   est un miroir. Un changement fait dans OP n'est **pas** repris dans le local
   (la sync retour est un WP de suivi — le signaler si demandé).
-- **1 WP = 1 work package** ; le sujet = `WP-NNNN — <titre>` (clé de reconnaissance
-  de l'idempotence — ne pas le reformuler manuellement).
-- **Le frontmatter écrit = le miroir** : `op_id` + champs `op_*` (`op_id_doublon` /
-  `op_id_closed` / `op_type` / `op_statut` / `op_cree` / `op_modifie` / `op_url`)
-  + `mis_a_jour` — le reste du frontmatter est sacré.
-- **Les conflits** (WP déjà lié / doublons de sujet) : l'action se choisit
-  **une seule fois** (`--conflit skip|update|ecrase|cloture|propose`) — par défaut
-  `update` ; un `sync` range les doublons (classement frontmatter, sans rien
-  supprimer) — le nettoyage OP des perdants reste un **geste humain**.
+- **1 WP = 1 work package** ; le sujet = `WP-NNNN — <titre>`. La **clé de
+  reconnaissance** = le **token `WP-NNNN`** (le sujet complet n'est plus une clé —
+  le titre peut être modifié) ; ne pas renommer le WP (le token change) ni
+  reformuler le sujet en supprimant le token.
+- **Le frontmatter écrit = le miroir, en espace d'id LISIBLE** : `op_id` =
+  `PROJET-NNN` + `op_id_num` (id numérique en trace) + champs `op_*`
+  (`op_id_doublon` / `op_id_closed` / `op_type` / `op_statut` / `op_cree` /
+  `op_modifie` / `op_url`) + `mis_a_jour` — le reste du frontmatter est sacré.
+  Les miroirs écrits **avant 02/12** portent `op_id` numérique : l'outil les
+  reconnaît (rétro-compat) et les convertit à la prochaine passe.
+- **Les doublons** (2+ tickets pour 1 WP) : `sync` les **signale** (« à
+  réconcilier »), ne les traite pas — c'est le rôle de `rebuild-sync` (à
+  implémenter, WP-0074 : classement + action `--conflit`). Le nettoyage OP des
+  perdants reste un **geste humain**.
 - Le **type** de work package par défaut = celui de l'instance ; `--type <id>`
   seulement si l'utilisateur donne un **id numérique** (le nom « Tâche » ne
   suffit pas à l'API).
@@ -73,9 +90,9 @@ description: "Synchronise les WPs du chantier (_meta/backlog/, 1 fichier = 1 WP)
 | Test de connexion | `python tools/op_sync/op_sync.py verify` |
 | État des liens | `python tools/op_sync/op_sync.py status` |
 | Prévisualisation | `python tools/op_sync/op_sync.py plan` |
+| **Regard OP** (regroupement par token, doublons) | `python tools/op_sync/op_sync.py audit` |
 | Sync (après GO) | `python tools/op_sync/op_sync.py sync` |
 | Sync sans écrire | `python tools/op_sync/op_sync.py sync --dry-run` |
-| Action sur les conflits | ajouter `--conflit skip\|update\|ecrase\|cloture\|propose` (défaut `update`) |
 | Test en douceur | ajouter `--limit N` (les N premiers WPs seulement) |
 | Autre chantier | ajouter `--root <dossier>` |
 | Projet précis | ajouter `--project <id>` |

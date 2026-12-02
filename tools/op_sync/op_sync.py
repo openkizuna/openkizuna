@@ -43,11 +43,20 @@ Usage :
   python op_sync.py sync   [--project 1234] [--dry-run] [--type <id>] [--root <dossier>]
                                    [--conflit skip|update|ecrase|cloture|propose] [--limit N]
 
-Le sync v0.2 :
-  - **le frontmatter des WP = le miroir du ticket OP** : op_id (dernier ticket
-    ACTIF ; si tous clôturés, id du dernier + présent dans op_id_closed) ·
-    op_id_doublon (non clôturés) · op_id_closed · op_type · op_statut ·
-    op_cree · op_modifie · op_url / op_url_doublon (1 url par ticket ouvert) ;
+Le sync v0.3 (l'espace d'id lisible — décision 02/12) :
+  - **le frontmatter des WP = le miroir du ticket OP, la clé = l'id LISIBLE**
+    (`PROJET-NNN`, le `identifier` du ticket — celui visible dans l'UI) :
+    op_id (dernier ticket ACTIF ; si tous clôturés, id du dernier + présent
+    dans op_id_closed) · op_id_doublon (non clôturés) · op_id_closed ·
+    op_type · op_statut · op_cree · op_modifie · op_url / op_url_doublon
+    (1 url par ticket ouvert) — tout en ids lisibles ; l'**id numérique**
+    (interne API) n'est plus la clé : il est conservé dans `op_id_num`
+    (trace + rétro-compat des miroirs écrits avant 02/12) ;
+  - **reconnaissance (idempotence)** : par `op_id` (id lisible) puis
+    `op_id_num` (numérique, legacy) ; **sans clé du frontmatter**, la
+    recherche préventive se fait **sur le token `WP-NNNN`** du sujet du
+    ticket uniquement (le titre peut être modifié → le sujet complet
+    n'est plus une clé ; un ticket sans token = orphelin signalé) ;
   - **la description du ticket = le contenu de la note** (corps MD, sans
     frontmatter) — à la création ET rafraîchie à chaque sync ;
   - **les conflits** (WP déjà lié / doublons de sujet) : une des 4 actions —
@@ -79,7 +88,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 TOOL_DIR = Path(__file__).resolve().parent
 KIT_ROOT = TOOL_DIR.parent.parent          # fallback : racine du bundle (le kit est lui-même un chantier)
 ROOT = None                                # racine du chantier concerné (résolue dans main)
@@ -374,28 +383,122 @@ def op_get_wps(conn, project_id):
                  f"/api/v3/projects/{project_id}/work_packages"):
         out, ok, err = _list_wps_paged(conn, base)
         if ok:
+            # **l'espace d'id du miroir = le lisible** (décision 02/12) : on
+            # normalise chaque ticket avec son `identifier` (ex. `PROJET-241`).
+            # L'API n'expose pas l'identifier dans la LISTE (seulement en
+            # détail) : il est complété en détail pour les tickets qui
+            # correspondent à un WP local déjà lié (voir `_normalize_wps`).
+            out = _normalize_wps(conn, out)
             return out, ""
         last_err = err
     return None, last_err
 
 # ------------------------------------------------------------ mapping WP → OP -
 
+WP_TOKEN = re.compile(r"\bWP-\d{4}\b")
+
+
+def wp_token_of(text):
+    """Le token `WP-NNNN` contenu dans un texte (None si absent)."""
+    m = WP_TOKEN.search(text or "")
+    return m.group(0) if m else None
+
+
 def wp_subject(wp):
     """Sujet du work package : `WP-NNNN — <titre>` (stable, lisible, unique)."""
     return f"{wp['wp_id']} — {wp['titre']}"
 
 
+def _wp_keys(wp):
+    """Les clés de reconnaissance du WP dans le frontmatter : `op_id` (l'espace
+    du miroir — id lisible depuis 02/12, numérique avant) + `op_id_num`
+    (numérique, trace/rétro). 1 WP = 1 id : les 2 valeurs pointent sur le
+    même ticket."""
+    keys = set()
+    for k in ("op_id", "op_id_num"):
+        v = wp["fm"].get(k, "")
+        if v:
+            keys.add(str(v))
+    return keys
+
+
+def ticket_keys(wp_op):
+    """Les clés de reconnaissance d'un ticket OP : `identifier` (lisible) si
+    présent + `id` (numérique)."""
+    keys = set()
+    ident = wp_op.get("identifier") or ""
+    if ident:
+        keys.add(str(ident))
+    if wp_op.get("id") is not None:
+        keys.add(str(wp_op.get("id")))
+    return keys
+
+
+def _normalize_wps(conn, wps):
+    """Ajoute `identifier` (id lisible) aux tickets de la liste : déjà présent
+    (instances modernes) → rien à faire. Absent (instances l'instance OP :
+    l'API ne l'expose que **en détail**) → **completé par 1 GET
+    /work_packages/<id>**, en se limitant aux tickets qui **comptent** :
+
+    1. un ticket dont la clé (id lisible/numérique) est dans le frontmatter
+       d'un WP local (liens existants — `status`/`plan`/miroir) ;
+    2. un ticket dont le **token `WP-NNNN`** forme un groupe **unique** dans la
+       liste (recherche préventive → 1 WP = 1 ticket).
+
+    Les **doublons** (2+ tickets même token) ne sont PAS normalisés ici :
+    `sync` les signale sans les écrire (c'est `rebuild-sync` qui les range), et
+    200+ GET détails par passe tuerait la session APM (burst). Le CSV export
+    fournit les ids lisibles de ces doublons en attendant."""
+    if wps and all(w.get("identifier") for w in wps):
+        return wps
+    # 1) les clés des WPs locaux
+    local_keys = set()
+    local_tokens = set()
+    for wp in list_wps():
+        local_keys |= _wp_keys(wp)
+        if wp["wp_id"]:
+            local_tokens.add(wp["wp_id"])
+    # 2) les tokens présents en plusieurs tickets (doublons → pas de normalisation)
+    tok_count = {}
+    for w in wps:
+        t = wp_token_of(w.get("subject"))
+        if t:
+            tok_count[t] = tok_count.get(t, 0) + 1
+    todo = set()
+    for w in wps:
+        if w.get("id") is None or w.get("identifier"):
+            continue
+        if local_keys & ticket_keys(w):
+            todo.add(str(w.get("id")))
+            continue
+        t = wp_token_of(w.get("subject"))
+        if t in local_tokens and tok_count.get(t, 0) == 1:
+            todo.add(str(w.get("id")))
+    for i in sorted(todo, key=int):
+        code, body, _etag = get_wp_op(conn, i)
+        if code == 200 and isinstance(body, dict) and body.get("identifier"):
+            for w in wps:
+                if str(w.get("id")) == i:
+                    w["identifier"] = body.get("identifier")
+                    break
+    return wps
+
+
 def find_linked(wps_op, wp):
-    """Le work package OP déjà lié : d'abord par `op_id`, sinon par sujet."""
-    op_id = wp["fm"].get("op_id", "")
-    if op_id:
+    """Le work package OP déjà lié : par **`op_id` (l'espace du miroir — id
+    lisible)** OU **`op_id_num`** (numérique, miroir pré-02/12). **Sans clé** :
+    recherche préventive **sur le token `WP-NNNN`** du sujet du ticket
+    uniquement (consigne 02/12 : *chercher uniquement sur l'id, car le titre
+    peut être modifié* — le sujet complet n'est **plus** une clé)."""
+    keys = _wp_keys(wp)
+    if keys:
         for w in wps_op:
-            if str(w.get("id")) == str(op_id):
+            if ticket_keys(w) & keys:
                 return w
         return None  # lié mais introuvable (orphelin)
-    subj = wp_subject(wp)
+    token = wp["wp_id"]
     for w in wps_op:
-        if w.get("subject") == subj:
+        if wp_token_of(w.get("subject")) == token:
             return w
     return None
 
@@ -414,13 +517,17 @@ def note_body(wp_file: Path):
 
 
 def find_tickets(wps_op, wp):
-    """**TOUS** les tickets OP du WP (par `op_id` OU par sujet) — les doublons
-    inclus. (find_linked = le 1er trouvé ; celui-ci = la liste complète.)"""
-    ids = {str(wp["fm"].get("op_id", ""))}
-    subj = wp_subject(wp)
+    """**TOUS** les tickets OP du WP — les **doublons** inclus. Un ticket est
+    du WP si : **sa clé** (id lisible / numérique) est dans le frontmatter
+    (`op_id` / `op_id_num`) **OU** son sujet porte le **token `WP-NNNN`** du
+    WP (recherche préventive — jamais le sujet complet, le titre peut être
+    modifié). L'union est essentielle : un doublon **nouveau** (id inconnu)
+    n'a pas de clé locale, seul le token le rattache."""
+    keys = _wp_keys(wp)
+    token = wp["wp_id"]
     out = []
     for w in wps_op:
-        if str(w.get("id")) in ids or w.get("subject") == subj:
+        if (keys and (ticket_keys(w) & keys)) or wp_token_of(w.get("subject")) == token:
             out.append(w)
     return out
 
@@ -476,35 +583,52 @@ def op_url_of(conn, wp_id):
     return f"{conn['url']}/work_packages/{wp_id}"
 
 
+def _key_of(w):
+    """La **clé du miroir** d'un ticket : l'`identifier` (lisible, ex.
+    `PROJET-241`) si présent, sinon l'id numérique (fallback : ticket pas
+    encore normalisé — il sera complété en détail à la passe suivante)."""
+    return str(w.get("identifier")) if w.get("identifier") else str(w.get("id"))
+
+
 def write_mirror(wp, conn, canon, doublons, clos):
     """Écrit le **miroir** du ticket OP dans le frontmatter du WP (règle validée
-    02/12) : 1 fichier = la note, elle porte TOUS les ids — rien n'est supprimé.
+    02/12 + **l'espace lisible**, décision 02/12) : 1 fichier = la note, elle
+    porte **tous** les ids — rien n'est supprimé.
 
-    - `op_id`         : le dernier ticket **actif** (canonique) ; si tous les
-      tickets sont clôturés → id du dernier, ET cet id aussi dans `op_id_closed`
-    - `op_id_doublon` : les autres tickets non clôturés
-    - `op_id_closed`  : les tickets clôturés
+    - `op_id`         : le dernier ticket **actif** (canonique) — **id lisible** ;
+      si **tous** les tickets sont clôturés → id lisible du dernier, **et** cet id
+      aussi dans `op_id_closed`
+    - `op_id_num`     : l'**id numérique** du canonique (trace + rétro — la clé
+      du miroir est le lisible, le numérique est l'interne API)
+    - `op_id_doublon` : les autres tickets **non clôturés** (ids lisibles)
+    - `op_id_closed`  : les tickets **clôturés** (ids lisibles)
     - `op_type/op_statut/op_cree/op_modifie` : propriétés du canonique
-    - `op_url` / `op_url_doublon` : **une url par ticket ouvert** (même règle)"""
+    - `op_url` / `op_url_doublon` : **une url par ticket ouvert** (même règle,
+      ids lisibles)"""
     f = wp["file"]
     all_closed = canon is None and bool(clos)
     if all_closed:
         last = sorted(clos, key=lambda t: _date_of(t))[-1]
-        write_frontmatter_field(f, "op_id", str(last.get("id")))
+        write_frontmatter_field(f, "op_id", _key_of(last))
+        write_frontmatter_field(f, "op_id_num", str(last.get("id")))
     elif canon is not None:
-        write_frontmatter_field(f, "op_id", str(canon.get("id")))
-    open_ids = [str(c.get("id")) for c in (canon,)] if canon else []
-    open_ids += [str(d.get("id")) for d in doublons]
-    dup_ids = [str(d.get("id")) for d in doublons]
-    closed_ids = [str(c.get("id")) for c in clos]
-    if all_closed:
-        closed_ids = closed_ids  # le dernier y est déjà (tous clôturés)
-    write_frontmatter_field(f, "op_id_doublon", "[" + ", ".join(dup_ids) + "]", raw=True)
-    write_frontmatter_field(f, "op_id_closed", "[" + ", ".join(closed_ids) + "]", raw=True)
-    write_frontmatter_field(f, "op_url", op_url_of(conn, open_ids[0]) if open_ids else "", raw=bool(open_ids))
+        write_frontmatter_field(f, "op_id", _key_of(canon))
+        write_frontmatter_field(f, "op_id_num", str(canon.get("id")))
+    open_ids = [_key_of(c) for c in (canon,)] if canon else []
+    open_ids += [_key_of(d) for d in doublons]
+    closed_ids = [_key_of(c) for c in clos]
+    write_frontmatter_field(f, "op_id_doublon",
+                            "[" + ", ".join(open_ids[1:]) + "]", raw=True)
+    write_frontmatter_field(f, "op_id_closed",
+                            "[" + ", ".join(closed_ids) + "]", raw=True)
+    write_frontmatter_field(f, "op_url",
+                            op_url_of(conn, open_ids[0]) if open_ids else None,
+                            raw=bool(open_ids))
     if len(open_ids) > 1:
         write_frontmatter_field(f, "op_url_doublon",
                                 "[" + ", ".join(op_url_of(conn, i) for i in open_ids[1:]) + "]", raw=True)
+    else:
+        write_frontmatter_field(f, "op_url_doublon", None)  # 1 ticket ouvert → la clé disparaît
     if canon is not None:
         t = canon.get("type") or {}
         write_frontmatter_field(f, "op_type", f"{t.get('name', '?')} ({t.get('id', '?')})")
@@ -560,15 +684,15 @@ def cmd_status(conn, project_id):
     wps_op, err = op_get_wps(conn, project_id)
     if wps_op is None:
         return fail(f"lecture des work packages OpenProject impossible — {err} (verify d'abord)")
-    known = {str(w.get("id")) for w in wps_op}
-    orphans = [w for w in linked if w["fm"].get("op_id", "") not in known]
+    known = {k for x in wps_op for k in ticket_keys(x)}
+    orphans = [w for w in linked if not (_wp_keys(w) & known)]
     matched = 0
     for w in linked:
-        o = next((x for x in wps_op if str(x.get("id")) == w["fm"].get("op_id", "")), None)
+        o = next((x for x in wps_op if _wp_keys(w) & ticket_keys(x)), None)
         if o:
             matched += 1
             op_statut = (o.get("status") or {}).get("name", "?")
-            print(f"  {w['wp_id']} : local {w['fm'].get('statut', '?')} / OP « {op_statut} » — id OP {o.get('id')}")
+            print(f"  {w['wp_id']} : local {w['fm'].get('statut', '?')} / OP « {op_statut} » — {_key_of(o)}")
     print(f"Liens valides : {matched}/{len(linked)} · Lecture OP : {len(wps_op)} work packages dans le projet {project_id}")
     if orphans:
         print(f"⚠ Orphelins (op_id posé mais WP introuvable côté OP) : {len(orphans)}")
@@ -586,23 +710,26 @@ def cmd_plan(conn, project_id):
         wps_op, err = op_get_wps(conn, project_id)
         if wps_op is None:
             return fail(f"lecture OpenProject impossible — {err} (verify d'abord)")
-    to_create, to_update, ok, orphans = [], [], [], []
+    to_create, ok, orphans, multi = [], [], [], []
     for w in wps:
-        o = find_linked(wps_op, w) if wps_op else None
-        if w["fm"].get("op_id", "") and o is None and wps_op:
+        ts = find_tickets(wps_op, w) if wps_op else []
+        if _wp_keys(w) and not ts and wps_op:
             orphans.append(w)
-        elif o and str(o.get("id")) != w["fm"].get("op_id", ""):
-            ok.append(w)  # déjà lié, sujet stable
-        elif o:
+        elif len(ts) > 1:
+            multi.append(w)  # 2+ tickets : réconciliation (rebuild-sync), pas sync
+        elif ts:
             ok.append(w)
         else:
             to_create.append(w)
     print(f"Plan de sync — projet OP {project_id or '(non déclaré)'} :")
-    print(f"  à créer   : {len(to_create)}")
+    print(f"  à créer      : {len(to_create)}")
     for w in to_create:
         print(f"    + {w['wp_id']} « {w['titre'][:60]} » → {wp_subject(w)}")
-    print(f"  à jour    : {len(ok)}")
-    print(f"  orphelins : {len(orphans)} (signalés, JAMAIS supprimés côté OP)")
+    print(f"  à jour       : {len(ok)}")
+    print(f"  à réconcilier : {len(multi)} (2+ tickets — c'est le rôle de rebuild-sync, pas de sync)")
+    for w in multi:
+        print(f"    ~ {w['wp_id']} : {[ _key_of(t) for t in find_tickets(wps_op, w) ]}")
+    print(f"  orphelins    : {len(orphans)} (signalés, JAMAIS supprimés côté OP)")
     for w in orphans:
         print(f"    ⚠ {w['wp_id']} (op_id {w['fm'].get('op_id')} introuvable)")
     return 0
@@ -610,10 +737,11 @@ def cmd_plan(conn, project_id):
 
 def cmd_audit(conn, project_id):
     """**Lecture seule** — voir l'état réel côté OP : tous les tickets du projet,
-    groupés par **sujet** (= clé d'identité `WP-NNNN — <titre>`), les **doublons**
-    (2+ tickets même sujet) flaggés, le canonique proposé (le plus récent actif).
-    C'est le regard **avant** une sync : il montre ce que la lecture OP voit
-    (le diagnostic de l'incident 3×72) et ce qui serait classé. **N'écrit rien.**"""
+    groupés par **token `WP-NNNN`** (la clé d'identité — le sujet peut être
+    retouché, le token non), les **doublons** (2+ tickets même token) flaggés,
+    le canonique proposé (le plus récent actif). C'est le regard **avant** une
+    sync : il montre ce que la lecture OP voit (le diagnostic de l'incident
+    3×72) et ce qui serait classé. **N'écrit rien.**"""
     if not project_id:
         return fail("projet OpenProject inconnu — remplis `op_id` dans la fiche ou passe --project")
     wps_op, err = op_get_wps(conn, project_id)
@@ -625,33 +753,37 @@ def cmd_audit(conn, project_id):
               "(shape de réponse / filtres / droits). C'était le cas de l'incident 3×72. "
               "Ne PAS lancer `sync` dans cet état (le garde-fou bloque la création).")
         return 0
-    # regrouper par sujet
-    by_subj = {}
+    # regrouper par TOKEN (clé d'identité — le sujet complet ne sert plus)
+    by_tok = {}
+    no_tok = []
     for w in wps_op:
-        by_subj.setdefault(w.get("subject", ""), []).append(w)
-    dupes = {s: ws for s, ws in by_subj.items() if len(ws) > 1}
-    print(f"Sujets distincts : {len(by_subj)} — dont **{len(dupes)} avec doublons**.")
-    for s in sorted(dupes):
-        ws = sorted(dupes[s], key=lambda t: _date_of(t))
-        print(f"\n  ⚠ DOUBLON — sujet « {s[:70]} » : {len(ws)} tickets")
-        for t in ws:
-            tag = ""
-            if is_closed(t):
-                tag = "  [clôturé]"
-            print(f"      id {t.get('id')} · {t.get('createdAt', '')[:10]} · "
-                  f"statut « {(t.get('status') or {}).get('name', '?')} »{tag}")
+        t = wp_token_of(w.get("subject"))
+        if t:
+            by_tok.setdefault(t, []).append(w)
+        else:
+            no_tok.append(w)
+    dupes = {t: ws for t, ws in by_tok.items() if len(ws) > 1}
+    print(f"Tokens distincts : {len(by_tok)} — dont **{len(dupes)} avec doublons** "
+          f"· {len(no_tok)} tickets sans token (orphelins présumés).")
+    for t in sorted(dupes):
+        ws = sorted(dupes[t], key=lambda x: _date_of(x))
+        print(f"\n  ⚠ DOUBLON — token « {t} » : {len(ws)} tickets")
+        for x in ws:
+            tag = "  [clôturé]" if is_closed(x) else ""
+            print(f"      {_key_of(x)} (id {x.get('id')}) · {str(x.get('createdAt', ''))[:10]} · "
+                  f"statut « {(x.get('status') or {}).get('name', '?')} »{tag}")
         # canonique proposé (le plus récent actif)
-        act = [t for t in ws if not is_closed(t)]
+        act = [x for x in ws if not is_closed(x)]
         canon = (act or ws)[-1]
-        print(f"      → canonique proposé : id {canon.get('id')} (le plus récent actif)")
-    # les tickets qui correspondent à un WP local
-    local_subs = {wp_subject(w) for w in list_wps()}
-    orph = [w for w in wps_op if w.get("subject", "") not in local_subs]
+        print(f"      → canonique proposé : {_key_of(canon)} (id {canon.get('id')} — le plus récent actif)")
+    # les tickets qui correspondent à un WP local (par token)
+    local_toks = {w["wp_id"] for w in list_wps()}
+    orph = no_tok + [w for t, ws in by_tok.items() if t not in local_toks for w in ws]
     if orph:
         print(f"\n  {len(orph)} tickets SANS WP local (ex. les 30 du plan semaine 25/11) "
               f"— signalés, jamais supprimés.")
         for w in orph[:15]:
-            print(f"      id {w.get('id')} · « {w.get('subject', '')[:60]} »")
+            print(f"      {_key_of(w)} (id {w.get('id')}) · « {w.get('subject', '')[:60]} »")
         if len(orph) > 15:
             print(f"      … et {len(orph) - 15} autres")
     return 0
@@ -808,7 +940,7 @@ def cmd_sync(conn, project_id, dry_run, op_type, conflit="update", limit=0):
     # « aveugle » (shape de réponse non lu, filtres de l'API, droits du token)
     # — créer dans cet état = recréer des dizaines de doublons (vu 02/12 :
     # 3 × 72 tickets). On **refuse** ; le récap indique la cause.
-    deja_lies = [w for w in wps if w["fm"].get("op_id", "")]
+    deja_lies = [w for w in wps if _wp_keys(w)]
     if not wps_op and deja_lies:
         return fail(f"lecture du projet {project_id} : 0 work package renvoyé, mais "
                     f"{len(deja_lies)} WPs locaux sont déjà liés à OP — la lecture "
@@ -822,9 +954,11 @@ def cmd_sync(conn, project_id, dry_run, op_type, conflit="update", limit=0):
         print(f"Type de work package : {type_id} {type_name or '(par --type)'}")
     else:
         print("⚠ Type de work package : non résolu — essai sans (possible 422) ; --type <id>")
-    # NB : "propose" est déjà résolu dans main() (1 seule question au
-    # démarrage) — ici `conflit` vaut toujours skip/update/ecrase/cloture.
-    created = updated = skipped = conflicts = failures = 0
+    # **Rôle de `sync` (décision 02/12)** : créer les WPs sans ticket +
+    # rafraîchir le contenu des WPs à **ticket unique** + **signaler** les WPs
+    # à 2+ tickets (à réconcilier) → c'est le rôle de **rebuild-sync**,
+    # jamais de `sync` (les actions de conflit n'ont plus leur place ici).
+    created = updated = skipped = to_reconcile = failures = 0
     for w in wps:
         tickets = find_tickets(wps_op, w)
         if not tickets:
@@ -842,83 +976,64 @@ def cmd_sync(conn, project_id, dry_run, op_type, conflit="update", limit=0):
             if code in (200, 201) and isinstance(body, dict):
                 write_mirror(w, conn, body, [], [])
                 created += 1
-                print(f"  + {w['wp_id']} → OP {body.get('id')}  ({w['titre'][:50]})")
+                print(f"  + {w['wp_id']} → OP {_key_of(body) if body.get('identifier') else body.get('id')}  ({w['titre'][:50]})")
                 wps_op.append(body)  # visible par la suite dans cette passe
             else:
                 failures += 1
                 print(f"  ! {w['wp_id']} : création échouée (code {code}) — {op_error_detail(body)}")
             continue
-        # **classer** les tickets existants (miroir — 1ʳᵉ étape du v0.2 :
-        # range les doublons dans le frontmatter sans rien supprimer)
-        canon, doublons, clos = classify_tickets(w, tickets)
-        if not dry_run:
-            write_mirror(w, conn, canon, doublons, clos)
-        if canon is None:
-            skipped += 1
-            print(f"  = {w['wp_id']} : tous les tickets clôturés — op_id conservé "
-                  f"({[t.get('id') for t in clos]})")
+        if len(tickets) > 1:
+            # **2+ tickets = à réconcilier** : `sync` ne touche RIEN (pas de
+            # miroir, pas d'action) — le regard + le rangement c'est
+            # `rebuild-sync` (décision 02/12 : « ce n'est pas sync, c'est
+            # rebuild-sync »).
+            to_reconcile += 1
+            print(f"  ~ {w['wp_id']} : {len(tickets)} tickets "
+                  f"({_key_of(tickets[0])} …) → **à réconcilier** (rebuild-sync)")
             continue
-        if w["fm"].get("op_id", "") and \
-                str(w["fm"].get("op_id")) not in {str(t.get("id")) for t in tickets}:
-            print(f"    ⚠ orphelin : op_id {w['fm'].get('op_id')} introuvable "
-                  f"(tickets du sujet : {[t.get('id') for t in tickets]})")
-        if len(tickets) > 1 or str(canon.get("id")) != w["fm"].get("op_id", ""):
-            # **conflit** (doublons ou lien à re-canonicaliser) → action choisie
-            if dry_run:
-                conflicts += 1
-                print(f"  [dry-run] conflit : {w['wp_id']} — "
-                      f"{[t.get('id') for t in tickets]} → {conflit}")
-                continue
-            r = _conflict_action(conn, project_id, type_id, conflit, w, canon)
-            if r == "skip":
-                skipped += 1
-            elif r == "fail":
-                failures += 1
-            elif r.startswith("cloture:"):
-                new_id = r.split(":", 1)[1]
-                old_id = str(canon.get("id"))
-                # **relecture OP** : l'ancien est maintenant « Clôturé », le
-                # nouveau vient de naître — la liste en mémoire est périmée
-                tickets = [t for t in tickets if str(t.get("id")) not in (old_id, new_id)]
-                for tid in (old_id, new_id):
-                    code, t2, _ = get_wp_op(conn, tid)
-                    tickets.append(t2 if code == 200 and isinstance(t2, dict) else {"id": tid})
-                canon, doublons, clos = classify_tickets(w, tickets)
-                write_mirror(w, conn, canon, doublons, clos)
-                updated += 1
-            else:
-                updated += 1
-                code, o2, _ = get_wp_op(conn, canon.get("id"))  # miroir à jour
-                if code == 200 and isinstance(o2, dict):
-                    canon = o2
-                    write_mirror(w, conn, canon, doublons, clos)
-        else:
-            # à jour : seulement le **contenu de la note** (si différent)
-            cur = ((canon.get("description") or {}).get("raw") or "")
-            new = note_body(w["file"])
-            if new and cur.strip() != new.strip():
-                if dry_run:
-                    updated += 1
-                    print(f"  [dry-run] contenu note → description : {w['wp_id']}")
-                else:
-                    code, o, etag = get_wp_op(conn, canon.get("id"))
-                    if code == 200 and isinstance(o, dict):
-                        payload = {"description": {"format": "markdown", "raw": new}}
-                        code, body = http(conn, "PUT", f"/api/v3/work_packages/{canon.get('id')}",
-                                          payload, extra={"If-Match": etag} if etag else None)
-                        if code == 409:
-                            code, body = http(conn, "PUT",
-                                               f"/api/v3/work_packages/{canon.get('id')}", payload)
-                        if code in (200, 204):
-                            updated += 1
-                        else:
-                            failures += 1
-                            print(f"  ! {w['wp_id']} : contenu note → description échoué "
-                                  f"(code {code}) — {op_error_detail(body)}")
+        # **ticket unique** : miroir + contenu de la note
+        canon = tickets[0]
+        if is_closed(canon):
+            if not dry_run:
+                write_mirror(w, conn, None, [], [canon])
             skipped += 1
+            print(f"  = {w['wp_id']} : le ticket {_key_of(canon)} est clôturé — conservé "
+                  f"(rebuild-sync pour recréer)")
+            continue
+        if not dry_run:
+            write_mirror(w, conn, canon, [], [])
+        if _wp_keys(w) and not (ticket_keys(canon) & _wp_keys(w)):
+            print(f"    ⚠ orphelin : op_id {w['fm'].get('op_id')} introuvable — "
+                  f"le ticket trouvé par token est {_key_of(canon)}")
+        # à jour : seulement le **contenu de la note** (si différent)
+        cur = ((canon.get("description") or {}).get("raw") or "")
+        new = note_body(w["file"])
+        if new and cur.strip() != new.strip():
+            if dry_run:
+                updated += 1
+                print(f"  [dry-run] contenu note → description : {w['wp_id']}")
+            else:
+                code, o, etag = get_wp_op(conn, canon.get("id"))
+                if code == 200 and isinstance(o, dict):
+                    payload = {"description": {"format": "markdown", "raw": new}}
+                    code, body = http(conn, "PUT", f"/api/v3/work_packages/{canon.get('id')}",
+                                      payload, extra={"If-Match": etag} if etag else None)
+                    if code == 409:
+                        code, body = http(conn, "PUT",
+                                           f"/api/v3/work_packages/{canon.get('id')}", payload)
+                    if code in (200, 204):
+                        updated += 1
+                    else:
+                        failures += 1
+                        print(f"  ! {w['wp_id']} : contenu note → description échoué "
+                              f"(code {code}) — {op_error_detail(body)}")
+        skipped += 1
     action = "DRY-RUN (rien écrit)" if dry_run else f"SYNC (conflit = {conflit})"
     print(f"Sync {action} terminée : {created} créés, {updated} mis à jour, "
-          f"{skipped} ok/skip, {conflicts} conflits (dry-run), {failures} en échec.")
+          f"{skipped} ok/skip, {to_reconcile} à réconcilier (→ rebuild-sync), "
+          f"{failures} en échec.")
+    if to_reconcile:
+        print(f"  → `rebuild-sync` (bientôt — WP-0074) traitera les {to_reconcile} WPs à 2+ tickets.")
     if not dry_run and (created or updated):
         update_connexions_md(project_id, created, updated)
     return 0

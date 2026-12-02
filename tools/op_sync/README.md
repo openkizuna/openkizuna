@@ -83,8 +83,9 @@ le kit lui-même.
 |---|---|---|
 | `python tools/op_sync/op_sync.py verify` | test de connexion : token (`/me`) + projet cible | non |
 | `python tools/op_sync/op_sync.py status [--project N]` | état : WPs locaux, liens `op_id`, orphelins, statuts OP | non |
-| `python tools/op_sync/op_sync.py plan [--project N]` | **plan** : ce que `sync` va créer (prévisualisation) | non |
-| `python tools/op_sync/op_sync.py sync [--dry-run] [--type ID] [--conflit A] [--limit N]` | la sync : crée les WPs sans `op_id`, **miroir** `op_*` dans le frontmatter, contient les notes dans les tickets, `connexions.md` | **oui** (sans `--dry-run`) |
+| `python tools/op_sync/op_sync.py plan [--project N]` | **plan** : à créer / à jour / **à réconcilier** (2+ tickets) / orphelins | non |
+| `python tools/op_sync/op_sync.py audit [--project N]` | **REGARD** : tous les tickets par **token `WP-NNNN`**, doublons flaggés, canonique proposé, orphelins (le diagnostic de l'incident 3×72) | non |
+| `python tools/op_sync/op_sync.py sync [--dry-run] [--type ID] [--limit N]` | crée les WPs sans ticket, **miroir** `op_*` (ids **lisibles**), contient les notes dans les tickets, **signale** les WPs à 2+ tickets (→ `rebuild-sync`), `connexions.md` | **oui** (sans `--dry-run`) |
 
 ### 3.1 La séquence recommandée (1ʳᵉ fois)
 
@@ -95,30 +96,52 @@ python tools/op_sync/op_sync.py sync --dry-run  # 3. prévisualiser sans écrire
 python tools/op_sync/op_sync.py sync            # 4. GO
 ```
 
-### 3.2 Le frontmatter = le miroir du ticket OP
+### 3.2 Le frontmatter = le miroir du ticket OP — **l'espace d'id lisible** (décision 02/12)
 
 À la **création** et à chaque `sync`, l'outil écrit dans le frontmatter du WP (jamais
-le reste) :
+le reste). **La clé du miroir = l'id LISIBLE du ticket** (le `identifier`,
+ex. `PROJET-241`) — celui qu'on voit dans l'UI OP et dans les exports CSV.
+L'**id numérique** (interne API) n'est plus la clé : il est conservé en trace
+dans `op_id_num` (c'est aussi la **rétro-compat** des miroirs écrits avant 02/12,
+où `op_id` portait le numérique) :
 
 | Clé | Contenu |
 |---|---|
-| `op_id` | le **dernier ticket actif** (le plus récent) ; si **tous** les tickets sont clôturés → id du dernier, **et** cet id aussi dans `op_id_closed` |
-| `op_id_doublon` | les autres tickets **non clôturés** (liste) |
-| `op_id_closed` | les tickets **clôturés** (liste) |
+| `op_id` | le **dernier ticket actif** (le plus récent) — **id lisible** ; si **tous** les tickets sont clôturés → id lisible du dernier, **et** cet id aussi dans `op_id_closed` |
+| `op_id_num` | l'**id numérique** du ticket de `op_id` (trace / rétro) |
+| `op_id_doublon` | les autres tickets **non clôturés** (ids lisibles) |
+| `op_id_closed` | les tickets **clôturés** (ids lisibles) |
 | `op_type` | type du canonique (ex. `Tâche (1)`) |
 | `op_statut` | statut du canonique |
 | `op_cree` / `op_modifie` | `createdAt` / `updatedAt` du canonique |
-| `op_url` / `op_url_doublon` | **une url par ticket ouvert** (même règle que les ids) |
+| `op_url` / `op_url_doublon` | **une url par ticket ouvert** (`/work_packages/<id lisible>`) |
+
+**La reconnaissance (idempotence)** : par `op_id` (lisible) puis `op_id_num`
+(numérique, legacy) ; **sans clé**, la recherche préventive se fait **sur le
+token `WP-NNNN`** du sujet du ticket **uniquement** (consigne 02/12 : le titre
+peut être modifié → le sujet complet n'est plus une clé ; un ticket sans
+token = orphelin signalé).
+
+**L'`identifier` dans la liste** : les instances modernes l'exposent ; les
+instances l'instance OP (comme `projet.example.org`) ne l'exposent qu'**en détail** —
+l'outil le **complète en détail** pour les tickets qui comptent (liens du
+frontmatter + groupes de token **uniques**) ; les **doublons** (2+ tickets
+même token) ne sont pas normalisés par passe (ça tuerait la session APM) —
+leur carte lisible = l'**export CSV** de l'instance (ou `rebuild-sync`).
 
 **La description du ticket = le contenu de la note** (corps MD, frontmatter exclu) —
 écrite à la création et rafraîchie à chaque `sync` quand elle a changé. La note
 locale = **1 seul fichier** : elle porte **tous** les ids, rien n'est jamais
 supprimé ni clôturé **par la sync seule** — le nettoyage OP reste un geste humain.
 
-### 3.3 Les actions de conflit (`--conflit`)
+### 3.3 Les actions de conflit — le rôle de **`rebuild-sync`** (décision 02/12)
 
-Quand un WP est **déjà lié** ou a des **doublons de sujet** côté OP, l'action
-choisie s'applique (défaut : `update`) :
+**Le découpage posé le 02/12** : `sync` = créer + rafraîchir le contenu des WPs
+à **ticket unique** ; **un WP avec 2+ tickets, `sync` ne le touche pas** — il
+le **signale** (« à réconcilier ») dans `sync`/`plan`/`status`. La
+**réconciliation** (classer les doublons dans le frontmatter + appliquer une
+action sur le canonique) est le rôle de **`rebuild-sync`** (à implémenter —
+WP-0074) :
 
 | Option | flag | Effet sur le ticket OP |
 |---|---|---|
@@ -129,14 +152,18 @@ choisie s'applique (défaut : `update`) :
 | **propose** | `--conflit propose` | la question est posée **une seule fois au démarrage** (TTY), la réponse s'applique à tous — jamais re-posée |
 
 Le **canonique** d'un groupe de doublons = le ticket **le plus récent actif**.
-Un `sync` **range** d'abord les doublons existants dans le frontmatter (classement,
-sans rien supprimer) avant d'appliquer l'action.
+`rebuild-sync` **range** d'abord les doublons dans le frontmatter (classement,
+sans rien supprimer) avant d'appliquer l'action. En attendant, les actions
+de conflit sont **disponibles** via `--conflit` (la sémantique est en place
+dans l'outil), mais `sync` lui-même n'applique plus l'action — il signale.
 
 ### 3.4 Règles d'or de la sync
 
-1. **Idempotence** : refaire `sync` = rien ne se passe (reconnaissance par `op_id`
-   **et** par sujet `WP-NNNN — <titre>` ; le contenu de note n'est réécrit que s'il
-   a changé).
+1. **Idempotence** : refaire `sync` = rien ne se passe (reconnaissance par
+   `op_id` — **id lisible** — et `op_id_num` — numérique legacy — ; **sans
+   clé**, par le **token `WP-NNNN`** du sujet du ticket, jamais le sujet
+   complet (le titre peut être modifié) ; le contenu de note n'est réécrit
+   que s'il a changé).
 2. **Jamais de suppression** : un `op_id` local sans work package OP (orphelin) est
    **signalé** (`status`/`plan`) — jamais supprimé, jamais « réconcilié » par la force.
 3. **Écriture bornée** : dans les WPs, seuls les champs `op_*` + `mis_a_jour` sont
@@ -196,7 +223,8 @@ python tools/op_sync/op_sync.py sync
 - La sync d'un backlog complet fait ~N×2 requêtes (1 lecture paginée + 1 création
   par WP) en quelques dizaines de secondes — **1 passe suffit**.
 - Si la passe est **coupée** au milieu (session morte en cours de route) : les WPs
-  déjà créés sont **reconnus** à la passe suivante (par `op_id` écrit + par sujet)
+  déjà créés sont **reconnus** à la passe suivante (par `op_id` / `op_id_num`,
+  ou par le token `WP-NNNN` du sujet si le frontmatter n'a pas été écrit)
   → coller un cookie frais + relancer `sync` = **reprise là où on s'est arrêté**
   (idempotence).
 - Hors terminal interactif (script/pipeline) : pas de prompt, l'outil continue
