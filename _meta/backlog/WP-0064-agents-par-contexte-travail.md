@@ -7,10 +7,17 @@ priorite: haute
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: ""
+op_id: "487938"
 source: "session du 27/11/2026 — décision 27/11 (dimensions : les contextes = agents primaires ; plan/build conservés) + AMENDEMENT 27/11 : le contexte « kit » se dissout — développer le kit = utiliser l'assistant sur le projet du kit"
 créé: 2026-11-27
 mis_a_jour: 2026-11-27
+op_id_doublon: []
+op_id_closed: []
+op_url: https://projet.example.org/work_packages/487938
+op_type: "? (?)"
+op_statut: "?"
+op_cree: "2026-12-02"
+op_modifie: "2026-12-02"
 ---
 
 # WP-0064 — Les agents primaires par contexte de travail

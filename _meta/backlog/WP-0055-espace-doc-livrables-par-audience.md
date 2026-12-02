@@ -7,10 +7,17 @@ priorite: haute
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: ""
+op_id: "487930"
 source: "session du 22/11/2026 — verbatim : « La doc du projet VS la doc du produit. 1° JE vois la doc du produit comme un des livrables et la doc du projet comme un artefact du projet. 2° il y a plusieurs docs du produit : la doc technique, le mode d'emploi, la doc d'install et maintenance, la doc pour chaque \"rôle\" dans le produit, la doc des doc, la doc de prise en main, la doc des spécialisation, la doc des compétences utile pour l'utilisation, la doc \"philosophie et valeurs\", la doc d'intégration, la doc de la comparaison avec la concurrence ... toutes ces docs peuvent exister. Un skill spécialisé dans la doc aidera à la création et distinction de celles-ci, et on va le créer et l'utiliser pour ce produit assistant. Je veux séparer ces documentations, \"par audience\" tant pis s'il y a redondance (pour l'auteur) car ia assiste l'auteur. »"
 créé: 2026-11-22
 mis_a_jour: 2026-11-22
+op_id_doublon: []
+op_id_closed: []
+op_url: https://projet.example.org/work_packages/487930
+op_type: "? (?)"
+op_statut: "?"
+op_cree: "2026-12-02"
+op_modifie: "2026-12-02"
 ---
 
 # WP-0055 — Espace « Doc » : la doc du produit, livrables par audience

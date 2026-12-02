@@ -7,10 +7,17 @@ priorite: haute
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: ""
+op_id: "487946"
 source: "session du 30/11/2026 — verbatim utilisateur : « nouveau WP : créer un petit affichage de la progression du chantier * en terme de documentation * en terme de livrables * en terme de traitement des éléments de gestion — une commande /chantier-statut affiche ces informations (en asciiart/markdown) »"
 créé: 2026-11-30
 mis_a_jour: 2026-11-30 (tracé — idée de l'utilisateur ; 3 volets + commande, pas encore tranchée (grille ASCII exacte / sources précises / emplacement du slash))
+op_id_doublon: []
+op_id_closed: []
+op_url: https://projet.example.org/work_packages/487946
+op_type: "? (?)"
+op_statut: "?"
+op_cree: "2026-12-02"
+op_modifie: "2026-12-02"
 ---
 
 # WP-0073 — L'affichage de la progression du chantier (`/chantier-statut`)

@@ -6,10 +6,17 @@ priorite: moyenne
 phase: Lancement
 roles: [cp]
 sp_id: ""
-op_id: ""
+op_id: "487886"
 source: "échange du 01/11/2026 — spec détaillée multi-signaux fournie par l'utilisateur (5 familles, scoring, imbriqués)"
 créé: 2026-11-01
 mis_a_jour: 2026-11-01
+op_id_doublon: []
+op_id_closed: []
+op_url: https://projet.example.org/work_packages/487886
+op_type: "? (?)"
+op_statut: "?"
+op_cree: "2026-12-02"
+op_modifie: "2026-12-02"
 ---
 
 # WP-0009 — Détecteur de projets multi-signaux

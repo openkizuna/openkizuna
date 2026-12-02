@@ -6,10 +6,17 @@ priorite: moyenne
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: ""
+op_id: "487908"
 source: "session du 09/11 — question utilisateur : « est-ce que ça serait plus simple d'avoir 2 copie du repo, l'une pour les activités de développement de celui-ci et un pour les activités d'utilisation de celui-ci ? » — avis « pour » annoncé, go utilisateur (« go »)"
 créé: 2026-11-09
 mis_a_jour: 2026-11-09 (fait : clone + configs machine + décision + meta)
+op_id_doublon: []
+op_id_closed: []
+op_url: https://projet.example.org/work_packages/487908
+op_type: "? (?)"
+op_statut: "?"
+op_cree: "2026-12-02"
+op_modifie: "2026-12-02"
 ---
 
 # WP-0033 — 2 copies du repo : dev / usage

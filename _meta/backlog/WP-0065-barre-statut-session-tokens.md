@@ -7,10 +7,17 @@ priorite: haute
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: ""
+op_id: "487939"
 source: "session du 27-28/11/2026 — décision 27/11 (casquette « visible, limite qu'on voit [plan][projet toto][as BM][WP-blahblah] ») + précision 28/11 (afficher dans la ligne du mode actif, sous la zone prompt ; s'activer dans tout opencode d'un environnement géré par l'assistant)"
 créé: 2026-11-28
 mis_a_jour: 2026-11-28
+op_id_doublon: []
+op_id_closed: []
+op_url: https://projet.example.org/work_packages/487939
+op_type: "? (?)"
+op_statut: "?"
+op_cree: "2026-12-02"
+op_modifie: "2026-12-02"
 ---
 
 # WP-0065 — Barre de statut de session : `[as BM] [WP-0062]` visible en permanence

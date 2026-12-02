@@ -7,10 +7,17 @@ priorite: moyenne
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: ""
+op_id: "487928"
 source: "session du 22/11/2026 — verbatim : 'il y a une notion importante à ajouter c'est le côté \"du résilient rudimentaire, au confort\". ca doit être un document séparé, dans la doc, et dans le readme, juste une phrase \"accroche\" qui donne envie d'aller le lire. Je veux raconter cette façon de prévoir le pire comme le meilleur, le pire c'est \"text only\" j'ai des fichiers texte et je les édite, même avec nano. ... et tout fonctionne. et le confort, c'est une interface, une ia, un harness, celui que je veux, alors que mon collaborateur en utilise un autre...'"
 créé: 2026-11-22
 mis_a_jour: 2026-11-22
+op_id_doublon: []
+op_id_closed: []
+op_url: https://projet.example.org/work_packages/487928
+op_type: "? (?)"
+op_statut: "?"
+op_cree: "2026-12-02"
+op_modifie: "2026-12-02"
 ---
 
 # WP-0053 — Doc « du résilient rudimentaire au confort »

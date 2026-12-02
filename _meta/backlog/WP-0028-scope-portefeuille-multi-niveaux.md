@@ -6,10 +6,17 @@ priorite: moyenne
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: ""
+op_id: "487903"
 source: "session du 09/11/2026 — verbatim : « mon assistant sera plus complet s'il prend en compte l'aspect portefeuille. On n'est pas obligé de gérer le portefeuille, mais d'identifier les informations qu'il contient et lié aux projets que j'ai. Donc pf ou portefeuille, vient s'ajouter au scope prj/projet et pgm/programme et prd/produit et srv/service et vs/valuestream »"
 créé: 2026-11-09
 mis_a_jour: 2026-11-09 (tracé)
+op_id_doublon: []
+op_id_closed: []
+op_url: https://projet.example.org/work_packages/487903
+op_type: "? (?)"
+op_statut: "?"
+op_cree: "2026-12-02"
+op_modifie: "2026-12-02"
 ---
 
 # WP-0028 — Scope multi-niveaux : le niveau portefeuille (pf)

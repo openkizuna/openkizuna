@@ -7,10 +7,17 @@ priorite: haute
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: ""
+op_id: "487931"
 source: "session du 22/11/2026 — verbatim : 'je voulais le faire avec le skill doc à préparer. Et puis utiliser le skill pour le tester et créer ces rep. (on va le faire comme ca et il va constater que certains sont déjà fait, pas de problèe ca renforce la résilience au mélange d'action spontanée et d'action assistées de l'utilisateur)'"
 créé: 2026-11-22
 mis_a_jour: 2026-11-22
+op_id_doublon: []
+op_id_closed: []
+op_url: https://projet.example.org/work_packages/487931
+op_type: "? (?)"
+op_statut: "?"
+op_cree: "2026-12-02"
+op_modifie: "2026-12-02"
 ---
 
 # WP-0056 — Les docs du produit assistant, créées avec les skills DOC

@@ -7,10 +7,17 @@ priorite: haute
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: "487806"
+op_id: "487947"
 source: "session du 01/12/2026 — verbatim utilisateur : « dans outil, crée moi un outil pour synchroniser les WP avec Openproject. Un mode d'emploi expliquera comment faire la connexion manuellement. Mais si on utilise opencode, un skill facilitera au maximume la chose. Ceci est un outil de l'assitant, mais bien isolé pour en faire un plugin si ca prend de l'ampleur. »"
 créé: 2026-12-01
-mis_a_jour: "2026-12-02 — **v0.2 (après-midi, build) : le frontmatter = le miroir du ticket OP** (op_id dernier ticket actif · op_id_doublon non clôturés · op_id_closed · op_type · op_statut · op_cree · op_modifie · op_url/par ticket ouvert ; canonique = le plus récent actif ; 1 note = tous les ids, rien supprimé par la sync) + **la description du ticket = le contenu de la note** (corps MD, à la création + rafraîchie si changée) + **actions de conflit** --conflit skip|update|ecrase|cloture|propose (alias FR « écrase ») — propose = 1 seule question au démarrage, réponse appliquée à tous + --limit N ; sandbox v0.2 vert (miroir, idempotence vraie, doublons × 5 actions, clôture + recréation référençant l'ancien, orphelin) ; tracés WP-0076 (commande properties + config locale par type) et WP-0077 (généraliser le pattern de sync à Jira/Planner/SuperProductivity). **matin : reprise AUTOMATIQUE du burst** (drapeau dead_session, prompt cookie frais, relance idempotente, max 3 passes) + cookie via prompt terminal + **cause du 422** (payload 25/11 : endpoint scoped + description objet + type_id) + 5 corruptions SynologyDrive recollées. Reste : 1 passe sync réelle (validation terrain) + sync retour + config TLS + question administrateur de votre organisation (session APM) (sync OP 2026-12-02)"
+mis_a_jour: "2026-12-02 — **INCIDENT 3×72 doublons (syncs de ce matin) + fix** : la lecture du projet 1234 renvoyait une liste **vide en silence** (l’instance l'instance OP répond en shape `_embedded`, l’outil lisait le niveau `work_packages`) → chaque passe ne voyait rien et recréait tout (69 v0.1 + 2×72 v0.2). Fix : `_extract_items` lit les 2 shapes de liste + **garde-fou anti-doublons** (lecture 0 ticket alors que des WPs locaux sont déjà liés = **refus de créer**, message de cause) + **cookie mémorisé dans le fichier de secrets** (décision utilisateur : le prompt ne se pose QUE si le cookie est vide ou mort ; un cookie qui passe une passe est réécrit dans `OP_SSO_COOKIE=` via `_save_cookie`, reste du fichier intact, pas de création de fichier) + restauration des 69 lignes `mis_a_jour` écrasées par `touch_wa` (depuis git HEAD). À faire : `status` live cookie frais (confirmer le shape de liste + voir les ~246 tickets) + nettoyage OP des ~216 doublons (geste humain) + sync retour + config TLS + question administrateur de votre organisation. **v0.2 (après-midi) : miroir frontmatter + description = contenu note + actions de conflit + propose 1 question au démarrage · matin : reprise auto du burst + prompt cookie + cause du 422 (payload 25/11) · 5 corruptions SynologyDrive recollées.** (sync OP 2026-12-02)"
+op_id_doublon: []
+op_id_closed: []
+op_url: https://projet.example.org/work_packages/487947
+op_type: "? (?)"
+op_statut: "?"
+op_cree: "2026-12-02"
+op_modifie: "2026-12-02"
 ---
 
 # WP-0074 — Synchronisation des WPs avec OpenProject (outil isolé)

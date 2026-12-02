@@ -7,10 +7,17 @@ priorite: haute
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: ""
+op_id: "487942"
 source: "session du 29/11/2026 — verbatim : « Commencer à remplir la documentation de chaque méthode … les guides officiels (FR/EN/autres) · un récap des rôles · un guide de mise en place · la liste des artefacts et leur template en .md · la liste des skills humaines · les outils opensource · les pratiques/métiers/compétences · les sources d'infos · les skills et mcp utiles · les liens, redondances, contradictions avec les autres méthodes » + périmètre tranché 29/11 : les 5 implémentées + 8 places réservées ; emplacement `methode/<M>/<lang>/dossier.md` ; web = websearch/webfetch natifs"
 créé: 2026-11-29
 mis_a_jour: 2026-11-29 (**13/13 dossiers livrés** — tous LF, frontmatter valides ; trouvailles structurantes : **famille M² complète** (3 guides officiels UE libres : PM² v3.1 · PM²-PgM v1.0 · PM²-PfM v1.5) + **PM²-Agile v3.0.1** (EN/ES/FR) = pont agile officiel · PMBOK 8ᵉ éd. 11/2025 · ITIL 5 annoncée (ITIL 4 sunset 31/12/2027) · SAFe : modèle membership 04/12/2024 · pointeurs `docs/` posés ; **synthèse livrée** `docs/synthese-methodes.md` (271 lignes — 13 décisions G1–G13 en attente utilisateur ; déviation remontée : licences OSS divergentes entre dossiers → re-vérification à tracer) ; **restant : note prosci locale (G3, si GO) + référentiels alimentés (G4, mode B WP-0067)**)
+op_id_doublon: []
+op_id_closed: []
+op_url: https://projet.example.org/work_packages/487942
+op_type: "? (?)"
+op_statut: "?"
+op_cree: "2026-12-02"
+op_modifie: "2026-12-02"
 ---
 
 # WP-0068 — Dossiers de méthodes (1 par méthode)

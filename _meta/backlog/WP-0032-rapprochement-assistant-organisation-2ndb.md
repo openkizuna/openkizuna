@@ -6,10 +6,17 @@ priorite: basse
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: ""
+op_id: "487907"
 source: "session du 09/11/2026 — verbatim : « Il y a ici peut-être un rapprochement avec un autre projet de mon vault (contexte second-cerveau) celui d'assistant d'organisation. »"
 créé: 2026-11-09
 mis_a_jour: 2026-11-09 (tracé)
+op_id_doublon: []
+op_id_closed: []
+op_url: https://projet.example.org/work_packages/487907
+op_type: "? (?)"
+op_statut: "?"
+op_cree: "2026-12-02"
+op_modifie: "2026-12-02"
 ---
 
 # WP-0032 — Rapprochement « assistant d'organisation » (second-cerveau)

@@ -6,10 +6,17 @@ priorite: moyenne
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: ""
+op_id: "487901"
 source: "session du 08/11 — résumé utilisateur verbatim : « on se retrouve avec 3 modes d'utilisations qui peuvent se faire en concurrence avec résilience. Mode Fichier : je ne fais que manipuler des fichiers que je copie de mon espace template à mon espace projet… ça marche même sur un drive. Mode Exécution standalone : je ne fais qu'exécuter que des scripts en local, ça marche sans ia, sans internet. Mode IA : dans une session opencode… synchrone (dans un chat) ou asynchrone (en demandant de traiter des prompts écrits dans des fichiers texte du projet) »"
 créé: 2026-11-08
 mis_a_jour: 2026-11-09 (fait : décision consignée le 08/11 + sections README fr/en + prise-en-main rédigées le 09/11)
+op_id_doublon: []
+op_id_closed: []
+op_url: https://projet.example.org/work_packages/487901
+op_type: "? (?)"
+op_statut: "?"
+op_cree: "2026-12-02"
+op_modifie: "2026-12-02"
 ---
 
 # WP-0026 — Doc : les 3 modes d'utilisation + dégradation résiliente

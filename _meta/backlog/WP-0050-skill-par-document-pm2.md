@@ -7,10 +7,17 @@ priorite: haute
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: ""
+op_id: "487925"
 source: "session du 18/11/2026 — verbatim : 'créer un skill spécifique à chaque document de pm²' ; précision 19/11 : 'ca aurait pu être \"skill par document méthodo ou pratique ou norme\"' + 'les skills peuvent être dans le repo du coeur d'agent … qu'y a-t-il à sync ?' + 'que faire pour ceux qui utilisent l'assistant sans I.A.'"
 créé: 2026-11-18
 mis_a_jour: 2026-11-19
+op_id_doublon: []
+op_id_closed: []
+op_url: https://projet.example.org/work_packages/487925
+op_type: "? (?)"
+op_statut: "?"
+op_cree: "2026-12-02"
+op_modifie: "2026-12-02"
 ---
 
 # WP-0050 — Un skill par document de méthode (premier cas : PM²)

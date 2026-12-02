@@ -6,10 +6,17 @@ priorite: haute
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: ""
+op_id: "487904"
 source: "session du 09/11/2026 — verbatim : « C'est dans ce portefeuille qu'on pourra peut-être mémoriser si le projet en question est assisté. Je peux avoir plusieurs portefeuille, je peux choisir une méthode de gestion distincte pour chaque portefeuille. Je peux me situer par rapport à ce portefeuille. Je peux pointer l'endroit de gestion master de ce portefeuille. »"
 créé: 2026-11-09
 mis_a_jour: 2026-11-29 (décision 29/11 : le **« master »** porte une sémantique tranchée = l'**owner** du chantier — le portefeuille qui fournit **décisions + budget** ; un chantier a **1 seul owner** + peut être **identifié pour information** dans N autres portefeuilles ; création/au démarrage = **WP-0066**)
+op_id_doublon: []
+op_id_closed: []
+op_url: https://projet.example.org/work_packages/487904
+op_type: "? (?)"
+op_statut: "?"
+op_cree: "2026-12-02"
+op_modifie: "2026-12-02"
 ---
 
 # WP-0029 — Attributs d'un portefeuille + flag « assisté »

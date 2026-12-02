@@ -7,10 +7,17 @@ priorite: moyenne
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: ""
+op_id: "487929"
 source: "session du 22/11/2026 — verbatim : 'la doc parle de \"phases\" 01 à 05. autant phase c'est un concept classique, autant 01 à 05 c'est propre à \"une méthode\", donc il faut faire attention de ne pas s'enfermer. Ce que j'imagine c'est qu'une phase est un pointeur vers un emplacement dans un flux. chaque élément peut dans son frontmatter afficher son historique de progression et donc en ce compris sa place actuelle. l'important c'est de ne pas laisser croire que ca sera toujours 01-05, je pense donc qu'on doit préfixe le nom de phase par le nom du flux, et rassembler le tout dans un rep au nom de ce flux. on peut considérer qu'il y a toujours un flux. et s'il n'y en a pas, on aura juste \"une phase\"'"
 créé: 2026-11-22
 mis_a_jour: 2026-11-22
+op_id_doublon: []
+op_id_closed: []
+op_url: https://projet.example.org/work_packages/487929
+op_type: "? (?)"
+op_statut: "?"
+op_cree: "2026-12-02"
+op_modifie: "2026-12-02"
 ---
 
 # WP-0054 — Phases = pointeurs de flux (convention « flux »)

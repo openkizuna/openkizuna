@@ -7,10 +7,17 @@ priorite: haute
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: ""
+op_id: "487934"
 source: "session du 27/11/2026 — journal-echanges 008, réponse utilisateur : « oui WP => new »"
 créé: 2026-11-27
 mis_a_jour: 2026-11-27
+op_id_doublon: []
+op_id_closed: []
+op_url: https://projet.example.org/work_packages/487934
+op_type: "? (?)"
+op_statut: "?"
+op_cree: "2026-12-02"
+op_modifie: "2026-12-02"
 ---
 
 # WP-0060 — L'agent déclenche `assistant new` lui-même

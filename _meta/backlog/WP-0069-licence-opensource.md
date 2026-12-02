@@ -7,10 +7,17 @@ priorite: haute
 phase: Lancement
 roles: [sponsor]
 sp_id: ""
-op_id: ""
+op_id: "487943"
 source: "session du 30/11/2026 — verbatim : « Il faut rapidement ajouter une licence opensource à assistant-méthode » (Portée 1 = le générique public, cf. décision 30/11 double portée) ; question ouverte → journal 019"
 créé: 2026-11-30
 mis_a_jour: 2026-11-30 (**FAIT** — GO sponsor 30/11 « go mit » : `LICENSE` = **MIT pur** (© 2026 Moosh-be) + **section « Origine & forks »** dans README.fr/en (nom assistant-méthode attaché à l'original · forks = origine citée + nom non trompeur · fork de votre organisation unidirectionnel · contributions PM² CC BY séparées/créditées) + mention `MIT` dans README (landing) — la licence du repo était « CC BY-SA (contenu) · MIT (tools/) » → unifiée **MIT**)
+op_id_doublon: []
+op_id_closed: []
+op_url: https://projet.example.org/work_packages/487943
+op_type: "? (?)"
+op_statut: "?"
+op_cree: "2026-12-02"
+op_modifie: "2026-12-02"
 ---
 
 # WP-0069 — Licence opensource du repo public (Portée 1)

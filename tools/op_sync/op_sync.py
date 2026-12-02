@@ -38,6 +38,8 @@ Usage :
   python op_sync.py verify                        # test de connexion (lecture seule)
   python op_sync.py status [--project 1234]        # état : liens + écarts (lecture seule)
   python op_sync.py plan   [--project 1234]        # plan d'écriture (lecture seule)
+  python op_sync.py audit  [--project 1234]        # REGARD OP (lecture seule) : tous les
+                                                  # tickets par sujet, les DOUBLONS flaggés
   python op_sync.py sync   [--project 1234] [--dry-run] [--type <id>] [--root <dossier>]
                                    [--conflit skip|update|ecrase|cloture|propose] [--limit N]
 
@@ -307,24 +309,55 @@ def _loads(body):
         return f"réponse non-JSON : {body[:160].strip()!r}…"
 
 
+def _extract_items(body):
+    """Les work packages d'une réponse de liste, quel que soit le shape de
+    l'instance : niveau `work_packages` (modernes) ou `_embedded.work_packages`
+    / `_embedded.elements` (instances l'instance OP / anciennes). Renvoie None si
+    le corps n'est pas une collection (→ échec, jamais « 0 wp » silencieux)."""
+    if not isinstance(body, dict):
+        return None
+    v = body.get("work_packages")
+    if isinstance(v, list):
+        return v
+    emb = body.get("_embedded")
+    if isinstance(emb, dict):
+        for k in ("work_packages", "elements"):
+            if isinstance(emb.get(k), list):
+                return emb[k]
+    return None
+
+
 def _list_wps_paged(conn, base):
-    """Liste paginée : renvoie (liste, ok, erreur). Pagination moderne
-    (`_links.next`) si présente, sinon arrêt à la première page (API v3 anciennes).
-    Une réponse **non-JSON** (page HTML = cookie expiré) = échec, jamais « 0 wp »."""
+    """Liste paginée : renvoie (liste, ok, erreur). S'adapte au shape de
+    l'instance (voir `_extract_items`) ; suit `_links.next` s'il existe, sinon
+    `total`, sinon s'arrête à la 1ʳᵉ page (API v3 anciennes). Une réponse
+    non-JSON (page HTML = cookie expiré) ou non-collection = échec, jamais
+    « 0 wp »."""
     out, page = [], 1
     while True:
         sep = "&" if "?" in base else "?"
         code, body = http(conn, "GET", f"{base}{sep}page={page}&limit=100")
         if code != 200 or not isinstance(body, dict):
             return None, False, f"code {code} : {body}"
-        items = body.get("work_packages", [])
+        items = _extract_items(body)
+        if items is None:
+            return None, False, f"réponse 200 mais pas une collection de work_packages : {str(body)[:160]}"
         out.extend(items)
-        links = body.get("_links", {})
-        if not items or not links.get("next"):
+        total = body.get("total")
+        links = body.get("_links", {}) or {}
+        if not items:
             return out, True, ""
-        page += 1
-        if page > 50:  # garde-fou
-            return out, True, ""
+        if links.get("next"):
+            page += 1
+            if page > 50:  # garde-fou
+                return out, True, ""
+            continue
+        if isinstance(total, int) and len(out) < total:
+            page += 1
+            if page > 50:  # garde-fou
+                return out, True, ""
+            continue
+        return out, True, ""
 
 
 def op_get_wps(conn, project_id):
@@ -575,6 +608,55 @@ def cmd_plan(conn, project_id):
     return 0
 
 
+def cmd_audit(conn, project_id):
+    """**Lecture seule** — voir l'état réel côté OP : tous les tickets du projet,
+    groupés par **sujet** (= clé d'identité `WP-NNNN — <titre>`), les **doublons**
+    (2+ tickets même sujet) flaggés, le canonique proposé (le plus récent actif).
+    C'est le regard **avant** une sync : il montre ce que la lecture OP voit
+    (le diagnostic de l'incident 3×72) et ce qui serait classé. **N'écrit rien.**"""
+    if not project_id:
+        return fail("projet OpenProject inconnu — remplis `op_id` dans la fiche ou passe --project")
+    wps_op, err = op_get_wps(conn, project_id)
+    if wps_op is None:
+        return fail(f"lecture des work packages OpenProject impossible — {err} (verify d'abord)")
+    print(f"Projet OP {project_id} : {len(wps_op)} work packages vus par la lecture.")
+    if not wps_op:
+        print("⚠ LECTURE VIDE : 0 ticket renvoyé — la liste est probablement « aveugle » "
+              "(shape de réponse / filtres / droits). C'était le cas de l'incident 3×72. "
+              "Ne PAS lancer `sync` dans cet état (le garde-fou bloque la création).")
+        return 0
+    # regrouper par sujet
+    by_subj = {}
+    for w in wps_op:
+        by_subj.setdefault(w.get("subject", ""), []).append(w)
+    dupes = {s: ws for s, ws in by_subj.items() if len(ws) > 1}
+    print(f"Sujets distincts : {len(by_subj)} — dont **{len(dupes)} avec doublons**.")
+    for s in sorted(dupes):
+        ws = sorted(dupes[s], key=lambda t: _date_of(t))
+        print(f"\n  ⚠ DOUBLON — sujet « {s[:70]} » : {len(ws)} tickets")
+        for t in ws:
+            tag = ""
+            if is_closed(t):
+                tag = "  [clôturé]"
+            print(f"      id {t.get('id')} · {t.get('createdAt', '')[:10]} · "
+                  f"statut « {(t.get('status') or {}).get('name', '?')} »{tag}")
+        # canonique proposé (le plus récent actif)
+        act = [t for t in ws if not is_closed(t)]
+        canon = (act or ws)[-1]
+        print(f"      → canonique proposé : id {canon.get('id')} (le plus récent actif)")
+    # les tickets qui correspondent à un WP local
+    local_subs = {wp_subject(w) for w in list_wps()}
+    orph = [w for w in wps_op if w.get("subject", "") not in local_subs]
+    if orph:
+        print(f"\n  {len(orph)} tickets SANS WP local (ex. les 30 du plan semaine 25/11) "
+              f"— signalés, jamais supprimés.")
+        for w in orph[:15]:
+            print(f"      id {w.get('id')} · « {w.get('subject', '')[:60]} »")
+        if len(orph) > 15:
+            print(f"      … et {len(orph) - 15} autres")
+    return 0
+
+
 def op_error_detail(body):
     """Le détail lisible d'une erreur API v3 (liste des contraintes violées).
 
@@ -721,6 +803,18 @@ def cmd_sync(conn, project_id, dry_run, op_type, conflit="update", limit=0):
     wps_op, err = op_get_wps(conn, project_id)
     if wps_op is None:
         return fail(f"lecture OpenProject impossible — {err} (verify d'abord)")
+    # **Garde-fou anti-doublons** : la lecture renvoie 0 ticket alors que des
+    # WPs locaux sont déjà liés (`op_id` posé) → l'instance est probablement
+    # « aveugle » (shape de réponse non lu, filtres de l'API, droits du token)
+    # — créer dans cet état = recréer des dizaines de doublons (vu 02/12 :
+    # 3 × 72 tickets). On **refuse** ; le récap indique la cause.
+    deja_lies = [w for w in wps if w["fm"].get("op_id", "")]
+    if not wps_op and deja_lies:
+        return fail(f"lecture du projet {project_id} : 0 work package renvoyé, mais "
+                    f"{len(deja_lies)} WPs locaux sont déjà liés à OP — la lecture "
+                    f"est probablement aveugle (shape de réponse / filtres / droits) : "
+                    f"je ne crée RIEN pour ne pas faire de doublons. Vérifier : "
+                    f"`status`, ou lister le projet dans l'interface OP.")
     # le type de work package : --type (id numérique) sinon celui du projet (25/11)
     type_id, type_name = (int(op_type), None) if op_type and op_type.isdigit() \
         else resolve_wp_type(conn, project_id)
@@ -887,15 +981,42 @@ def _ask(prompt, hint_freeze=True):
         return ""
 
 
+def _save_cookie(conn, value):
+    """**Mémorise** le cookie dans le fichier de secrets (décision 02/12 : le
+    fichier est la mémoire du cookie — le prompt ne se pose que s'il est vide
+    ou mort). Remplace la ligne `OP_SSO_COOKIE=` (ou l'ajoute au fichier
+    existant) ; le reste du fichier est intact. Pas de fichier déclaré → rien
+    à écrire (pas de création de fichier de secrets à la légère)."""
+    tf = conn.get("token_file", "")
+    envkey = conn.get("cookie_env", "OP_SSO_COOKIE")
+    if not tf or not value:
+        return False
+    p = Path(tf)
+    lines = []
+    if p.is_file():
+        lines = p.read_text(encoding="utf-8", errors="replace").splitlines(keepends=True)
+        pat = re.compile(rf"^{re.escape(envkey)}\s*=")
+        for i, line in enumerate(lines):
+            if pat.match(line.strip()):
+                lines[i] = f"{envkey}={value}\n"
+                p.write_text("".join(lines), encoding="utf-8")
+                return True
+    else:
+        return False  # le fichier de secrets n'existe pas → on ne le crée pas
+    lines.append(f"{envkey}={value}\n")
+    p.write_text("".join(lines), encoding="utf-8")
+    return True
+
+
 def read_cookie_interactive(conn, reason=""):
-    """Le cookie SSO **manquant ou mort** est **demandé au terminal** au moment de
-    la passe — le remède du burst : l'outil lit le fichier de secrets, et si le
-    cookie y est vide (ou si la passerelle a refusé la session, `reason`), il te
-    le demande et utilise la réponse **pour cette passe seulement** (jamais
-    écrite dans le fichier). Seuls les terminaux interactifs (TTY) sont
-    interrogés — une exécution scriptée/pipée continue sans cookie (et échouera
-    proprement si la passerelle en exige un). Renvoie True si un cookie a été
-    lu/conservé, False sinon."""
+    """Le cookie SSO **manquant ou mort** est **demandé au terminal** au moment
+    de la passe (le prompt est le remède du burst — on ne le pose que si le
+    cookie du fichier est vide **ou** refusé, `reason`). Un cookie saisi qui
+    **passe** est **mémorisé** dans le fichier de secrets (`_save_cookie`) —
+    la prochaine passe ne le redemande pas. Seuls les terminaux interactifs
+    (TTY) sont interrogés — une exécution scriptée/pipée continue sans cookie
+    (et échouera proprement si la passerelle en exige un). Renvoie True si un
+    cookie a été lu/conservé, False sinon."""
     _setup_console()
     if not sys.stdin.isatty():
         return False
@@ -913,7 +1034,11 @@ def read_cookie_interactive(conn, reason=""):
         v = _ask("OP_SSO_COOKIE (frais) > ").strip().strip('"').strip("'")
         if v:
             conn["cookie"] = v
-            print("(cookie frais utilisé pour cette passe — pas écrit dans le fichier de secrets)")
+            if _save_cookie(conn, v):
+                print("(cookie frais **mémorisé** dans le fichier de secrets — la "
+                      "prochaine passe ne le redemandera pas tant qu'il est valide)")
+            else:
+                print("(cookie frais utilisé pour cette passe)")
             return True
         return False
     print("Cookie SSO vide dans le fichier de secrets.")
@@ -925,7 +1050,11 @@ def read_cookie_interactive(conn, reason=""):
     v = _ask("OP_SSO_COOKIE > ").strip().strip('"').strip("'")
     if v:
         conn["cookie"] = v
-        print("(cookie utilisé pour cette passe — pas écrit dans le fichier de secrets)")
+        if _save_cookie(conn, v):
+            print("(cookie **mémorisé** dans le fichier de secrets — la "
+                  "prochaine passe ne le redemandera pas tant qu'il est valide)")
+        else:
+            print("(cookie utilisé pour cette passe)")
         return True
     return False
 
@@ -941,6 +1070,8 @@ def _dispatch(cmd, conn, project_id, dry_run, op_type, conflit="update", limit=0
         return cmd_status(conn, project_id)
     if cmd == "plan":
         return cmd_plan(conn, project_id)
+    if cmd == "audit":
+        return cmd_audit(conn, project_id)
     if cmd == "sync":
         return cmd_sync(conn, project_id, dry_run, op_type, conflit, limit)
     return fail("commande inconnue")
@@ -950,7 +1081,7 @@ def main(argv=None):
     _setup_console()
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["verify", "status", "plan", "sync"])
+    ap.add_argument("cmd", choices=["verify", "status", "plan", "audit", "sync"])
     ap.add_argument("--project", help="id du projet OpenProject (sinon lu du frontmatter)")
     ap.add_argument("--root", help="racine du chantier à synchroniser (sinon montée depuis le cwd)")
     ap.add_argument("--cookie", help="cookie SSO à utiliser pour CETTE passe (remplace le fichier ; "
@@ -979,7 +1110,7 @@ def main(argv=None):
         conn["cookie"] = args.cookie.strip().strip('"').strip("'")
     else:
         # le cookie manquant (vide dans le fichier de secrets) est demandé au
-        # terminal — pour CETTE passe seulement (jamais réécrit dans le fichier)
+        # terminal — un cookie saisi qui passe est **mémorisé** dans le fichier
         read_cookie_interactive(conn)
     project_id = find_project_id(args.project)
 

@@ -7,10 +7,17 @@ priorite: moyenne
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: ""
+op_id: "487933"
 source: "session du 27/11/2026 — verbatim : « nouveau WP pour ce projet, et a priori attribué à moi + opencode. Créer dans le livrable documentation une section 'cas d'usage à expérimenter'… »"
 créé: 2026-11-27
 mis_a_jour: 2026-11-27 (v2 — 2 tranches + emplantement + formes du guide, verbatim session 27/11)
+op_id_doublon: []
+op_id_closed: []
+op_url: https://projet.example.org/work_packages/487933
+op_type: "? (?)"
+op_statut: "?"
+op_cree: "2026-12-02"
+op_modifie: "2026-12-02"
 ---
 
 # WP-0059 — Section « Cas d'usage à expérimenter » dans la documentation

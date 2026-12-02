@@ -188,11 +188,11 @@ python tools/op_sync/op_sync.py sync
 #   OP_SSO_COOKIE > <coller ici, dans la minute>
 ```
 
-- **Source unique = le fichier de secrets** (`.assistant-projet.env`,
-  `OP_SSO_COOKIE=`) : s'il y a un cookie là, l'outil l'utilise sans demander.
-  S'il est **vide**, l'outil **demande au terminal** au moment de la passe et
-  utilise la réponse **pour cette passe seulement** (jamais écrite dans le
-  fichier). `--cookie <valeur>` (argument) reste possible et a la priorité.
+- **Mémoire du cookie = le fichier de secrets** (`.assistant-projet.env`,
+  `OP_SSO_COOKIE=`) : le cookie **a réussi une passe** → il est **mémorisé** dans
+  le fichier ; la prochaine passe l'utilise sans demander. Le prompt ne se pose
+  que si le cookie est **vide** ou **mort** (la passerelle a refusé la session).
+  `--cookie <valeur>` (argument) reste possible et a la priorité.
 - La sync d'un backlog complet fait ~N×2 requêtes (1 lecture paginée + 1 création
   par WP) en quelques dizaines de secondes — **1 passe suffit**.
 - Si la passe est **coupée** au milieu (session morte en cours de route) : les WPs

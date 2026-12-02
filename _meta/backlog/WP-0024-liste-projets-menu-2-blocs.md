@@ -6,10 +6,17 @@ priorite: haute
 phase: Lancement
 roles: [cp]
 sp_id: ""
-op_id: ""
+op_id: "487899"
 source: "session du 04/11/2026 — retour terrain menu à la racine du kit, 2 remarques : 'statut <projet> — je dois donner le nom d'un projet ? sous quelle forme, comment obtenir la liste ?' + 'on doit distinguer la commande qui lance le gestionnaire d'assistance, locale (pour gérer les projets), et l'assistance qu'on retrouve dans chaque projet séparément'"
 créé: 2026-11-04
 mis_a_jour: 2026-11-04
+op_id_doublon: []
+op_id_closed: []
+op_url: https://projet.example.org/work_packages/487899
+op_type: "? (?)"
+op_statut: "?"
+op_cree: "2026-12-02"
+op_modifie: "2026-12-02"
 ---
 
 # WP-0024 — `liste` + le menu distingue « gérer les projets » de « dans un projet »

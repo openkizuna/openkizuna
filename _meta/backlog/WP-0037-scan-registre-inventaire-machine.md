@@ -6,10 +6,17 @@ priorite: haute
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: ""
+op_id: "487912"
 source: "session du 17/11/2026 — verbatim : 'il est censé gérer un inventaire de tous les espaces projets de mon écosysteme, avec ou sans git... ce scan rempli un registre que tu peux utiliser pour trouver ces espaces'"
 créé: 2026-11-17
 mis_a_jour: 2026-11-17
+op_id_doublon: []
+op_id_closed: []
+op_url: https://projet.example.org/work_packages/487912
+op_type: "? (?)"
+op_statut: "?"
+op_cree: "2026-12-02"
+op_modifie: "2026-12-02"
 ---
 
 # WP-0037 — scan → registre d'inventaire (machine)

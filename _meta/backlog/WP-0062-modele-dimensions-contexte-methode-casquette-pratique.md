@@ -7,10 +7,17 @@ priorite: haute
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: ""
+op_id: "487936"
 source: "session du 27/11/2026 — décisions 27/11 (dimensions, 2 types de rôles, vocabulaire neutre, portefeuille à la mise en service, poule/œuf)"
 créé: 2026-11-27
 mis_a_jour: 2026-11-27
+op_id_doublon: []
+op_id_closed: []
+op_url: https://projet.example.org/work_packages/487936
+op_type: "? (?)"
+op_statut: "?"
+op_cree: "2026-12-02"
+op_modifie: "2026-12-02"
 ---
 
 # WP-0062 — Conception : modèle des dimensions (contexte × méthode × casquette × pratique)

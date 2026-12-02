@@ -6,10 +6,17 @@ priorite: haute
 phase: Lancement
 roles: [cp]
 sp_id: ""
-op_id: ""
+op_id: "487880"
 source: "session du 26/10/2026 — scénario utilisateur lu dans le README"
 créé: 2026-10-26
 mis_a_jour: 2026-10-26
+op_id_doublon: []
+op_id_closed: []
+op_url: https://projet.example.org/work_packages/487880
+op_type: "? (?)"
+op_statut: "?"
+op_cree: "2026-12-02"
+op_modifie: "2026-12-02"
 ---
 
 # WP-0002 — Commande démo (projet bidon + plan de découverte)

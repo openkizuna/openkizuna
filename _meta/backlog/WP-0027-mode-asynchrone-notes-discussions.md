@@ -6,10 +6,17 @@ priorite: moyenne
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: ""
+op_id: "487902"
 source: "session du 08/11 — verbatim : « c'est comme ca que je fonctionne dans second-cerveau, je fais des notes quotidienne avec un marqueur de séparation d'item, puis ia le lit et les traite, et remplis un document (Question-a-l-utilisateur) pour le suivi. Mais ici on peut améliorer. L'idée est d'avoir un espace ou je peux faire des notes avec des listes de points à traiter, et le tout va être découpé en discussion asynchrone »"
 créé: 2026-11-08
 mis_a_jour: 2026-11-08 (tracé, brouillon v0 à raffiner avec l'utilisateur)
+op_id_doublon: []
+op_id_closed: []
+op_url: https://projet.example.org/work_packages/487902
+op_type: "? (?)"
+op_statut: "?"
+op_cree: "2026-12-02"
+op_modifie: "2026-12-02"
 ---
 
 # WP-0027 — Mode asynchrone : notes → discussions isolées

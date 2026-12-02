@@ -7,10 +7,17 @@ priorite: moyenne
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: ""
+op_id: "487932"
 source: "session du 23/11/2026 — verbatim : « en fait il y a 2 stagiaires qui travaillent sur un agent pour l'initialisation des projets, eux ils vont faire ca en copilot. j'aurais besoin de comparer ce qui est ici avec leur travail. En se basant sur PfM2 et PM2 » puis « mémorise et ferme cette discussion »"
 créé: 2026-11-23
 mis_a_jour: 2026-11-23
+op_id_doublon: []
+op_id_closed: []
+op_url: https://projet.example.org/work_packages/487932
+op_type: "? (?)"
+op_statut: "?"
+op_cree: "2026-12-02"
+op_modifie: "2026-12-02"
 ---
 
 # WP-0057 — Comparaison kit vs agent d'initialisation des stagiaires (Copilot)

@@ -7,10 +7,17 @@ priorite: moyenne
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: ""
+op_id: "487923"
 source: "session du 18/11/2026 — verbatim : 'les objets métiers gérés ont eux aussi leur templaters basés sur des normes (donc à l'instar des \"methodes\") on va retrouver un espace avec toutes les normes à soutenir dans les chantiers. je dois encore creuser : * Gouvernance et management de projet ISO 21500 / ISO 21502, PMBOK, PRINCE2 * Chantier / ouvrage construit ISO 19650, IFC (ISO 16739), ISO 12006-3, ISO 23387 — Informations du projet, objets physiques, propriétés, classifications et échanges BIM * Description structurée d'objets et attributs ISO/IEC 11179, RDF/OWL, JSON-LD * Processus et flux entre acteurs BPMN, UML' + 'ces \"normes\" vont définir les informations attendues dans chaque markdown ; on aura aussi un outil de validation' + 'je vois 2 types de métadonnées celles qui sont \"rassemblées au début\" et celle qui sont \"inline\". le markdown reste au départ un texte \"brut\" avec un formatage simple. Mais on peut y placer une notation plus structurée. l'objectif de la résilience c'est qu'un document ne doit jamais être \"cassé\". un parser doit pouvoir \"réparer\" (au pire en demandant une confirmation de réparation)'"
 créé: 2026-11-18
 mis_a_jour: 2026-11-18
+op_id_doublon: []
+op_id_closed: []
+op_url: https://projet.example.org/work_packages/487923
+op_type: "? (?)"
+op_statut: "?"
+op_cree: "2026-12-02"
+op_modifie: "2026-12-02"
 ---
 
 # WP-0048 — L'espace des normes (objets métiers gérés)

@@ -7,10 +7,17 @@ priorite: moyenne
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: ""
+op_id: "487916"
 source: "session du 18/11/2026 — verbatim : 'J'ai modifié le readme, il est trop gros mais pour le dégrossir plus tard on va faire une doc. 1° exemples d'utilisation, 2° Installation et mise en place, 3° perspectives d'évolution, 4° personalisation, 5° connexions, 6° Methodes'"
 créé: 2026-11-18
 mis_a_jour: 2026-11-18
+op_id_doublon: []
+op_id_closed: []
+op_url: https://projet.example.org/work_packages/487916
+op_type: "? (?)"
+op_statut: "?"
+op_cree: "2026-12-02"
+op_modifie: "2026-12-02"
 ---
 
 # WP-0041 — Guide 6 chapitres + dégrossissement du README

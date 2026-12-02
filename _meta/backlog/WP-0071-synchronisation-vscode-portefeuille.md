@@ -7,10 +7,17 @@ priorite: moyenne
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: ""
+op_id: "487945"
 source: "session du 30/11/2026 — verbatim utilisateur : « est-il imaginable de créer dans l'assistant une fonctionnalité qui scanne les projets dans visual studio code, et compare à la liste dans le portefeuille de l'assistant et propose de * placer l'assistant dans les projet vsc qui ne l'ont pas * placer les projets du pf assistant dans la liste des "projets" dans vscode ? » (position assistant : pour, avec 3 conditions — voir décision 30/11)"
 créé: 2026-11-30
 mis_a_jour: 2026-11-30 (tracé — état de la machine vérifié 30/11 : 0 fichier .code-workspace dans code/github + code/gitlab ; la liste « Open Recent » de VS Code ne contient que portefeuille-assistant)
+op_id_doublon: []
+op_id_closed: []
+op_url: https://projet.example.org/work_packages/487945
+op_type: "? (?)"
+op_statut: "?"
+op_cree: "2026-12-02"
+op_modifie: "2026-12-02"
 ---
 
 # WP-0071 — La synchronisation VS Code ↔ portefeuille
