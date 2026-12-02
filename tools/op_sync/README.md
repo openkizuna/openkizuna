@@ -5,8 +5,9 @@
 > plugin** si ça prend de l'ampleur (extraction = copier ce dossier + le skill).
 
 **Direction** : les WPs du chantier (`_meta/backlog/`, 1 fichier = 1 WP) → OpenProject
-(1 WP = 1 work package « Tâche »). **Jamais** de suppression côté OpenProject, **jamais**
-d'écriture dans le frontmatter hors `op_id` + `mis_a_jour` (règle du backlog).
+(1 WP = 1 work package « Tâche »). **Jamais** de suppression côté OpenProject.
+Le frontmatter des WPs est le **miroir du ticket OP** (`op_id` + champs `op_*` — §3.2),
+tout le reste est sacré (règle du backlog).
 
 - **Sans opencode** : ce mode d'emploi + le script (Python 3, aucun package à installer).
 - **Avec opencode** : le skill `ap-op-sync` pilote l'outil (voir `.opencode/skills/ap-op-sync/`).
@@ -83,9 +84,9 @@ le kit lui-même.
 | `python tools/op_sync/op_sync.py verify` | test de connexion : token (`/me`) + projet cible | non |
 | `python tools/op_sync/op_sync.py status [--project N]` | état : WPs locaux, liens `op_id`, orphelins, statuts OP | non |
 | `python tools/op_sync/op_sync.py plan [--project N]` | **plan** : ce que `sync` va créer (prévisualisation) | non |
-| `python tools/op_sync/op_sync.py sync [--dry-run] [--type ID]` | la sync : crée les WPs sans `op_id`, remplit les `op_id` locaux, met à jour `connexions.md` | **oui** (sans `--dry-run`) |
+| `python tools/op_sync/op_sync.py sync [--dry-run] [--type ID] [--conflit A] [--limit N]` | la sync : crée les WPs sans `op_id`, **miroir** `op_*` dans le frontmatter, contient les notes dans les tickets, `connexions.md` | **oui** (sans `--dry-run`) |
 
-### La séquence recommandée (1ʳᵉ fois)
+### 3.1 La séquence recommandée (1ʳᵉ fois)
 
 ```powershell
 python tools/op_sync/op_sync.py verify          # 1. la connexion passe-t-elle ?
@@ -94,20 +95,60 @@ python tools/op_sync/op_sync.py sync --dry-run  # 3. prévisualiser sans écrire
 python tools/op_sync/op_sync.py sync            # 4. GO
 ```
 
-### Règles d'or de la sync
+### 3.2 Le frontmatter = le miroir du ticket OP
 
-1. **Idempotence** : refaire `sync` = rien ne se passe (les liés restent liés, le
-   sujet `WP-NNNN — <titre>` est la clé de reconnaissance).
+À la **création** et à chaque `sync`, l'outil écrit dans le frontmatter du WP (jamais
+le reste) :
+
+| Clé | Contenu |
+|---|---|
+| `op_id` | le **dernier ticket actif** (le plus récent) ; si **tous** les tickets sont clôturés → id du dernier, **et** cet id aussi dans `op_id_closed` |
+| `op_id_doublon` | les autres tickets **non clôturés** (liste) |
+| `op_id_closed` | les tickets **clôturés** (liste) |
+| `op_type` | type du canonique (ex. `Tâche (1)`) |
+| `op_statut` | statut du canonique |
+| `op_cree` / `op_modifie` | `createdAt` / `updatedAt` du canonique |
+| `op_url` / `op_url_doublon` | **une url par ticket ouvert** (même règle que les ids) |
+
+**La description du ticket = le contenu de la note** (corps MD, frontmatter exclu) —
+écrite à la création et rafraîchie à chaque `sync` quand elle a changé. La note
+locale = **1 seul fichier** : elle porte **tous** les ids, rien n'est jamais
+supprimé ni clôturé **par la sync seule** — le nettoyage OP reste un geste humain.
+
+### 3.3 Les actions de conflit (`--conflit`)
+
+Quand un WP est **déjà lié** ou a des **doublons de sujet** côté OP, l'action
+choisie s'applique (défaut : `update`) :
+
+| Option | flag | Effet sur le ticket OP |
+|---|---|---|
+| **skip** | `--conflit skip` | OP pas touché (le miroir local est quand même classé) |
+| **update** *(défaut)* | `--conflit update` | **mode intelligent** : sujet + contenu de la note sur le canonique (`PUT` + `If-Match`) |
+| **écraser** | `--conflit eecrase` (ou `écrase`) | **remplace en ignorant ce qui est déjà là** : sujet + description + type recopiés bruts du local (l'historique OP reste intact) |
+| **clôturer** | `--conflit cloture` | passe le canonique au statut « Clôturé » + **crée un nouveau** dont la description référence `Remplace OP <id> (clôturé le …)` ; `op_id` bascule sur le nouveau, l'ancien → `op_id_closed` |
+| **propose** | `--conflit propose` | la question est posée **une seule fois au démarrage** (TTY), la réponse s'applique à tous — jamais re-posée |
+
+Le **canonique** d'un groupe de doublons = le ticket **le plus récent actif**.
+Un `sync` **range** d'abord les doublons existants dans le frontmatter (classement,
+sans rien supprimer) avant d'appliquer l'action.
+
+### 3.4 Règles d'or de la sync
+
+1. **Idempotence** : refaire `sync` = rien ne se passe (reconnaissance par `op_id`
+   **et** par sujet `WP-NNNN — <titre>` ; le contenu de note n'est réécrit que s'il
+   a changé).
 2. **Jamais de suppression** : un `op_id` local sans work package OP (orphelin) est
    **signalé** (`status`/`plan`) — jamais supprimé, jamais « réconcilié » par la force.
-3. **Écriture minimale** : seul `op_id` (et `mis_a_jour`) est touché dans les WPs —
-   le reste du frontmatter est sacré (règle du backlog).
+3. **Écriture bornée** : dans les WPs, seuls les champs `op_*` + `mis_a_jour` sont
+   touchés — le reste du frontmatter est sacré (règle du backlog).
 4. **La source de vérité reste le Markdown local** : OpenProject est un miroir de
    lecture/diffusion. Un changement fait dans OP **n'est pas repris** dans le local
    (direction unique par conception — la reprise à jour est un WP de suivi).
 5. **`--type`** : id numérique du type de work package à utiliser (défaut : le type
    par défaut de l'instance — « Tâche » la plupart du temps). Le nom « Tâche » ne
    suffit pas à l'API : c'est l'id qui compte, par instance.
+6. **`--limit N`** : traiter seulement les N premiers WPs (test en douceur avant la
+   passe complète).
 
 ## 4. Dépannage
 

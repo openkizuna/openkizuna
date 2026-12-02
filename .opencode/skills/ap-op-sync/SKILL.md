@@ -1,6 +1,6 @@
 ---
 name: "ap-op-sync — Synchroniser les WPs avec OpenProject"
-description: "Synchronise les WPs du chantier (_meta/backlog/, 1 fichier = 1 WP) avec OpenProject via l'outil isolé tools/op_sync/op_sync.py : crée les work packages manquants, remplit les op_id du frontmatter, ne supprime JAMAIS côté OpenProject. À utiliser quand l'utilisateur demande de synchroniser / connecter / publier les WPs ou le backlog vers OpenProject, ou de vérifier l'état de la connexion OpenProject."
+description: "Synchronise les WPs du chantier (_meta/backlog/, 1 fichier = 1 WP) avec OpenProject via l'outil isolé tools/op_sync/op_sync.py : crée les work packages manquants, écrit le miroir op_* du ticket dans le frontmatter, met le contenu de la note dans la description du ticket, gère les conflits (skip/update/ecrase/cloture/propose), ne supprime JAMAIS côté OpenProject. À utiliser quand l'utilisateur demande de synchroniser / connecter / publier les WPs ou le backlog vers OpenProject, ou de vérifier l'état de la connexion OpenProject."
 ---
 
 # ap-op-sync — Synchronisation des WPs avec OpenProject
@@ -34,6 +34,10 @@ description: "Synchronise les WPs du chantier (_meta/backlog/, 1 fichier = 1 WP)
 4. **`sync`** (après GO) : les `op_id` sont écrits dans les frontmatter des WPs
    (jamais le reste) + 1 ligne de log dans `_meta/registry/connexions.md`.
    Annoncer le récap (N créés / N déjà liés / N échecs).
+   **v0.2** : le frontmatter porte aussi le **miroir** du ticket (`op_id_doublon` /
+   `op_id_closed` / `op_type` / `op_statut` / `op_cree` / `op_modifie` / `op_url`)
+   et la **description du ticket = le contenu de la note**. Un `sync` **range**
+   d'abord les doublons existants (classement, sans rien supprimer).
 5. **Échec 401 / cookie** : proposer l'action humaine correspondante (recréer le
    token / recoller `OP_SSO_COOKIE` depuis le navigateur) — jamais de tentative
    silencieuse en boucle.
@@ -51,6 +55,13 @@ description: "Synchronise les WPs du chantier (_meta/backlog/, 1 fichier = 1 WP)
   (la sync retour est un WP de suivi — le signaler si demandé).
 - **1 WP = 1 work package** ; le sujet = `WP-NNNN — <titre>` (clé de reconnaissance
   de l'idempotence — ne pas le reformuler manuellement).
+- **Le frontmatter écrit = le miroir** : `op_id` + champs `op_*` (`op_id_doublon` /
+  `op_id_closed` / `op_type` / `op_statut` / `op_cree` / `op_modifie` / `op_url`)
+  + `mis_a_jour` — le reste du frontmatter est sacré.
+- **Les conflits** (WP déjà lié / doublons de sujet) : l'action se choisit
+  **une seule fois** (`--conflit skip|update|ecrase|cloture|propose`) — par défaut
+  `update` ; un `sync` range les doublons (classement frontmatter, sans rien
+  supprimer) — le nettoyage OP des perdants reste un **geste humain**.
 - Le **type** de work package par défaut = celui de l'instance ; `--type <id>`
   seulement si l'utilisateur donne un **id numérique** (le nom « Tâche » ne
   suffit pas à l'API).
@@ -64,6 +75,8 @@ description: "Synchronise les WPs du chantier (_meta/backlog/, 1 fichier = 1 WP)
 | Prévisualisation | `python tools/op_sync/op_sync.py plan` |
 | Sync (après GO) | `python tools/op_sync/op_sync.py sync` |
 | Sync sans écrire | `python tools/op_sync/op_sync.py sync --dry-run` |
+| Action sur les conflits | ajouter `--conflit skip\|update\|ecrase\|cloture\|propose` (défaut `update`) |
+| Test en douceur | ajouter `--limit N` (les N premiers WPs seulement) |
 | Autre chantier | ajouter `--root <dossier>` |
 | Projet précis | ajouter `--project <id>` |
 

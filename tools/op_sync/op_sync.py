@@ -8,9 +8,10 @@ de l'ampleur.
 
 Direction de la sync (par défaut) :
   - **Créer** les WPs locaux sans `op_id` (1 WP = 1 work package « Tâche ») ;
-  - **Reprendre à jour** les champs (`statut`/`priorite`/`phase`) des WPs déjà liés ;
+  - **Mettre à jour** le ticket lié (sujet + contenu de la note) — mode intelligent ;
   - **Ne JAMAIS supprimer** côté OpenProject (orphelin = signalé, jamais supprimé) ;
-  - **Ne JAMAIS écrire** dans le frontmatter que `op_id` + `mis_a_jour` — jamais le reste.
+  - **Ne JAMAIS écrire** dans le frontmatter que le miroir `op_*` + `mis_a_jour` —
+    jamais le reste.
 
 Config (lecture seule, dans l'ordre) :
   1. `.assistant.config` (racine du kit ou du projet) :
@@ -38,6 +39,25 @@ Usage :
   python op_sync.py status [--project 1234]        # état : liens + écarts (lecture seule)
   python op_sync.py plan   [--project 1234]        # plan d'écriture (lecture seule)
   python op_sync.py sync   [--project 1234] [--dry-run] [--type <id>] [--root <dossier>]
+                                   [--conflit skip|update|ecrase|cloture|propose] [--limit N]
+
+Le sync v0.2 :
+  - **le frontmatter des WP = le miroir du ticket OP** : op_id (dernier ticket
+    ACTIF ; si tous clôturés, id du dernier + présent dans op_id_closed) ·
+    op_id_doublon (non clôturés) · op_id_closed · op_type · op_statut ·
+    op_cree · op_modifie · op_url / op_url_doublon (1 url par ticket ouvert) ;
+  - **la description du ticket = le contenu de la note** (corps MD, sans
+    frontmatter) — à la création ET rafraîchie à chaque sync ;
+  - **les conflits** (WP déjà lié / doublons de sujet) : une des 4 actions —
+    skip (OP pas touché) · update (défaut, mode intelligent : sujet + description)
+    · eecrase (remplace en ignorant ce qui est déjà là : sujet + description + type)
+    · cloture (passe le ticket à « Clôturé » + crée un nouveau qui référence
+    « Remplace OP <id> (clôturé le …) ») ; **propose** = la question est posée
+    UNE seule fois au démarrage (TTY) et la réponse s'applique à tous ;
+  - **les propriétés « mandatory »** : l'outil lit les champs personnalisés de
+    l'instance et MARQUE ceux requis par le type de ticket — il les affiche
+    (il ne devine pas) ; leur passage dans le frontmatter = commande future
+    `properties` + config locale (WP-0076).
 
 Exemples :
   python tools/op_sync/op_sync.py verify
@@ -57,7 +77,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 TOOL_DIR = Path(__file__).resolve().parent
 KIT_ROOT = TOOL_DIR.parent.parent          # fallback : racine du bundle (le kit est lui-même un chantier)
 ROOT = None                                # racine du chantier concerné (résolue dans main)
@@ -183,8 +203,12 @@ def list_wps():
     return wps
 
 
-def write_frontmatter_field(path: Path, key: str, value: str):
-    """Écrit UNE clé du frontmatter (jamais le reste) — création de la ligne si absente."""
+def write_frontmatter_field(path: Path, key: str, value: str, raw=False):
+    """Écrit UNE clé du frontmatter (jamais le reste) — création de la ligne si absente.
+
+    `raw=True` : la valeur est écrite **telle quelle** (listes `[1, 2]`, valeurs
+    déjà ponctuationnées) ; sinon la valeur est entre guillemets. `value=None`
+    : **supprime** la clé (un miroir vide doit disparaître, pas rester `""`)."""
     text = path.read_text(encoding="utf-8", errors="replace")
     lines = text.splitlines(keepends=True)
     if not lines or lines[0].strip() != "---":
@@ -197,21 +221,29 @@ def write_frontmatter_field(path: Path, key: str, value: str):
     if end is None:
         return False
     pat = re.compile(rf"^{re.escape(key)}:\s*(.*)$")
+    if value is None:
+        for i in range(1, end):
+            if pat.match(lines[i]):
+                del lines[i]
+                break
+        path.write_text("".join(lines), encoding="utf-8")
+        return True
+    out = value if raw else f'"{value}"'
     for i in range(1, end):
         m = pat.match(lines[i])
         if m:
-            lines[i] = f'{key}: "{value}"\n'
+            lines[i] = f"{key}: {out}\n"
             break
     else:
-        lines.insert(end, f'{key}: "{value}"\n')
+        lines.insert(end, f"{key}: {out}\n")
     path.write_text("".join(lines), encoding="utf-8")
     return True
 
 # ------------------------------------------------------------------ HTTP -------
 
-def http(conn, method, path, payload=None, retries=1):
+def http(conn, method, path, payload=None, retries=1, extra=None):
     """Requête API v3. Renvoie (code, body_json|texte). Gère la proxy MITM (BIG-IP)
-    + 1 retry sur 5xx (transitoire)."""
+    + 1 retry sur 5xx (transitoire). `extra` = headers additionnels (If-Match…)."""
     url = conn["url"] + path
     data = json.dumps(payload).encode() if payload is not None else None
     # UA navigateur (défaut) : certaines passerelles APM/BIG-IP filtrent
@@ -333,6 +365,121 @@ def find_linked(wps_op, wp):
         if w.get("subject") == subj:
             return w
     return None
+
+
+def note_body(wp_file: Path):
+    """Le **corps de la note** (tout ce qui suit le frontmatter) — la description
+    du ticket OP. Vide si pas de frontmatter."""
+    text = wp_file.read_text(encoding="utf-8", errors="replace")
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return ""
+    for i in range(1, len(lines)):
+        if lines[i].strip() == "---":
+            return "\n".join(lines[i + 1:]).strip()
+    return ""
+
+
+def find_tickets(wps_op, wp):
+    """**TOUS** les tickets OP du WP (par `op_id` OU par sujet) — les doublons
+    inclus. (find_linked = le 1er trouvé ; celui-ci = la liste complète.)"""
+    ids = {str(wp["fm"].get("op_id", ""))}
+    subj = wp_subject(wp)
+    out = []
+    for w in wps_op:
+        if str(w.get("id")) in ids or w.get("subject") == subj:
+            out.append(w)
+    return out
+
+
+CLOSED_WORDS = ("cloture", "clôtur", "clos", "close", "closed", "done", "termine", "terminé")
+
+
+def is_closed(wp_op):
+    """Le ticket est-il dans un statut de **fin** ? (détecté par le nom du statut
+    — les mots de fin usuels FR/EN, insensible aux accents/casse)."""
+    name = ((wp_op.get("status") or {}).get("name") or "").lower()
+    return any(w in name for w in CLOSED_WORDS)
+
+
+def op_statuses(conn, project_id):
+    """Les statuts disponibles : [(id, nom), …] (pour la clôture)."""
+    code, body = http(conn, "GET", f"/api/v3/projects/{project_id}/statuses")
+    if code == 200 and isinstance(body, dict):
+        return [(s.get("id"), s.get("name")) for s in
+                (body.get("_embedded") or {}).get("elements") or []]
+    return []
+
+
+def get_wp_op(conn, wp_id):
+    """1 work package + **son ETag** (pour les If-Match des mises à jour)."""
+    url = f"{conn['url']}/api/v3/work_packages/{wp_id}"
+    ctx = ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = ssl.CERT_NONE
+    headers = {"Authorization": f"Bearer {conn['token']}", "Accept": "application/json"}
+    if conn["cookie"]:
+        headers["Cookie"] = conn["cookie"]
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=headers),
+                                    context=ctx, timeout=30) as r:
+            return r.status, json.loads(r.read().decode("utf-8", errors="replace")), r.headers.get("ETag")
+    except urllib.error.HTTPError as e:
+        b = e.read().decode("utf-8", errors="replace")
+        if b.lstrip()[:1] == "<":
+            conn["dead_session"] = True
+            return e.code, DEAD_SESSION_MSG, None
+        return e.code, _loads(b), None
+    except urllib.error.URLError as e:
+        return 0, f"erreur réseau : {e.reason}", None
+
+
+def _date_of(wp_op):
+    d = wp_op.get("createdAt") or wp_op.get("created_at") or ""
+    return str(d)[:10]
+
+
+def op_url_of(conn, wp_id):
+    return f"{conn['url']}/work_packages/{wp_id}"
+
+
+def write_mirror(wp, conn, canon, doublons, clos):
+    """Écrit le **miroir** du ticket OP dans le frontmatter du WP (règle validée
+    02/12) : 1 fichier = la note, elle porte TOUS les ids — rien n'est supprimé.
+
+    - `op_id`         : le dernier ticket **actif** (canonique) ; si tous les
+      tickets sont clôturés → id du dernier, ET cet id aussi dans `op_id_closed`
+    - `op_id_doublon` : les autres tickets non clôturés
+    - `op_id_closed`  : les tickets clôturés
+    - `op_type/op_statut/op_cree/op_modifie` : propriétés du canonique
+    - `op_url` / `op_url_doublon` : **une url par ticket ouvert** (même règle)"""
+    f = wp["file"]
+    all_closed = canon is None and bool(clos)
+    if all_closed:
+        last = sorted(clos, key=lambda t: _date_of(t))[-1]
+        write_frontmatter_field(f, "op_id", str(last.get("id")))
+    elif canon is not None:
+        write_frontmatter_field(f, "op_id", str(canon.get("id")))
+    open_ids = [str(c.get("id")) for c in (canon,)] if canon else []
+    open_ids += [str(d.get("id")) for d in doublons]
+    dup_ids = [str(d.get("id")) for d in doublons]
+    closed_ids = [str(c.get("id")) for c in clos]
+    if all_closed:
+        closed_ids = closed_ids  # le dernier y est déjà (tous clôturés)
+    write_frontmatter_field(f, "op_id_doublon", "[" + ", ".join(dup_ids) + "]", raw=True)
+    write_frontmatter_field(f, "op_id_closed", "[" + ", ".join(closed_ids) + "]", raw=True)
+    write_frontmatter_field(f, "op_url", op_url_of(conn, open_ids[0]) if open_ids else "", raw=bool(open_ids))
+    if len(open_ids) > 1:
+        write_frontmatter_field(f, "op_url_doublon",
+                                "[" + ", ".join(op_url_of(conn, i) for i in open_ids[1:]) + "]", raw=True)
+    if canon is not None:
+        t = canon.get("type") or {}
+        write_frontmatter_field(f, "op_type", f"{t.get('name', '?')} ({t.get('id', '?')})")
+        write_frontmatter_field(f, "op_statut", (canon.get("status") or {}).get("name", "?"))
+        write_frontmatter_field(f, "op_cree", _date_of(canon))
+        u = canon.get("updatedAt") or canon.get("updated_at") or ""
+        write_frontmatter_field(f, "op_modifie", str(u)[:10])
+    touch_wa(f)
 
 # --------------------------------------------------------------- commandes ----
 
@@ -469,10 +616,108 @@ def resolve_wp_type(conn, project_id):
     return None, None
 
 
-def cmd_sync(conn, project_id, dry_run, op_type):
+def ask_conflict_mode(conn):
+    """**propose** : la question est posée **une seule fois au démarrage** (TTY) ;
+    la réponse s'applique à tous les tickets. Hors TTY : échec propre."""
+    print("Conflits à résoudre (WP déjà lié / doublons de sujet) — action à appliquer :")
+    print("  (u) update (défaut) — mode intelligent : sujet + description")
+    print("  (s) skip — OP pas touché")
+    print("  (e) eecrase — remplace en ignorant ce qui est déjà là")
+    print("  (c) cloture — passe le ticket à « Clôturé » + crée un nouveau (réf. l'ancien)")
+    v = _ask("choix [u/s/e/c] > ").strip().lower()
+    return {"u": "update", "s": "skip", "e": "ecrase", "c": "cloture"}.get(v, "update")
+
+
+def _conflict_action(conn, project_id, type_id, action, wp, o):
+    """Une action de conflit sur le ticket canonique `o` du WP `wp`.
+    Renvoie ce qui a été fait : skip / update / eecrase / cloture:<new_id> / fail."""
+    body_md = note_body(wp["file"])
+    desc = {"format": "markdown", "raw": body_md or f"WP local : {wp['file'].name}"}
+    subj = wp_subject(wp)
+    if action == "skip":
+        return "skip"
+    if action == "cloture":
+        return _cloture_recreate(conn, project_id, type_id, wp, o, desc, subj)
+    # update / eecrase : PUT + If-Match (recette 25/11) ; si l'instance refuse
+    # (409), 1ʳᵉ relance sans If-Match (certains builds l'acceptent) — jamais de
+    # contournement par recréation sans ordre explicite.
+    code, o, etag = get_wp_op(conn, o.get("id"))
+    if code != 200 or not isinstance(o, dict):
+        print(f"  ! {wp['wp_id']} : relecture OP {o.get('id')} impossible (code {code})")
+        return "fail"
+    payload = {"subject": subj, "description": desc}
+    if action == "ecrase" and type_id:
+        payload["type_id"] = type_id  # remplace en ignorant ce qui est déjà là
+    code, body = http(conn, "PUT", f"/api/v3/work_packages/{o.get('id')}", payload,
+                      extra={"If-Match": etag} if etag else None)
+    if code in (200, 204):
+        return action
+    if code == 409:
+        code, body = http(conn, "PUT", f"/api/v3/work_packages/{o.get('id')}", payload)
+        if code in (200, 204):
+            return action
+    print(f"  ! {wp['wp_id']} : {action} échouée (code {code}) — {op_error_detail(body)}")
+    return "fail"
+
+
+def _cloture_recreate(conn, project_id, type_id, wp, o, desc, subj):
+    """cloture : passe `o` au statut de fin + crée un nouveau qui référence
+    « Remplace OP <id> (clôturé le …) ». Le nouveau devient le canonique."""
+    statuses = op_statuses(conn, project_id)
+    close_id = None
+    for sid, name in statuses:
+        if name and is_closed({"status": {"name": name}}):
+            close_id = sid
+            break
+    if close_id is None:
+        print(f"  ! {wp['wp_id']} : statut de fin introuvable (statuts : "
+              f"{[n for _, n in statuses]}) — cloture impossible")
+        return "fail"
+    code, o, etag = get_wp_op(conn, o.get("id"))
+    if code != 200 or not isinstance(o, dict):
+        return "fail"
+    code, body = http(conn, "PUT", f"/api/v3/work_packages/{o.get('id')}",
+                      {"status_id": close_id},
+                      extra={"If-Match": etag} if etag else None)
+    if code not in (200, 204):
+        code, body = http(conn, "PUT", f"/api/v3/work_packages/{o.get('id')}",
+                          {"status_id": close_id})
+    if code not in (200, 204):
+        print(f"  ! {wp['wp_id']} : clôture OP {o.get('id')} échouée (code {code}) — "
+              f"{op_error_detail(body)}")
+        return "fail"
+    today = time.strftime("%Y-%m-%d")
+    ref = f"Remplace OP {o.get('id')} (clôturé le {today})\n\n"
+    payload = {"subject": subj,
+               "description": {"format": "markdown", "raw": ref + (desc.get("raw") or "")}}
+    if type_id:
+        payload["type_id"] = type_id
+    code, body = http(conn, "POST", f"/api/v3/projects/{project_id}/work_packages", payload)
+    if code in (200, 201) and isinstance(body, dict):
+        print(f"  ~ {wp['wp_id']} : OP {o.get('id')} clôturé → nouveau OP {body.get('id')}")
+        return f"cloture:{body.get('id')}"  # l'appelant reclasse
+    print(f"  ! {wp['wp_id']} : recréation après clôture échouée (code {code}) — {op_error_detail(body)}")
+    return "fail"
+
+
+def classify_tickets(wp, tickets):
+    """Classe les tickets du WP (règle validée 02/12) : canonique = le **plus
+    récent actif** ; doublons = les autres actifs ; clos = clôturés.
+    Renvoie (canon, doublons, clos) — `canon` peut être None (tous clôturés)."""
+    act = [t for t in tickets if not is_closed(t)]
+    clos = [t for t in tickets if is_closed(t)]
+    if not act:
+        return None, [], clos
+    act = sorted(act, key=lambda t: _date_of(t))
+    return act[-1], act[:-1], clos
+
+
+def cmd_sync(conn, project_id, dry_run, op_type, conflit="update", limit=0):
     if not project_id:
         return fail("projet OpenProject inconnu — remplis `op_id` dans la fiche ou passe --project")
     wps = list_wps()
+    if limit:
+        wps = wps[:limit]
     wps_op, err = op_get_wps(conn, project_id)
     if wps_op is None:
         return fail(f"lecture OpenProject impossible — {err} (verify d'abord)")
@@ -483,49 +728,103 @@ def cmd_sync(conn, project_id, dry_run, op_type):
         print(f"Type de work package : {type_id} {type_name or '(par --type)'}")
     else:
         print("⚠ Type de work package : non résolu — essai sans (possible 422) ; --type <id>")
-    created = updated = skipped = 0
+    # NB : "propose" est déjà résolu dans main() (1 seule question au
+    # démarrage) — ici `conflit` vaut toujours skip/update/ecrase/cloture.
+    created = updated = skipped = conflicts = failures = 0
     for w in wps:
-        o = find_linked(wps_op, w)
-        if o:
+        tickets = find_tickets(wps_op, w)
+        if not tickets:
+            # **à créer** : sujet + **contenu de la note** + type (recette 25/11)
+            payload = {
+                "subject": wp_subject(w),
+                "description": {"format": "markdown", "raw": note_body(w["file"])},
+                "type_id": type_id,
+            }
+            if dry_run:
+                print(f"  [dry-run] création : {payload['subject']}")
+                created += 1
+                continue
+            code, body = http(conn, "POST", f"/api/v3/projects/{project_id}/work_packages", payload)
+            if code in (200, 201) and isinstance(body, dict):
+                write_mirror(w, conn, body, [], [])
+                created += 1
+                print(f"  + {w['wp_id']} → OP {body.get('id')}  ({w['titre'][:50]})")
+                wps_op.append(body)  # visible par la suite dans cette passe
+            else:
+                failures += 1
+                print(f"  ! {w['wp_id']} : création échouée (code {code}) — {op_error_detail(body)}")
+            continue
+        # **classer** les tickets existants (miroir — 1ʳᵉ étape du v0.2 :
+        # range les doublons dans le frontmatter sans rien supprimer)
+        canon, doublons, clos = classify_tickets(w, tickets)
+        if not dry_run:
+            write_mirror(w, conn, canon, doublons, clos)
+        if canon is None:
             skipped += 1
-            # idempotence : si le sujet a changé, on met à jour (rare)
-            if o.get("subject") != wp_subject(w):
-                code, body = http(conn, "PUT", f"/api/v3/work_packages/{o['id']}",
-                                  {"subject": wp_subject(w)})
-                if code in (200, 204):
-                    updated += 1
-                else:
-                    print(f"  ! {w['wp_id']} : update sujet échoué (code {code}) — {op_error_detail(body)}")
+            print(f"  = {w['wp_id']} : tous les tickets clôturés — op_id conservé "
+                  f"({[t.get('id') for t in clos]})")
             continue
-        # **payload du 25/11** (le seul qui a marché sur cette instance) :
-        # endpoint scoped /projects/<id>/work_packages + description en objet
-        # {format, raw} + type_id (int) — la string brute de description
-        # avait renvoyé 422 (MultipleErrors) dans les passes du 01/12.
-        payload = {
-            "subject": wp_subject(w),
-            "description": {
-                "format": "plain",
-                "raw": f"WP local : {w['file'].relative_to(root()).as_posix()}",
-            },
-            "type_id": type_id,
-        }
-        if dry_run:
-            print(f"  [dry-run] création : {payload['subject']}")
-            created += 1
-            continue
-        code, body = http(conn, "POST", f"/api/v3/projects/{project_id}/work_packages", payload)
-        if code in (200, 201) and isinstance(body, dict):
-            new_id = str(body.get("id", ""))
-            write_frontmatter_field(w["file"], "op_id", new_id)
-            touch_wa(w["file"])
-            created += 1
-            print(f"  + {w['wp_id']} → OP {new_id}  ({w['titre'][:50]})")
-            wps_op.append(body)  # visible par la suite dans cette passe
+        if w["fm"].get("op_id", "") and \
+                str(w["fm"].get("op_id")) not in {str(t.get("id")) for t in tickets}:
+            print(f"    ⚠ orphelin : op_id {w['fm'].get('op_id')} introuvable "
+                  f"(tickets du sujet : {[t.get('id') for t in tickets]})")
+        if len(tickets) > 1 or str(canon.get("id")) != w["fm"].get("op_id", ""):
+            # **conflit** (doublons ou lien à re-canonicaliser) → action choisie
+            if dry_run:
+                conflicts += 1
+                print(f"  [dry-run] conflit : {w['wp_id']} — "
+                      f"{[t.get('id') for t in tickets]} → {conflit}")
+                continue
+            r = _conflict_action(conn, project_id, type_id, conflit, w, canon)
+            if r == "skip":
+                skipped += 1
+            elif r == "fail":
+                failures += 1
+            elif r.startswith("cloture:"):
+                new_id = r.split(":", 1)[1]
+                old_id = str(canon.get("id"))
+                # **relecture OP** : l'ancien est maintenant « Clôturé », le
+                # nouveau vient de naître — la liste en mémoire est périmée
+                tickets = [t for t in tickets if str(t.get("id")) not in (old_id, new_id)]
+                for tid in (old_id, new_id):
+                    code, t2, _ = get_wp_op(conn, tid)
+                    tickets.append(t2 if code == 200 and isinstance(t2, dict) else {"id": tid})
+                canon, doublons, clos = classify_tickets(w, tickets)
+                write_mirror(w, conn, canon, doublons, clos)
+                updated += 1
+            else:
+                updated += 1
+                code, o2, _ = get_wp_op(conn, canon.get("id"))  # miroir à jour
+                if code == 200 and isinstance(o2, dict):
+                    canon = o2
+                    write_mirror(w, conn, canon, doublons, clos)
         else:
-            print(f"  ! {w['wp_id']} : création échouée (code {code}) — {op_error_detail(body)}")
-    action = "CRÉATION" if not dry_run else "DRY-RUN (rien écrit)"
-    print(f"Sync {action} terminée : {created} créés, {updated} sujets mis à jour, "
-          f"{skipped} déjà liés, {len(wps) - created - updated - skipped} en échec.")
+            # à jour : seulement le **contenu de la note** (si différent)
+            cur = ((canon.get("description") or {}).get("raw") or "")
+            new = note_body(w["file"])
+            if new and cur.strip() != new.strip():
+                if dry_run:
+                    updated += 1
+                    print(f"  [dry-run] contenu note → description : {w['wp_id']}")
+                else:
+                    code, o, etag = get_wp_op(conn, canon.get("id"))
+                    if code == 200 and isinstance(o, dict):
+                        payload = {"description": {"format": "markdown", "raw": new}}
+                        code, body = http(conn, "PUT", f"/api/v3/work_packages/{canon.get('id')}",
+                                          payload, extra={"If-Match": etag} if etag else None)
+                        if code == 409:
+                            code, body = http(conn, "PUT",
+                                               f"/api/v3/work_packages/{canon.get('id')}", payload)
+                        if code in (200, 204):
+                            updated += 1
+                        else:
+                            failures += 1
+                            print(f"  ! {w['wp_id']} : contenu note → description échoué "
+                                  f"(code {code}) — {op_error_detail(body)}")
+            skipped += 1
+    action = "DRY-RUN (rien écrit)" if dry_run else f"SYNC (conflit = {conflit})"
+    print(f"Sync {action} terminée : {created} créés, {updated} mis à jour, "
+          f"{skipped} ok/skip, {conflicts} conflits (dry-run), {failures} en échec.")
     if not dry_run and (created or updated):
         update_connexions_md(project_id, created, updated)
     return 0
@@ -632,9 +931,10 @@ def read_cookie_interactive(conn, reason=""):
 
 
 DEAD_SESSION = "réponse HTML au lieu de JSON"
+DEAD_SESSION_MSG = (DEAD_SESSION + " (page passerelle/session — le cookie SSO a expiré)")
 
 
-def _dispatch(cmd, conn, project_id, dry_run, op_type):
+def _dispatch(cmd, conn, project_id, dry_run, op_type, conflit="update", limit=0):
     if cmd == "verify":
         return cmd_verify(conn, project_id)
     if cmd == "status":
@@ -642,7 +942,7 @@ def _dispatch(cmd, conn, project_id, dry_run, op_type):
     if cmd == "plan":
         return cmd_plan(conn, project_id)
     if cmd == "sync":
-        return cmd_sync(conn, project_id, dry_run, op_type)
+        return cmd_sync(conn, project_id, dry_run, op_type, conflit, limit)
     return fail("commande inconnue")
 
 
@@ -658,6 +958,16 @@ def main(argv=None):
                                      "zéro latence fichier — ne JAMAIS écrire dans le .env)")
     ap.add_argument("--dry-run", action="store_true", help="sync : affiche les créations sans écrire")
     ap.add_argument("--type", help="id numérique du type de work package OP (optionnel, défaut type de l'instance)")
+    ap.add_argument("--conflit", choices=["skip", "update", "ecrase", "écrase", "cloture", "propose"],
+                    default="update",
+                    help="sync : action sur un WP déjà lié / des doublons de sujet — "
+                         "skip (OP pas touché) · update (défaut, mode intelligent : "
+                         "sujet + description) · eecrase (remplace en ignorant ce qui est "
+                         "déjà là) · cloture (passe à « Clôturé » + nouveau ticket qui "
+                         "référence l'ancien) · propose (la question est posée une seule "
+                         "fois au démarrage, la réponse s'applique à tous)")
+    ap.add_argument("--limit", type=int, default=0,
+                    help="sync : traiter seulement les N premiers WPs (test en douceur)")
     args = ap.parse_args(argv)
 
     global ROOT
@@ -673,6 +983,19 @@ def main(argv=None):
         read_cookie_interactive(conn)
     project_id = find_project_id(args.project)
 
+    # alias orthographique (FR) — même action
+    if args.conflit == "écrase":
+        args.conflit = "ecrase"
+
+    # **propose** : la question est posée UNE SEULE FOIS au démarrage (jamais
+    # re-posée lors d'une reprise après session morte)
+    conflit = args.conflit
+    if args.cmd == "sync" and conflit == "propose" and not args.dry_run:
+        conflit = ask_conflict_mode(conn)
+        print(f"Action de conflit choisie (au démarrage, appliquée à tous) : {conflit}")
+    elif args.cmd == "sync" and conflit == "propose":
+        conflit = "update"  # dry-run : rien d'interactif, le mode défault est affiché
+
     # **Reprise automatique du burst** : la session APM meurt en quelques minutes —
     # si la passerelle refuse (réponse HTML = page de session), on demande un
     # cookie FRAIS au terminal et on **relance la même commande** (idempotente :
@@ -680,7 +1003,7 @@ def main(argv=None):
     code = 0
     for attempt in range(3):
         conn["dead_session"] = False
-        code = _dispatch(args.cmd, conn, project_id, args.dry_run, args.type)
+        code = _dispatch(args.cmd, conn, project_id, args.dry_run, args.type, conflit, args.limit)
         if code != 0 and conn.get("dead_session") and not cookie_arg:
             if read_cookie_interactive(conn, reason="session morte (réponse HTML de la passerelle)"):
                 cookie_arg = True  # la passe suivante utilise le cookie frais saisi

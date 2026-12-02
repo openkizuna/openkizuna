@@ -7,10 +7,10 @@ priorite: haute
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: ""
+op_id: "487806"
 source: "session du 01/12/2026 — verbatim utilisateur : « dans outil, crée moi un outil pour synchroniser les WP avec Openproject. Un mode d'emploi expliquera comment faire la connexion manuellement. Mais si on utilise opencode, un skill facilitera au maximume la chose. Ceci est un outil de l'assitant, mais bien isolé pour en faire un plugin si ca prend de l'ampleur. »"
 créé: 2026-12-01
-mis_a_jour: "2026-12-02 — **matin : reprise AUTOMATIQUE du burst** (le cookie du fichier peut être mort : l'outil détecte la session refusée (réponse HTML, drapeau `dead_session`), demande un cookie FRAIS au terminal et RELANCE la même commande — idempotente, max 3 passes) + test de bout en bout du scénario (mort → prompt → reprise → 2 créés, exit 0, fichier de secrets intact) + **5e corruption SynologyDrive** (ligne 668 tronquée, recollée). **avant (matin) : cookie via prompt terminal** : cookie vide dans le fichier de secrets → demandé au terminal (TTY) ; jamais écrit dans le fichier ; `--cookie` garde la priorité. **nuit : cause du 422 trouvée** sans cookie — payload 25/11 (op-create.mjs) = endpoint SCOPED /projects/1234/work_packages + description **objet** {format: plain, raw} + **type_id** (int, « Tâche » id 1) ; op_sync envoyait string brute + endpoint global = 422 (fix appliqué, op_error_detail lit _embedded.details, recette dans connexions.md, sandbox aligné). Reste : 1 passe sync réelle (critère : « N créés » > 0) + sync retour (OP→local) + config TLS + question administrateur de votre organisation (session APM)"
+mis_a_jour: "2026-12-02 — **v0.2 (après-midi, build) : le frontmatter = le miroir du ticket OP** (op_id dernier ticket actif · op_id_doublon non clôturés · op_id_closed · op_type · op_statut · op_cree · op_modifie · op_url/par ticket ouvert ; canonique = le plus récent actif ; 1 note = tous les ids, rien supprimé par la sync) + **la description du ticket = le contenu de la note** (corps MD, à la création + rafraîchie si changée) + **actions de conflit** --conflit skip|update|ecrase|cloture|propose (alias FR « écrase ») — propose = 1 seule question au démarrage, réponse appliquée à tous + --limit N ; sandbox v0.2 vert (miroir, idempotence vraie, doublons × 5 actions, clôture + recréation référençant l'ancien, orphelin) ; tracés WP-0076 (commande properties + config locale par type) et WP-0077 (généraliser le pattern de sync à Jira/Planner/SuperProductivity). **matin : reprise AUTOMATIQUE du burst** (drapeau dead_session, prompt cookie frais, relance idempotente, max 3 passes) + cookie via prompt terminal + **cause du 422** (payload 25/11 : endpoint scoped + description objet + type_id) + 5 corruptions SynologyDrive recollées. Reste : 1 passe sync réelle (validation terrain) + sync retour + config TLS + question administrateur de votre organisation (session APM) (sync OP 2026-12-02)"
 ---
 
 # WP-0074 — Synchronisation des WPs avec OpenProject (outil isolé)
@@ -51,13 +51,33 @@ prend de l'ampleur.
       **hors périmètre v0** (direction unique par conception) ; à tracer si demandé
 - [ ] **Config certifiats TLS** (actuellement `CERT_NONE` pour les proxies MITM —
       à rendre configurable par instance)
+- [x] **v0.2 — le miroir** (02/12, décision utilisateur) : le frontmatter du WP
+      porte `op_id` (dernier ticket **actif**) · `op_id_doublon` (non clôturés) ·
+      `op_id_closed` · `op_type` · `op_statut` · `op_cree` · `op_modifie` ·
+      `op_url` / `op_url_doublon` (1 url par ticket ouvert) ; le canonique = le
+      **plus récent actif** ; 1 note = tous les ids, rien n'est supprimé par la sync
+- [x] **v0.2 — la description = le contenu de la note** (corps MD, frontmatter
+      exclu) — écrite à la création ET rafraîchie à chaque sync quand elle a changé
+      (le ticket « pauvre » du 02/12 est corrigé)
+- [x] **v0.2 — les actions de conflit** `--conflit skip|update|ecrase|cloture|propose`
+      (alias FR `écrase`) : update = mode intelligent (sujet + description, PUT +
+      If-Match) · eecrase = remplace en ignorant ce qui est déjà là (sujet +
+      description + type) · cloture = passe à « Clôturé » + nouveau ticket qui
+      référence `Remplace OP <id> (clôturé le …)` · **propose = 1 seule question au
+      démarrage**, réponse appliquée à tous ; `--limit N` pour un test en douceur
+- [ ] **v0.2 — validation terrain** : 1 passe `sync` réelle sur `projet.example.org`
+      (critère : le récap + les miroirs écrits dans les WPs) ; les **doublons
+      créés cet après-midi** seront rangés par la 1ʳᵉ passe (classement, sans rien
+      supprimer) — le nettoyage OP restera un geste humain
 
 ## Notes
 
 - **Affinités** : WP-0030 (connecteurs de synchronisation portefeuille) · WP-0031
   (portabilité OpenProject) · WP-0046 (outils d'interface) · WP-0010 (op token /
   env) · recette API déjà posée dans `_meta/registry/connexions.md` (Bearer +
-  cookie SSO BIG-IP, création sans wrapper `work_package`).
+  cookie SSO BIG-IP, création sans wrapper `work_package`) · **WP-0076**
+  (commande `properties` + config locale par type — le successeur direct du v0.2)
+  · **WP-0077** (généraliser le pattern de sync aux autres outillages).
 - **Isolation (plugin)** : `tools/op_sync/` = 1 dossier autonome ; les 3 surfaces
   d'écriture sont bornées (frontmatter `op_id`/`mis_a_jour` + 1 ligne dans
   `connexions.md`) ; le découpe futur ne touche que les 3 sources de config
@@ -70,6 +90,4 @@ prend de l'ampleur.
   (`--root` sinon) — depuis le bundle, il sync le kit lui-même ;
   (4) `--type` = **id numérique** seulement (le nom « Tâche » ne suffit pas à l'API
   v3, par instance).
-- **OpenProject = add-on enterprise (17.9) prévu** : cet outil REST fonctionne sur
-  les versions standard (API v3) ; le MCP restera l'alternative quand il sera
-  disponible (déjà ciblé, README/guide).
+- **OpenProject = add-on enterprise (17.9) prévu** : cet outil REST 
