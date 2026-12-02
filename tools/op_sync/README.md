@@ -186,6 +186,7 @@ dans l'outil), mais `sync` lui-même n'applique plus l'action — il signale.
 | `erreur réseau` / timeout | VPN / passerelle : l'instance est-elle joignable (le navigateur passe-t-il) ? |
 | `réponse HTML (page de session)` | cookie SSO expiré → le **recopier** depuis le navigateur (voir ci-dessous) |
 | `réponse HTML` **intermittent** (ça passe, ça casse) | la passerelle APM **assèche** la session SSO en quelques requêtes (observé 01/12 : session morte après ~10 s, `Set-Cookie: MRHSequence=deleted`, page de logout **mise en cache** `Age: …`). Contournement : **faire la sync d'une traite** (1 `sync` complet, pas 5 requêtes espacées de quelques minutes) + cookie **copié dans la minute** de la capture |
+| **L'`audit` lit TOUTE l'instance** (1000 tickets d'organisations entières, sujets qui ne ressemblent pas au projet) | l'instance **ignore silencieusement le filtre** `filter[project]` et renvoie une liste non périmétrée. Depuis la passe 02/12 : la lecture passe par l'**endpoint scoped** `/projects/<id>/work_packages` (1ʳᵉ position) + **vérification de périmètre** — chaque ticket doit porter le `project_id`, sinon l'essai est rejeté (`⚠ périmètre inattendu … → essai suivant`). Le 1ʳ bug de l'incident 3×72 (shape `_embedded` vide) était caché par celui-ci : la liste « vide » n'était pas vide, elle était **trop pleine**. |
 | `projet N inaccessible` | l'`op_id` est mauvais, ou le token n'a pas les droits sur ce projet |
 | `aucun WP trouvé` | exécuter depuis la racine du chantier ; vérifier que `_meta/backlog/WP-*.md` existent |
 

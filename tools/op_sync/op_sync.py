@@ -341,7 +341,8 @@ def _list_wps_paged(conn, base):
     l'instance (voir `_extract_items`) ; suit `_links.next` s'il existe, sinon
     `total`, sinon s'arrête à la 1ʳᵉ page (API v3 anciennes). Une réponse
     non-JSON (page HTML = cookie expiré) ou non-collection = échec, jamais
-    « 0 wp »."""
+    « 0 wp ». **Affiche chaque page** (réassurance pendant la lecture —
+    plusieurs secondes par requête derrière la passerelle APM)."""
     out, page = [], 1
     while True:
         sep = "&" if "?" in base else "?"
@@ -352,6 +353,7 @@ def _list_wps_paged(conn, base):
         if items is None:
             return None, False, f"réponse 200 mais pas une collection de work_packages : {str(body)[:160]}"
         out.extend(items)
+        print(f"    … page {page} : +{len(items)} (cumul {len(out)})", flush=True)
         total = body.get("total")
         links = body.get("_links", {}) or {}
         if not items:
@@ -369,27 +371,46 @@ def _list_wps_paged(conn, base):
         return out, True, ""
 
 
+def _project_matches(items, project_id):
+    """**Vérification de périmètre** : chaque ticket porte-t-il bien le
+    `project_id` ? (liste vide → True : rien à vérifier.)"""
+    if not items:
+        return True
+    return all(str(it.get("project_id")) == str(project_id) for it in items)
+
+
 def op_get_wps(conn, project_id):
     """Tous les work packages du projet (pagination). Renvoie (liste, erreur).
 
     **Résilience de syntaxe** (versions d'OpenProject diverses) : on essaie dans
-    l'ordre (1) le filter moderne `filter[project]`, (2) le paramètre legacy
-    `project_id`, (3) l'endpoint par projet `/projects/<id>/work_packages`.
-    On retient le 1er essai qui passe (200 + JSON) ; la fin de liste (0 wp) est
-    une réponse valide, pas un échec."""
+    l'ordre (1) l'**endpoint par projet** `/projects/<id>/work_packages` — le
+    périmètre est dans l'URL, la seule garantie quand l'instance **ignore
+    silencieusement les filtres** (observé 02/12 sur projet.example.org :
+    `filter[project]` renvoyait TOUTE l'instance, 1000 tickets d'organisations
+    entières), (2) le filter moderne `filter[project]`, (3) le paramètre legacy
+    `project_id`. **Chaque essai est validé par `_project_matches`** : une liste
+    qui porte de mauvais `project_id` = essai rejeté (jamais de lecture « à
+    moitié bonne » — c'était le 2ᵉ bug derrière l'incident 3×72). La fin de
+    liste (0 wp) est une réponse valide, pas un échec."""
     last_err = ""
-    for base in (f"/api/v3/work_packages?filter[project]={project_id}",
-                 f"/api/v3/work_packages?project_id={project_id}",
-                 f"/api/v3/projects/{project_id}/work_packages"):
+    for base in (f"/api/v3/projects/{project_id}/work_packages",
+                 f"/api/v3/work_packages?filter[project]={project_id}",
+                 f"/api/v3/work_packages?project_id={project_id}"):
         out, ok, err = _list_wps_paged(conn, base)
         if ok:
-            # **l'espace d'id du miroir = le lisible** (décision 02/12) : on
-            # normalise chaque ticket avec son `identifier` (ex. `PROJET-241`).
-            # L'API n'expose pas l'identifier dans la LISTE (seulement en
-            # détail) : il est complété en détail pour les tickets qui
-            # correspondent à un WP local déjà lié (voir `_normalize_wps`).
-            out = _normalize_wps(conn, out)
-            return out, ""
+            if _project_matches(out, project_id):
+                # **l'espace d'id du miroir = le lisible** (décision 02/12) : on
+                # normalise chaque ticket avec son `identifier` (ex.
+                # `PROJET-241`). L'API n'expose pas l'identifier dans la
+                # LISTE (seulement en détail) : il est complété en détail pour
+                # les tickets qui correspondent à un WP local déjà lié (voir
+                # `_normalize_wps`).
+                out = _normalize_wps(conn, out)
+                return out, ""
+            err = (f"périmètre inattendu : la liste ne porte pas le "
+                   f"project_id {project_id} (filtre ignoré par l'instance ?) "
+                   f"→ essai suivant")
+            print(f"    ⚠ {err}", flush=True)
         last_err = err
     return None, last_err
 
@@ -474,13 +495,19 @@ def _normalize_wps(conn, wps):
         t = wp_token_of(w.get("subject"))
         if t in local_tokens and tok_count.get(t, 0) == 1:
             todo.add(str(w.get("id")))
-    for i in sorted(todo, key=int):
+    ids = sorted(todo, key=int)
+    for n, i in enumerate(ids, 1):
         code, body, _etag = get_wp_op(conn, i)
         if code == 200 and isinstance(body, dict) and body.get("identifier"):
             for w in wps:
                 if str(w.get("id")) == i:
                     w["identifier"] = body.get("identifier")
                     break
+        # compteur : cette phase fait 1 GET par ticket — la plus longue derrière
+        # la passerelle APM (réassurance : ça avance, et l'id lisible tombe en
+        # direct = la preuve que l'espace du miroir fonctionne)
+        print(f"    ↳ détail {n}/{len(ids)} → {body.get('identifier', '?') if isinstance(body, dict) else f'code {code}'}",
+              flush=True)
     return wps
 
 
@@ -1242,6 +1269,18 @@ def main(argv=None):
     elif args.cmd == "sync" and conflit == "propose":
         conflit = "update"  # dry-run : rien d'interactif, le mode défault est affiché
 
+    # **Bannière de démarrage** (avant TOUT le réseau) : l'outil ne doit plus
+    # partir en silence — la session APM prend des dizaines de secondes par
+    # requête ; on annonce ce qu'on va faire et quand c'est fini (02/12 :
+    # « il n'affiche rien, on ne sait pas si c'est planté »).
+    _cookie_state = "mémorisé (fichier de secrets)" if conn["cookie"] else "VIDE → demandé au terminal"
+    _target = f" — projet {project_id}" if project_id else ""
+    _dry = " (dry-run : rien n'est écrit)" if (args.cmd == "sync" and args.dry_run) else ""
+    print(f"⏳ {args.cmd}{_target} sur {conn['url'] or '(URL non configurée)'} — "
+          f"cookie SSO : {_cookie_state}{_dry}", flush=True)
+    print(f"   lecture OpenProject en cours (plusieurs secondes par page derrière la "
+          f"passerelle) …", flush=True)
+
     # **Reprise automatique du burst** : la session APM meurt en quelques minutes —
     # si la passerelle refuse (réponse HTML = page de session), on demande un
     # cookie FRAIS au terminal et on **relance la même commande** (idempotente :
@@ -1256,6 +1295,10 @@ def main(argv=None):
                 print("— reprise de la passe avec le cookie frais —")
                 continue
         break
+    # **Signal de fin** : la bannière annonce le départ, cette ligne dit « c'est
+    # fini » — plus de silence à l'arrivée non plus (02/12).
+    print(f"✅ passe « {args.cmd} » terminée (code retour {code}) — "
+          f"{time.strftime('%H:%M:%S')}", flush=True)
     return code
 
 
