@@ -134,24 +134,31 @@ passerelles APM filtrent les UA « script »). Pour l'adapter : config
 ### Mode burst (passerelle APM à session courte — observé 01/12 sur projet.example.org)
 
 Si la session SSO meurt en **quelques minutes** (page de logout mise en cache,
-`MRHSequence=deleted`) : **colle le cookie et lance la sync dans la même
-commande**, en **une seule passe** — zéro latence entre la capture et l'usage :
+`MRHSequence=deleted`) : **lance la sync et colle le cookie quand l'outil te le
+demande** — le prompt du terminal est le moment du burst (zéro latence fichier) :
 
 ```powershell
-# 1. F12 → Network → copier la valeur complète de l'en-tête Cookie (navigateur connecté)
-# 2. Dans PowerShell, à la suite :
-$cookie = 'gig_bootstrap_3_……'   # coller ici (guillemets simples — pas d'apostrophe dans le cookie)
-python tools/op_sync/op_sync.py sync --cookie $cookie
+cd C:\Users\<user>\SynologyDrive\code\github\assistant-projet-pm2
+# cookie VIDE dans le fichier de secrets -> l'outil le demande au terminal :
+python tools/op_sync/op_sync.py sync
+#   Cookie SSO vide dans le fichier de secrets.
+#   ... F12 → Network → Request Headers → valeur complète de Cookie ...
+#   OP_SSO_COOKIE > <coller ici, dans la minute>
 ```
 
-- `--cookie <valeur>` : cookie **temporaire** pour cette passe seulement — **jamais
-  écrit** dans le fichier de secrets (celui-ci garde son rôle de référence).
+- **Source unique = le fichier de secrets** (`.assistant-projet.env`,
+  `OP_SSO_COOKIE=`) : s'il y a un cookie là, l'outil l'utilise sans demander.
+  S'il est **vide**, l'outil **demande au terminal** au moment de la passe et
+  utilise la réponse **pour cette passe seulement** (jamais écrite dans le
+  fichier). `--cookie <valeur>` (argument) reste possible et a la priorité.
 - La sync d'un backlog complet fait ~N×2 requêtes (1 lecture paginée + 1 création
   par WP) en quelques dizaines de secondes — **1 passe suffit**.
 - Si la passe est **coupée** au milieu (session morte en cours de route) : les WPs
   déjà créés sont **reconnus** à la passe suivante (par `op_id` écrit + par sujet)
-  → re-coller un cookie frais + relancer `sync` = **reprise là où on s'est arrêté**
+  → coller un cookie frais + relancer `sync` = **reprise là où on s'est arrêté**
   (idempotence).
+- Hors terminal interactif (script/pipeline) : pas de prompt, l'outil continue
+  sans cookie et échoue proprement si la passerelle en exige un.
 - La vraie cause (session APM trop courte pour l'API) = **question à poser à
   l'administrateur de votre organisation** (durée de session APM / bypass pour les appels API tokenisés).
 

@@ -561,14 +561,41 @@ def fail(msg):
     return 1
 
 
-def main(argv=None):
-    # Résilience console (cp1252 Windows) : sortie UTF-8, substitution au pire —
-    # l'outil ne doit jamais « casser » sur un affichage (manifeste résilient).
+def _setup_console():
+    """Résilience console (cp1252 Windows) : sortie UTF-8, substitution au pire —
+    l'outil ne doit jamais « casser » sur un affichage (manifeste résilient)."""
     for stream in (sys.stdout, sys.stderr):
         try:
             stream.reconfigure(encoding="utf-8", errors="replace")
         except (AttributeError, ValueError):
             pass
+
+
+def read_cookie_interactive(conn):
+    """Le cookie SSO manquant (vide dans le fichier de secrets) est **demandé au
+    terminal** au moment de la passe — le remède du burst sans variable : l'outil
+    lit le fichier de config, et si le cookie y est vide, il te le demande et
+    utilise la réponse **pour cette passe seulement** (jamais écrite dans le
+    fichier). Seuls les terminaux interactifs (TTY) sont interrogés — une
+    exécution scriptée/pipée continue sans cookie (et échouera proprement si
+    la passerelle en exige un)."""
+    _setup_console()
+    if conn["cookie"]:
+        return
+    if not sys.stdin.isatty():
+        return
+    print("Cookie SSO vide dans le fichier de secrets.")
+    print("Recopie l'en-tête complet `Cookie: …` du navigateur connecté à "
+          "l'instance (F12 → Network → 1ʳᵉ requête → Request Headers) —")
+    print("dans la minute (la session APM est courte). Laisser vide = continuer sans.")
+    v = input("OP_SSO_COOKIE > ").strip().strip('"').strip("'")
+    if v:
+        conn["cookie"] = v
+        print("(cookie utilisé pour cette passe — pas écrit dans le fichier de secrets)")
+
+
+def main(argv=None):
+    _setup_console()
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=["verify", "status", "plan", "sync"])
@@ -587,6 +614,10 @@ def main(argv=None):
     conn = read_connexion()
     if args.cookie:
         conn["cookie"] = args.cookie.strip().strip('"').strip("'")
+    else:
+        # le cookie manquant (vide dans le fichier de secrets) est demandé au
+        # terminal — pour CETTE passe seulement (jamais réécrit dans le fichier)
+        read_cookie_interactive(conn)
     project_id = find_project_id(args.project)
 
     if args.cmd == "verify":
