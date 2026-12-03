@@ -1101,6 +1101,38 @@ def cmd_audit(conn, project_id):
             print(f"      {_key_of(w)} (id {w.get('id')}) · « {w.get('subject', '')[:60]} »")
         if len(orph) > 15:
             print(f"      … et {len(orph) - 15} autres")
+    # **Le pied de page** (03/12) : les actions possibles SUIVANTES — double
+    # utilité : **pédagogique** (ce que fait chaque action, pourquoi maintenant)
+    # + **assistée** (la commande exacte à copier-coller). Toujours dérivé de
+    # ce que l'audit vient de montrer (jamais une liste statique).
+    n_close = sum(len(ws) - 1 for ws in dupes.values())
+    n_unlinked = sum(1 for w in list_wps() if not w["fm"].get("op_id", ""))
+    print("\n" + "─" * 60)
+    print("Actions possibles (suite à cet audit) — explication + commande à copier-coller :")
+    i = 0
+    if n_unlinked:
+        i += 1
+        print(f"  {i}) `sync` — créer / relier les {n_unlinked} WP(s) sans lien. Le contenu de "
+              f"la note devient la description du ticket ; la cible de projet est **confirmée "
+              f"avant toute création** ; idempotent (2ᵉ passe = no-op) :")
+        print("       python tools/op_sync/op_sync.py sync")
+    if dupes:
+        i += 1
+        print(f"  {i}) `rebuild-sync` — réconcilier les {len(dupes)} WP(s) à 2+ tickets "
+              f"({n_close} doublon(s) à clôturer). **À implémenter (WP-0074)** : tant que la "
+              f"commande n'existe pas, le nettoyage des doublons est un **geste humain** "
+              f"côté OP (l'outil ne supprime jamais) ; la vue sera par **lots** (1 passe ≈ "
+              f"1 cookie frais, session APM courte) :")
+        print("       python tools/op_sync/op_sync.py rebuild-sync --dry-run --lot 1 --lot-size 10")
+    if orph:
+        i += 1
+        print(f"  {i}) revue **humaine** — {len(orph)} ticket(s) SANS WP local : à classer / "
+              f"renommer côté OP (l'outil ne supprime jamais) ; après le passage, relancer "
+              f"l'`audit` pour vérifier le résultat")
+    if i == 0:
+        print("  Rien à faire — le miroir est cohérent (0 WP sans lien, 0 doublon, 0 orphelin).")
+        print("  `sync` resterait un no-op (idempotence) ; `status` montre la vue des liens :")
+        print("       python tools/op_sync/op_sync.py status")
     return 0
 
 
