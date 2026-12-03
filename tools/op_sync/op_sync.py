@@ -149,8 +149,13 @@ def read_connexion():
     cfg_file = find_config()
     if cfg_file.is_file():
         cfg = parse_keyval(cfg_file)
+    url = os.environ.get("OP_URL") or cfg.get("openproject_url", "").rstrip("/")
+    # un schéma manquant (ex. `projet.example.org` saisi au wizard) = https par
+    # défaut — jamais de `ValueError: unknown url type` en pleine passe
+    if url and not re.match(r"^[a-zA-Z][a-zA-Z0-9+.\-]*://", url):
+        url = "https://" + url
     conn = {
-        "url": os.environ.get("OP_URL") or cfg.get("openproject_url", "").rstrip("/"),
+        "url": url,
         "token_env": cfg.get("openproject_token_env", "OP_API_TOKEN"),
         "token_file": cfg.get("openproject_token_file", ".assistant-projet.env"),
         "cookie_env": cfg.get("openproject_cookie_env", "OP_SSO_COOKIE"),
