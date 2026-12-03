@@ -50,6 +50,13 @@ description: "Synchronise les WPs du chantier (_meta/backlog/, 1 fichier = 1 WP)
    pas traité par `sync` — c'est le rôle de `rebuild-sync` (à implémenter,
    WP-0074 : classement `op_id`/`op_id_doublon`/`op_id_closed` + action de
    conflit `--conflit`).
+    **Ciblage du projet (03/12)** : un `sync` sans `--project` avec des WPs à
+    créer **confirme la cible** avant toute création (le dernier projet utilisé,
+    sinon le frontmatter) ; frontmatter ≠ dernier → **choix entre les deux** ;
+    refus → **liste des projets** + recherche en tapant des lettres. La cible
+    est mémorisée (`openproject_last_project`). L'IA passe **`--project`** (cible
+    connue) ou laisse la confirmation passer en TTY — **jamais de création dans
+    un projet non confirmé** ; en exécution scriptée : `--project` obligatoire.
 5. **Échec 401 / cookie** : proposer l'action humaine correspondante (recréer le
    token / recoller `OP_SSO_COOKIE` depuis le navigateur) — jamais de tentative
    silencieuse en boucle.

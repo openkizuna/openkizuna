@@ -176,6 +176,20 @@ dans l'outil), mais `sync` lui-même n'applique plus l'action — il signale.
    suffit pas à l'API : c'est l'id qui compte, par instance.
 6. **`--limit N`** : traiter seulement les N premiers WPs (test en douceur avant la
    passe complète).
+7. **Le ciblage du projet** (consigne 03/12) : un `sync` **sans `--project`** ne
+   crée que dans un projet **confirmé**. S'il y a des WPs sans lien (à créer —
+   détecté **localement, zéro réseau**) :
+   1. **confirmation** de la cible (« le dernier utilisé » sinon le frontmatter) ;
+   2. le frontmatter ≠ le dernier utilisé → **choix entre les deux** (1 / 2, ou un
+      id tapé) ;
+   3. **refus** → la **liste des projets** de l'instance (`GET /api/v3/projects`),
+      avec **recherche en tapant des lettres** (filtre progressif, le n° de la liste
+      filtrée choisit).
+   La cible retenue est **mémorisée** (`openproject_last_project` de la config
+   machine, mise à jour après chaque sync réussie et à chaque choix). En **pipe /
+   script** (pas de TTY), la confirmation est impossible → `ERREUR` + `--project`
+   ou `--yes` (jamais de création dans un projet non confirmé). `--dry-run` et
+   `--project <id>` (cible explicite) ne posent jamais la question.
 
 ## 4. Dépannage
 

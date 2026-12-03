@@ -162,6 +162,9 @@ def read_connexion():
     secrets = parse_keyval(Path(conn["token_file"])) if conn["token_file"] else {}
     conn["token"] = os.environ.get("OP_API_TOKEN") or secrets.get(conn["token_env"], "")
     conn["cookie"] = os.environ.get("OP_SSO_COOKIE") or secrets.get(conn["cookie_env"], "")
+    # **le dernier projet utilisé** (consigne 03/12 : le `sync` sans `--project`
+    # confirme CE projet) — mémorisé par `save_last_project` après chaque passe
+    conn["last_project"] = os.environ.get("OP_PROJECT") or cfg.get("openproject_last_project", "")
     return conn
 
 
@@ -175,6 +178,146 @@ def find_project_id(explicit=None):
             if v:
                 return v
     return None
+
+
+def save_last_project(conn, project_id):
+    """**Mémorise le dernier projet utilisé** (consigne 03/12 : le `sync` sans
+    `--project` confirme CE projet) dans `openproject_last_project` de la
+    config machine — même pattern que l'URL/le token ; le reste du fichier
+    intact ; pas de création de fichier."""
+    p = Path(conn.get("config_file", "") or "")
+    if not p or not p.is_file() or not project_id:
+        return False
+    key = "openproject_last_project"
+    lines = p.read_text(encoding="utf-8", errors="replace").splitlines(keepends=True)
+    pat = re.compile(rf"^\s*{re.escape(key)}\s*=")
+    for i, line in enumerate(lines):
+        if pat.match(line):
+            lines[i] = f"{key} = {project_id}\n"
+            p.write_text("".join(lines), encoding="utf-8")
+            return True
+    lines.append(f"{key} = {project_id}\n")
+    p.write_text("".join(lines), encoding="utf-8")
+    return True
+
+
+def op_list_projects(conn):
+    """Les projets de l'instance (lecture seule) : `GET /api/v3/projects`.
+    Renvoie (liste, erreur) — un projet = `id` + `name` + `identifier`."""
+    code, body = http(conn, "GET", "/api/v3/projects?page=1&limit=100", debug=True)
+    if code != 200 or not isinstance(body, dict):
+        return None, f"code {code} : {body}"
+    items = None
+    emb = body.get("_embedded")
+    if isinstance(emb, dict):
+        for k in ("projects", "elements"):
+            if isinstance(emb.get(k), list):
+                items = emb[k]
+                break
+    if items is None:
+        items = body.get("projects")
+    if items is None:
+        return None, f"réponse 200 mais pas une collection de projets : {str(body)[:160]}"
+    return items, ""
+
+
+def _pick_project(conn, hint):
+    """**Le choix parmi TOUS les projets** (consigne 03/12 : le **refus** de
+    la confirmation → la liste des projets, et **s'il y en a beaucoup, on tape
+    des lettres** pour filtrer — le filtre est appliqué au fil du clavier).
+    `hint` = l'id du frontmatter (surligné dans la liste). Renvoie l'id choisi
+    (**mémorisé**), ou None (abandon → la passe est annulée)."""
+    print("Lecture des projets de l'instance (1 requête — plusieurs secondes "
+          "derrière la passerelle) …", flush=True)
+    projects, err = op_list_projects(conn)
+    if projects is None:
+        print(f"⚠ Lecture des projets impossible : {err}")
+        print("Relance avec `--project <id>` pour forcer la cible.")
+        return None
+    q = ""
+
+    def matches(p):
+        if not q:
+            return True
+        return q in " ".join(str(p.get(k, "")) for k in ("id", "name", "identifier")).lower()
+
+    while True:
+        rows = [p for p in projects if matches(p)]
+        print(f"\n--- Projets ({len(rows)}/{len(projects)}"
+              + (f" · filtre « {q} »" if q else "") + ") ---")
+        for i, p in enumerate(rows[:40], 1):
+            mark = "  ← frontmatter" if hint and str(p.get("id")) == str(hint) else ""
+            print(f"  {i:3d}. {p.get('id')} « {p.get('name', '?')} » "
+                  f"({p.get('identifier', '?')}){mark}")
+        if len(rows) > 40:
+            print(f"  … et {len(rows) - 40} autres — précise la recherche")
+        v = _ask("N° du projet · tape des lettres pour filtrer · Entrée = tout "
+                 "voir · q = quitter > ", eof=None)
+        if v is None:  # entrée fermée (EOF) → abandon, pas de boucle infinie
+            return None
+        v = v.strip()
+        if not v:
+            continue
+        if v.lower() in ("q", "quit", "quitter", "annuler", "annule"):
+            return None
+        if v.isdigit() and 1 <= int(v) <= len(rows):
+            chosen = rows[int(v) - 1]
+            save_last_project(conn, str(chosen.get("id")))
+            print(f"Projet cible : {chosen.get('id')} « {chosen.get('name', '?')} »")
+            return str(chosen.get("id"))
+        q = v.lower()  # un n° hors liste (ex. un id OP tapé) = recherche
+
+
+def ask_project_target(conn, project_id, to_create):
+    """**Le ciblage du projet** (consigne 03/12) — posé **AVANT tout le
+    réseau** (la décision est locale, zéro coût APM), par `sync` sans
+    `--project`, et **uniquement s'il y a des WPs à créer** (consigne : « il
+    ne faut poser la question que si on a des nouveaux WP ») :
+    1. **confirmation** du projet cible (le dernier utilisé, sinon le
+       frontmatter du chantier) ;
+    2. le frontmatter indique **un autre** projet que le dernier utilisé →
+       **choix entre les deux** (1 / 2, ou un id tapé directement) ;
+    3. **refus** → le **choix parmi tous les projets** (liste, taper des
+       lettres pour filtrer — `_pick_project`).
+    Renvoie l'id de projet retenu (**mémorisé**), ou None (abandon → la
+    passe est annulée proprement)."""
+    last = str(conn.get("last_project", ""))
+    if not project_id:
+        # pas de frontmatter : on ne devine pas — le choix s'impose
+        return _pick_project(conn, None)
+    if last and last != str(project_id):
+        # 2. frontmatter ≠ dernier utilisé → choix entre les deux
+        print(f"⚠ Le frontmatter du chantier indique le projet « {project_id} », "
+              f"mais la dernière passe OpenProject a utilisé « {last} ».")
+        print(f"  1) le frontmatter      : {project_id}")
+        print(f"  2) le dernier utilisé : {last}")
+        print("  (ou tape directement un autre id de projet)")
+        v = _ask("Quel projet cibler ? (1/2/id, Entrée = 1) > ", eof=None)
+        if v is None:
+            return None
+        v = v.strip()
+        chosen = str(project_id) if v in ("", "1") else (last if v == "2" else v)
+        save_last_project(conn, chosen)
+        print(f"Projet cible : {chosen}")
+        return chosen
+    # 1. confirmation du projet (dernier utilisé, sinon frontmatter)
+    origine = "le dernier utilisé" if last else "le frontmatter du chantier"
+    print(f"⚠ {to_create} work packages seront **créés ou reliés** (crée si "
+          f"introuvable) dans le projet « {project_id} » ({origine}).")
+    v = _ask("GO ? (Entrée/oui = go · non = choisir un autre projet) > ",
+             eof=None)
+    if v is None:
+        return None  # entrée fermée : on ne crée JAMAIS dans un projet deviné
+    v = v.strip().lower()
+    if v in ("", "o", "oui", "y", "yes", "go"):
+        save_last_project(conn, str(project_id))
+        return str(project_id)
+    if v not in ("n", "non", "no", "q", "quitter"):
+        save_last_project(conn, v)  # un id tapé directement = le choix
+        print(f"Projet cible : {v}")
+        return v
+    # 3. refus → la liste des projets (recherche en tapant des lettres)
+    return _pick_project(conn, project_id)
 
 # ------------------------------------------------------------- frontmatter -----
 
@@ -1093,6 +1236,81 @@ def classify_tickets(wp, tickets):
     return act[-1], act[:-1], clos
 
 
+RECONCILE_REPORT_THRESHOLD = 10   # au-delà : vue rapport + sous-lots (consigne 03/12)
+RECONCILE_LOT_SIZE = 10           # 1 passe rebuild-sync ≈ 1 lot (session APM courte)
+
+
+def reconcile_rows(wps, wps_op):
+    """Les WPs à **2+ tickets** (conflits de doublons), classés : canonique /
+    doublons / clos — le regard commun de `sync` (signal) et `rebuild-sync`
+    (rangement). Ordre stable = ordre des WPs locaux (les lots le découpent)."""
+    rows = []
+    for w in wps:
+        tks = find_tickets(wps_op, w)
+        if len(tks) > 1:
+            canon, doublons, clos = classify_tickets(w, tks)
+            rows.append({"wp": w, "tickets": tks, "canon": canon,
+                         "doublons": doublons, "clos": clos})
+    return rows
+
+
+def _ticket_desc(x, mark=""):
+    """1 ligne ticket complète (la consigne 03/12 : **plus complet en cas de
+    doublons**) : clé lisible + id + date + statut + rôle (canon/doublon/clos)."""
+    tag = " [clôturé]" if is_closed(x) else ""
+    m = f"[{mark:7s}] " if mark else ""
+    return (f"      {m}{_key_of(x)} (id {x.get('id')}) · "
+            f"{str(x.get('createdAt', ''))[:10]} · "
+            f"« {(x.get('status') or {}).get('name', '?')} »{tag}")
+
+
+def print_reconcile_report(wps, wps_op, lot_size=RECONCILE_LOT_SIZE):
+    """**Le message des conflits** (consigne 03/12) :
+    - **≤ seuil (10)** : le détail **complet** ligne à ligne — chaque WP,
+      chaque ticket daté/statuté, marqué canon/doublon/clos ;
+    - **> seuil** : la passe **fini par une vue rapport** (totaux + tableau
+      par sous-lot) et une **proposition de travail par sous-lot** (1 passe
+      `rebuild-sync` par lot : la session APM meurt en quelques minutes,
+      1 lot ≈ 1 passe ≈ 1 cookie frais)."""
+    rows = reconcile_rows(wps, wps_op)
+    if not rows:
+        return
+    if len(rows) <= RECONCILE_REPORT_THRESHOLD:
+        print(f"\n--- Conflits : {len(rows)} WPs à réconcilier — détail complet ---")
+        for r in rows:
+            print(f"  ~ {r['wp']['wp_id']} : {len(r['tickets'])} tickets")
+            for x in sorted(r["tickets"], key=lambda t: _date_of(t)):
+                mark = "canon" if r["canon"] is x else ("clos" if is_closed(x) else "doublon")
+                print(_ticket_desc(x, mark))
+        return
+    # **> seuil : vue rapport + proposition par sous-lot**
+    n_tickets = sum(len(r["tickets"]) for r in rows)
+    n_close = sum(len(r["doublons"]) for r in rows)
+    n_lots = (len(rows) + lot_size - 1) // lot_size
+    print(f"\n┌ RAPPORT — {len(rows)} WPs à réconcilier · {n_tickets} tickets OP · "
+          f"{n_close} doublons à clôturer ({n_lots} sous-lots de {lot_size})")
+    print("├" + "─" * 78)
+    print("│ lot   │ WPs (ordre du backlog)                 │ tickets │ à clôturer │")
+    print("├" + "─" * 78)
+    for i in range(n_lots):
+        chunk = rows[i * lot_size:(i + 1) * lot_size]
+        first, last = chunk[0]["wp"]["wp_id"], chunk[-1]["wp"]["wp_id"]
+        nt = sum(len(r["tickets"]) for r in chunk)
+        nc = sum(len(r["doublons"]) for r in chunk)
+        print(f"│ {i + 1:4d}/{n_lots} │ {first} … {last} ({len(chunk)})          │ "
+              f"{nt:7d} │ {nc:10d} │")
+    print("└" + "─" * 78)
+    print(f"**Proposition de travail par sous-lot** (1 passe = 1 lot, cookie "
+          f"frais à chaque passe — la session APM est courte) :")
+    for i in range(1, n_lots + 1):
+        chunk = rows[(i - 1) * lot_size:i * lot_size]
+        nc = sum(len(r["doublons"]) for r in chunk)
+        print(f"  lot {i}/{n_lots} : python tools/op_sync/op_sync.py rebuild-sync "
+              f"--lot {i} --lot-size {lot_size}   "
+              f"({len(chunk)} WPs, {nc} fermetures)")
+    print(f"  aperçu avant de lancer : ajouter --dry-run")
+
+
 def cmd_sync(conn, project_id, dry_run, op_type, conflit="update", limit=0):
     if not project_id:
         return fail("projet OpenProject inconnu — remplis `op_id` dans la fiche ou passe --project")
@@ -1125,6 +1343,10 @@ def cmd_sync(conn, project_id, dry_run, op_type, conflit="update", limit=0):
     # rafraîchir le contenu des WPs à **ticket unique** + **signaler** les WPs
     # à 2+ tickets (à réconcilier) → c'est le rôle de **rebuild-sync**,
     # jamais de `sync` (les actions de conflit n'ont plus leur place ici).
+    # **Consigne 03/12** : le message des conflits est **complet** (chacun son
+    # ticket, date + statut) et, au-delà de `RECONCILE_REPORT_THRESHOLD` WPs,
+    # la passe **fini par une vue rapport** + une **proposition de travail par
+    # sous-lot** (1 lot ≈ 1 passe `rebuild-sync` ≈ 1 cookie frais).
     created = updated = skipped = to_reconcile = failures = 0
     for w in wps:
         tickets = find_tickets(wps_op, w)
@@ -1151,12 +1373,12 @@ def cmd_sync(conn, project_id, dry_run, op_type, conflit="update", limit=0):
             continue
         if len(tickets) > 1:
             # **2+ tickets = à réconcilier** : `sync` ne touche RIEN (pas de
-            # miroir, pas d'action) — le regard + le rangement c'est
-            # `rebuild-sync` (décision 02/12 : « ce n'est pas sync, c'est
-            # rebuild-sync »).
+            # miroir, pas d'action) — le rangement c'est `rebuild-sync`.
+            # Le **détail** (complet, ou rapport + sous-lots au-delà du
+            # seuil) est imprimé une fois en fin de passe : c'est le
+            # **message des conflits** (consigne 03/12).
             to_reconcile += 1
-            print(f"  ~ {w['wp_id']} : {len(tickets)} tickets "
-                  f"({_key_of(tickets[0])} …) → **à réconcilier** (rebuild-sync)")
+            print(f"  ~ {w['wp_id']} : {len(tickets)} tickets → **à réconcilier**")
             continue
         # **ticket unique** : miroir + contenu de la note
         canon = tickets[0]
@@ -1199,10 +1421,14 @@ def cmd_sync(conn, project_id, dry_run, op_type, conflit="update", limit=0):
     print(f"Sync {action} terminée : {created} créés, {updated} mis à jour, "
           f"{skipped} ok/skip, {to_reconcile} à réconcilier (→ rebuild-sync), "
           f"{failures} en échec.")
+    # **Le message des conflits** (consigne 03/12) : détail complet par WP
+    # (ticket, date, statut, canon/doublon/clos) — et **vue rapport +
+    # proposition par sous-lot** au-delà du seuil (10).
     if to_reconcile:
-        print(f"  → `rebuild-sync` (bientôt — WP-0074) traitera les {to_reconcile} WPs à 2+ tickets.")
+        print_reconcile_report(wps, wps_op)
     if not dry_run and (created or updated):
         update_connexions_md(project_id, created, updated)
+        save_last_project(conn, project_id)  # la dernière cible = la prochaine confirmation
     return 0
 
 
@@ -1251,16 +1477,19 @@ def _setup_console():
             pass
 
 
-def _ask(prompt, hint_freeze=True):
-    """`input()` avec garde : entrée fermée (EOF) ou Ctrl+C = message clair,
-    jamais de traceback. Retourne la valeur (ou "" si vide/fermée)."""
+def _ask(prompt, hint_freeze=True, eof=""):
+    """`input()` avec garde : entrée fermée (EOF) ou Ctrl+C = la valeur `eof`
+    (par défaut "" — message clair, jamais de traceback). `eof=None` : l'appelant
+    reçoit None et décide (le ciblage projet **abandonne** la passe — on ne crée
+    jamais dans un projet deviné)."""
     try:
         return input(prompt)
     except (EOFError, KeyboardInterrupt):
         print()
-        print("(entrée interrompue / fermée — la passe continue sans cookie ; "
-              "sinon : copier le cookie dans `OP_SSO_COOKIE=` du fichier de secrets)")
-        return ""
+        if eof is not None:
+            print("(entrée interrompue / fermée — la passe continue sans cookie ; "
+                  "sinon : copier le cookie dans `OP_SSO_COOKIE=` du fichier de secrets)")
+        return eof
 
 
 def _save_cookie(conn, value):
@@ -1381,6 +1610,10 @@ def main(argv=None):
                          "fois au démarrage, la réponse s'applique à tous)")
     ap.add_argument("--limit", type=int, default=0,
                     help="sync : traiter seulement les N premiers WPs (test en douceur)")
+    ap.add_argument("--yes", action="store_true",
+                    help="sync : confirmer la cible de projet **sans question** "
+                         "(le frontmatter est utilisé tel quel — CI/batch ; "
+                         "le ciblage interactif est sinon posé si des WPs sont à créer)")
     args = ap.parse_args(argv)
 
     global ROOT
@@ -1395,6 +1628,29 @@ def main(argv=None):
         # terminal — un cookie saisi qui passe est **mémorisé** dans le fichier
         read_cookie_interactive(conn)
     project_id = find_project_id(args.project)
+
+    # **Le ciblage du projet** (consigne 03/12) — posé **AVANT tout le réseau**
+    # (la décision est locale : frontmatter + mémoire — zéro coût APM), par
+    # `sync` sans `--project`, et **uniquement s'il y a des WPs à créer**
+    # (« il ne faut poser la question que si on a des nouveaux WP ») :
+    # confirmation de la cible → frontmatter ≠ dernier utilisé = choix entre
+    # les deux → refus = liste des projets (recherche en tapant des lettres).
+    if args.cmd == "sync" and not args.project and not args.yes and not args.dry_run:
+        # dry-run : rien n'est écrit → pas de confirmation (pas de création, pas de risque)
+        to_create = sum(1 for w in list_wps() if not w["fm"].get("op_id", ""))
+        if to_create:
+            if not sys.stdin.isatty():
+                # pas de terminal interactif (pipe, script) : la confirmation
+                # est impossible — pas de création dans un projet non confirmé
+                print(f"ERREUR : {to_create} work packages à créer mais pas de "
+                      "terminal interactif pour confirmer la cible de projet.\n"
+                      "       → `--project <id>` (ou `--yes`) pour forcer la cible.")
+                return 1
+            chosen = ask_project_target(conn, project_id, to_create)
+            if not chosen:
+                print("Passe annulée (projet cible non confirmé — rien n'est écrit).")
+                return 1
+            project_id = chosen
 
     # alias orthographique (FR) — même action
     if args.conflit == "écrase":
