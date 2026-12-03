@@ -1119,11 +1119,12 @@ def cmd_audit(conn, project_id):
     if dupes:
         i += 1
         print(f"  {i}) `rebuild-sync` — réconcilier les {len(dupes)} WP(s) à 2+ tickets "
-              f"({n_close} doublon(s) à clôturer). **À implémenter (WP-0074)** : tant que la "
-              f"commande n'existe pas, le nettoyage des doublons est un **geste humain** "
-              f"côté OP (l'outil ne supprime jamais) ; la vue sera par **lots** (1 passe ≈ "
-              f"1 cookie frais, session APM courte) :")
-        print("       python tools/op_sync/op_sync.py rebuild-sync --dry-run --lot 1 --lot-size 10")
+              f"({n_close} doublon(s) à clôturer) : le **classement** est écrit dans le "
+              f"frontmatter (canonique/doublons/clos), l'action `--conflit` sur le "
+              f"canonique ; par **lots** (1 passe ≈ 1 cookie frais, session APM courte) ; "
+              f"idempotent, l'outil ne supprime JAMAIS :")
+        print(f"       python tools/op_sync/op_sync.py rebuild-sync --dry-run --lot 1 "
+              f"--lot-size 10   # aperçu, puis sans --dry-run")
     if orph:
         i += 1
         print(f"  {i}) revue **humaine** — {len(orph)} ticket(s) SANS WP local : à classer / "
@@ -1206,6 +1207,15 @@ def _conflict_action(conn, project_id, type_id, action, wp, o):
     if code != 200 or not isinstance(o, dict):
         print(f"  ! {wp['wp_id']} : relecture OP {o.get('id')} impossible (code {code})")
         return "fail"
+    # **Idempotence (update)** : le canonique porte déjà le sujet + le contenu
+    # local → pas de PUT (2ᵉ passe = no-op — la règle d'or n°1). `ecrase`
+    # force l'écriture par conception (remplacer en ignorant ce qui est là).
+    if action == "update":
+        cur_subj = o.get("subject")
+        cur_desc = ((o.get("description") or {}).get("raw") or "").strip()
+        if cur_subj == subj and cur_desc == (desc.get("raw") or "").strip():
+            print(f"  = {wp['wp_id']} : canonique {_key_of(o)} à jour (aucun PUT)")
+            return "skip"
     payload = {"subject": subj, "description": desc}
     if action == "ecrase" and type_id:
         payload["type_id"] = type_id  # remplace en ignorant ce qui est déjà là
@@ -1233,6 +1243,10 @@ def _cloture_recreate(conn, project_id, type_id, wp, o, desc, subj):
     if close_id is None:
         print(f"  ! {wp['wp_id']} : statut de fin introuvable (statuts : "
               f"{[n for _, n in statuses]}) — cloture impossible")
+        return "fail"
+    if is_closed(o):
+        print(f"  ! {wp['wp_id']} : le canonique {_key_of(o)} est déjà clôturé — "
+              f"cloture impossible (re-vérifier avec `audit`)")
         return "fail"
     code, o, etag = get_wp_op(conn, o.get("id"))
     if code != 200 or not isinstance(o, dict):
@@ -1325,7 +1339,7 @@ def print_reconcile_report(wps, wps_op, lot_size=RECONCILE_LOT_SIZE):
     n_close = sum(len(r["doublons"]) for r in rows)
     n_lots = (len(rows) + lot_size - 1) // lot_size
     print(f"\n┌ RAPPORT — {len(rows)} WPs à réconcilier · {n_tickets} tickets OP · "
-          f"{n_close} doublons à clôturer ({n_lots} sous-lots de {lot_size})")
+          f"{n_close} doublons à clôturer ({n_lots} lots de {lot_size})")
     print("├" + "─" * 78)
     print("│ lot   │ WPs (ordre du backlog)                 │ tickets │ à clôturer │")
     print("├" + "─" * 78)
@@ -1337,15 +1351,18 @@ def print_reconcile_report(wps, wps_op, lot_size=RECONCILE_LOT_SIZE):
         print(f"│ {i + 1:4d}/{n_lots} │ {first} … {last} ({len(chunk)})          │ "
               f"{nt:7d} │ {nc:10d} │")
     print("└" + "─" * 78)
-    print(f"**Proposition de travail par sous-lot** (1 passe = 1 lot, cookie "
-          f"frais à chaque passe — la session APM est courte) :")
+    print(f"**Proposition de travail par lot** (1 passe `rebuild-sync` = 1 lot, "
+          f"cookie frais à chaque passe — la session APM est courte) :")
     for i in range(1, n_lots + 1):
         chunk = rows[(i - 1) * lot_size:i * lot_size]
         nc = sum(len(r["doublons"]) for r in chunk)
-        print(f"  lot {i}/{n_lots} : python tools/op_sync/op_sync.py rebuild-sync "
-              f"--lot {i} --lot-size {lot_size}   "
+        cmd = f"python tools/op_sync/op_sync.py rebuild-sync --lot {i} --lot-size {lot_size}"
+        if i == 1 and n_lots > 1:
+            cmd += f"   # puis les lots 2..{n_lots} (1 passe ≈ 1 cookie frais)"
+        print(f"  lot {i}/{n_lots} : {cmd}   "
               f"({len(chunk)} WPs, {nc} fermetures)")
-    print(f"  aperçu avant de lancer : ajouter --dry-run")
+    print(f"  aperçu avant de lancer : ajouter --dry-run · le lot est le premier "
+          f"argument sans --lot (idem --lot 1)")
 
 
 def cmd_sync(conn, project_id, dry_run, op_type, conflit="update", limit=0):
@@ -1487,6 +1504,152 @@ def touch_wa(wp_file: Path):
     wp_file.write_text("".join(lines), encoding="utf-8")
 
 
+def _rebuild_identify(conn, project_id, rows):
+    """Les ids **lisibles** des tickets d'un groupe de doublons : la lecture
+    (scoped) de l'instance ne les expose que **en détail** (1 GET par ticket —
+    burst APM, à faire **avant** tout écrit) ; la liste n'a qu'un seul item par
+    groupe → on ne normalise que ce lot (jamais les 200+ d'une passe entière).
+    Retour : {id_num: id_lisible}."""
+    known = set()
+    todo = set()
+    for r in rows:
+        for t in r["tickets"]:
+            k = _display_id_of(t)
+            if k:
+                known.add(str(k))
+            elif t.get("id") is not None:
+                todo.add(str(t.get("id")))
+    todo -= known
+    ids = sorted(todo, key=int)
+    for n, i in enumerate(ids, 1):
+        code, body, _etag = get_wp_op(conn, i)
+        got = _display_id_of(body) if isinstance(body, dict) else None
+        if code == 200 and got:
+            for r in rows:
+                for t in r["tickets"]:
+                    if str(t.get("id")) == i:
+                        t["identifier"] = got
+                        known.add(got)
+                        break
+        print(f"    ↳ détail {n}/{len(ids)} → {got or ('?' if isinstance(body, dict) else f'code {code}')}",
+              flush=True)
+    return known
+
+
+def cmd_rebuild_sync(conn, project_id, dry_run, op_type, conflit="update",
+                     lot=1, lot_size=RECONCILE_LOT_SIZE):
+    """`rebuild-sync` — la **réconciliation** des WPs à 2+ tickets (décision
+    02/12) :
+
+    1. **le rangement** : le classement (canonique = le plus récent actif ·
+       doublons = les autres actifs · clos = clôturés) est écrit dans le
+       **frontmatter** du WP (`op_id` / `op_id_doublon` / `op_id_closed` /
+       `op_url` … — même miroir que `sync`, rien n'est supprimé) ;
+    2. **l'action** `--conflit` (skip/update/ecrase/cloture/propose) est
+       appliquée **sur le canonique** ;
+
+    par **lot** (1 passe ≈ 1 cookie frais — la session APM est courte) ;
+    **idempotent** : 2ᵉ passe = no-op (le frontmatter classe, la clé
+    `op_id_num` reconnait). **Jamais de suppression** côté OpenProject —
+    l'outil ne supprime jamais : seuls les statuts « Clôturé » sont écrits
+    (et seulement si c'est la demande `--conflit cloture`), le reste est un
+    **geste humain** côté OP (règle d'or 3.4 du mode d'emploi)."""
+    if not project_id:
+        return fail("projet OpenProject inconnu — remplis `op_id` dans la fiche ou passe --project")
+    wps = list_wps()
+    wps_op, err = op_get_wps(conn, project_id)
+    if wps_op is None:
+        return fail(f"lecture OpenProject impossible — {err} (verify d'abord)")
+    if not wps_op:
+        return fail("lecture du projet : 0 work package renvoyé — la lecture est "
+                    "probablement « aveugle » (shape de réponse / filtres / droits). "
+                    "Ne PAS ranger dans cet état ; `status` d'abord.")
+    if lot < 1:
+        return fail(f"--lot doit être ≥ 1 (reçu : {lot})")
+    rows = reconcile_rows(wps, wps_op)
+    if not rows:
+        print("Rien à réconcilier — 0 WP à 2+ tickets. (`audit` pour le regard complet.)")
+        return 0
+    n_lots = (len(rows) + lot_size - 1) // lot_size
+    if lot > n_lots:
+        return fail(f"lot {lot} inconnu — {len(rows)} WPs à réconcilier = {n_lots} lot(s) "
+                    f"de {lot_size} (voir `audit` pour la vue par lot)")
+    chunk = rows[(lot - 1) * lot_size: lot * lot_size]
+    print(f"Lot {lot}/{n_lots} — {len(chunk)} WP(s) à 2+ tickets · "
+          f"{sum(len(r['tickets']) for r in chunk)} tickets · "
+          f"{sum(len(r['doublons']) for r in chunk)} doublon(s) à clôturer")
+    print(f"Action de conflit sur le canonique : {conflit}"
+          + ("  (dry-run : rien n'est écrit)" if dry_run else ""))
+    # les ids lisibles des tickets du LOT (1 GET par ticket sans id lisible —
+    # avant tout écrit ; le burst APM est le pire endroit pour perdre un id)
+    if not dry_run:
+        _rebuild_identify(conn, project_id, chunk)
+    type_id, type_name = (int(op_type), None) if op_type and op_type.isdigit() \
+        else resolve_wp_type(conn, project_id)
+    rangé = 0
+    ok = skipped = failures = 0
+    for r in chunk:
+        wp, canon = r["wp"], r["canon"]
+        # 1) **le rangement** — le miroir du classement dans le frontmatter
+        if dry_run:
+            print(f"  [dry-run] rangement {wp['wp_id']} : canonique "
+                  f"{_key_of(canon) if canon else '—'} · "
+                  f"{len(r['doublons'])} doublon(s) · {len(r['clos'])} clôturé(s)")
+            rangé += 1
+        else:
+            write_mirror(wp, conn, canon, r["doublons"], r["clos"])
+            rangé += 1
+            print(f"  = {wp['wp_id']} : miroir classé — op_id "
+                  f"{_key_of(canon) if canon else '—'} · doublons "
+                  f"{[_key_of(d) for d in r['doublons']] or '—'} · clos "
+                  f"{[_key_of(c) for c in r['clos']] or '—'}")
+        if not canon:
+            skipped += 1  # tous clôturés : rien à agir, le miroir est rangé
+            continue
+        # 2) **l'action** sur le canonique (skip = rangé seulement)
+        if conflit == "skip":
+            skipped += 1
+            continue
+        if dry_run:
+            print(f"  [dry-run] {conflit} sur le canonique {_key_of(canon)}")
+            skipped += 1
+            continue
+        res = _conflict_action(conn, project_id, type_id, conflit, wp, canon)
+        if res == "skip":
+            skipped += 1
+        elif res == "fail":
+            failures += 1
+        elif res.startswith("cloture:"):
+            # le canonique est **clôturé** + un **nouveau** ticket l'a remplacé :
+            # relecture du nouveau (1 GET) → il devient le canonique du miroir
+            # (l'ancien → `op_id_closed`, les autres actifs → doublons)
+            new_id = res.split(":", 1)[1]
+            code, new_t, _etag = (get_wp_op(conn, new_id)
+                                  if str(new_id).isdigit() else (0, None, None))
+            if code == 200 and isinstance(new_t, dict):
+                write_mirror(wp, conn, new_t, r["doublons"], r["clos"] + [canon])
+                print(f"  ~ {wp['wp_id']} : op_id → {_key_of(new_t)} "
+                      f"(le canonique clôturé {_key_of(canon)} → op_id_closed)")
+            else:
+                write_mirror(wp, conn, None, [canon], r["clos"] + [canon])
+            ok += 1
+        else:
+            ok += 1
+    action = "DRY-RUN (rien écrit)" if dry_run else f"REBUILD (conflit = {conflit})"
+    print(f"rebuild-sync {action} terminée : {rangé} rangé(s), {ok} action(s) OK, "
+          f"{skipped} passés, {failures} en échec.")
+    if dry_run:
+        print("  → même passe sans --dry-run pour écrire (1 passe ≈ 1 cookie frais).")
+    if not dry_run:
+        save_last_project(conn, project_id)
+    if lot < n_lots and failures == 0:
+        print(f"  → lot suivant : python tools/op_sync/op_sync.py rebuild-sync "
+              f"--lot {lot + 1} --lot-size {lot_size}")
+    elif lot == n_lots and failures == 0:
+        print("  → tous les lots traités : relancer `audit` pour vérifier le résultat.")
+    return 0 if failures == 0 else 1
+
+
 def update_connexions_md(project_id, created, updated):
     """Ajoute 1 ligne de log dans _meta/registry/connexions.md (section OpenProject)."""
     p = root() / "_meta" / "registry" / "connexions.md"
@@ -1611,7 +1774,8 @@ DEAD_SESSION = "réponse HTML au lieu de JSON"
 DEAD_SESSION_MSG = (DEAD_SESSION + " (page passerelle/session — le cookie SSO a expiré)")
 
 
-def _dispatch(cmd, conn, project_id, dry_run, op_type, conflit="update", limit=0):
+def _dispatch(cmd, conn, project_id, dry_run, op_type, conflit="update", limit=0,
+              lot=1, lot_size=RECONCILE_LOT_SIZE):
     if cmd == "verify":
         return cmd_verify(conn, project_id)
     if cmd == "status":
@@ -1622,6 +1786,9 @@ def _dispatch(cmd, conn, project_id, dry_run, op_type, conflit="update", limit=0
         return cmd_audit(conn, project_id)
     if cmd == "sync":
         return cmd_sync(conn, project_id, dry_run, op_type, conflit, limit)
+    if cmd == "rebuild-sync":
+        return cmd_rebuild_sync(conn, project_id, dry_run, op_type, conflit,
+                                lot, lot_size)
     return fail("commande inconnue")
 
 
@@ -1629,7 +1796,17 @@ def main(argv=None):
     _setup_console()
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["verify", "status", "plan", "audit", "sync"])
+    ap.add_argument("cmd", choices=["verify", "status", "plan", "audit", "sync",
+                                    "rebuild-sync"])
+    ap.add_argument("lot", nargs="?", type=int, default=None,
+                    help="rebuild-sync : le n° du lot à traiter (1ʳᵉ position ; "
+                         "l'absence vaut --lot 1)")
+    ap.add_argument("--lot", dest="lot_flag", type=int, default=None,
+                    help="rebuild-sync : le n° du lot (1ʳᵉ position possible — "
+                         "`rebuild-sync 2` ≡ `rebuild-sync --lot 2`)")
+    ap.add_argument("--lot-size", type=int, default=RECONCILE_LOT_SIZE,
+                    help="rebuild-sync : la taille du lot (défaut 10 — 1 passe ≈ "
+                         "1 cookie frais, session APM courte)")
     ap.add_argument("--project", help="id du projet OpenProject (sinon lu du frontmatter)")
     ap.add_argument("--root", help="racine du chantier à synchroniser (sinon montée depuis le cwd)")
     ap.add_argument("--cookie", help="cookie SSO à utiliser pour CETTE passe (remplace le fichier ; "
@@ -1693,13 +1870,22 @@ def main(argv=None):
     if args.conflit == "écrase":
         args.conflit = "ecrase"
 
+    # le **lot** de rebuild-sync : 1ʳᵉ position OU --lot (mêmes valeurs ;
+    # sinon lot 1)
+    lot = args.lot_flag
+    if args.lot is not None:
+        if lot is not None and lot != args.lot:
+            ap.error("lot contradictoire : la position 1 et --lot diffèrent")
+        lot = args.lot
+    lot = lot or 1
+
     # **propose** : la question est posée UNE SEULE FOIS au démarrage (jamais
     # re-posée lors d'une reprise après session morte)
     conflit = args.conflit
-    if args.cmd == "sync" and conflit == "propose" and not args.dry_run:
+    if args.cmd in ("sync", "rebuild-sync") and conflit == "propose" and not args.dry_run:
         conflit = ask_conflict_mode(conn)
         print(f"Action de conflit choisie (au démarrage, appliquée à tous) : {conflit}")
-    elif args.cmd == "sync" and conflit == "propose":
+    elif args.cmd in ("sync", "rebuild-sync") and conflit == "propose":
         conflit = "update"  # dry-run : rien d'interactif, le mode défault est affiché
 
     # **Bannière de démarrage** (avant TOUT le réseau) : l'outil ne doit plus
@@ -1708,7 +1894,7 @@ def main(argv=None):
     # « il n'affiche rien, on ne sait pas si c'est planté »).
     _cookie_state = "mémorisé (fichier de secrets)" if conn["cookie"] else "VIDE → demandé au terminal"
     _target = f" — projet {project_id}" if project_id else ""
-    _dry = " (dry-run : rien n'est écrit)" if (args.cmd == "sync" and args.dry_run) else ""
+    _dry = " (dry-run : rien n'est écrit)" if args.dry_run and args.cmd in ("sync", "rebuild-sync") else ""
     print(f"⏳ {args.cmd}{_target} sur {conn['url'] or '(URL non configurée)'} — "
           f"cookie SSO : {_cookie_state}{_dry}", flush=True)
     print(f"   lecture OpenProject en cours (plusieurs secondes par page derrière la "
@@ -1721,7 +1907,8 @@ def main(argv=None):
     code = 0
     for attempt in range(3):
         conn["dead_session"] = False
-        code = _dispatch(args.cmd, conn, project_id, args.dry_run, args.type, conflit, args.limit)
+        code = _dispatch(args.cmd, conn, project_id, args.dry_run, args.type, conflit,
+                         args.limit, lot, args.lot_size)
         if code != 0 and conn.get("dead_session") and not cookie_arg:
             if read_cookie_interactive(conn, reason="session morte (réponse HTML de la passerelle)"):
                 cookie_arg = True  # la passe suivante utilise le cookie frais saisi

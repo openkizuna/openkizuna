@@ -86,6 +86,7 @@ le kit lui-même.
 | `python tools/op_sync/op_sync.py plan [--project N]` | **plan** : à créer / à jour / **à réconcilier** (2+ tickets) / orphelins | non |
 | `python tools/op_sync/op_sync.py audit [--project N]` | **REGARD** : tous les tickets par **token `WP-NNNN`**, doublons flaggés, canonique proposé, orphelins (le diagnostic de l'incident 3×72) | non |
 | `python tools/op_sync/op_sync.py sync [--dry-run] [--type ID] [--limit N]` | crée les WPs sans ticket, **miroir** `op_*` (ids **lisibles**), contient les notes dans les tickets, **signale** les WPs à 2+ tickets (→ `rebuild-sync`), `connexions.md` | **oui** (sans `--dry-run`) |
+| `python tools/op_sync/op_sync.py rebuild-sync [LOT] [--lot N] [--lot-size N] [--dry-run] [--conflit A]` | **la réconciliation** des WPs à 2+ tickets : **classement** dans le frontmatter (canonique/doublons/clos) + **action `--conflit`** sur le canonique, **par lot** (1 passe ≈ 1 cookie frais) ; idempotent, **jamais de suppression** | **oui** (sans `--dry-run`) |
 
 ### 3.1 La séquence recommandée (1ʳᵉ fois)
 
@@ -139,23 +140,34 @@ supprimé ni clôturé **par la sync seule** — le nettoyage OP reste un geste 
 **Le découpage posé le 02/12** : `sync` = créer + rafraîchir le contenu des WPs
 à **ticket unique** ; **un WP avec 2+ tickets, `sync` ne le touche pas** — il
 le **signale** (« à réconcilier ») dans `sync`/`plan`/`status`. La
-**réconciliation** (classer les doublons dans le frontmatter + appliquer une
-action sur le canonique) est le rôle de **`rebuild-sync`** (à implémenter —
-WP-0074) :
+**réconciliation** est le rôle de **`rebuild-sync`** (implémentée 04/12, WP-0074)
+— **2 gestes par groupe de doublons** :
+
+1. **le rangement** : le classement (canonique = le **plus récent actif** ·
+   doublons = les autres actifs · clos = clôturés) est **écrit dans le
+   frontmatter** du WP (`op_id` / `op_id_doublon` / `op_id_closed` /
+   `op_url` …) — même miroir que `sync`, **rien n'est supprimé** ;
+2. **l'action** `--conflit` (table ci-dessous), **appliquée sur le
+   canonique** uniquement.
 
 | Option | flag | Effet sur le ticket OP |
 |---|---|---|
 | **skip** | `--conflit skip` | OP pas touché (le miroir local est quand même classé) |
 | **update** *(défaut)* | `--conflit update` | **mode intelligent** : sujet + contenu de la note sur le canonique (`PUT` + `If-Match`) |
 | **écraser** | `--conflit eecrase` (ou `écrase`) | **remplace en ignorant ce qui est déjà là** : sujet + description + type recopiés bruts du local (l'historique OP reste intact) |
-| **clôturer** | `--conflit cloture` | passe le canonique au statut « Clôturé » + **crée un nouveau** dont la description référence `Remplace OP <id> (clôturé le …)` ; `op_id` bascule sur le nouveau, l'ancien → `op_id_closed` |
+| **clôturer** | `--conflit cloture` | passe le canonique au statut « Clôturé » + **crée un nouveau** dont la description référence `Remplace OP <id> (clôturé le …)` ; l'ancien canonique → `op_id_closed`, le miroir est re-rangé |
 | **propose** | `--conflit propose` | la question est posée **une seule fois au démarrage** (TTY), la réponse s'applique à tous — jamais re-posée |
 
-Le **canonique** d'un groupe de doublons = le ticket **le plus récent actif**.
-`rebuild-sync` **range** d'abord les doublons dans le frontmatter (classement,
-sans rien supprimer) avant d'appliquer l'action. En attendant, les actions
-de conflit sont **disponibles** via `--conflit` (la sémantique est en place
-dans l'outil), mais `sync` lui-même n'applique plus l'action — il signale.
+**Le travail par lot** : la session APM meurt en quelques minutes → 1 passe =
+**1 lot** (défaut 10 WPs, `--lot N --lot-size N` ou la 1ʳᵉ position
+`rebuild-sync 2`) ≈ 1 cookie frais ; la passe est **idempotente** (le
+frontmatter classe, `op_id_num` reconnaît) — une passe morte se relance telle
+quelle. Les ids **lisibles** des tickets du lot sont complétés **avant** tout
+écrit (1 GET par ticket sans `identifier`) — le burst APM est le pire endroit
+pour en perdre. **Après tous les lots** : relancer `audit` pour vérifier ; le
+**nettoyement** des doublons fermés reste un **geste humain** côté OP (l'outil
+ne supprime jamais — seuls les statuts « Clôturé » sont écrits, et seulement
+avec `--conflit cloture`).
 
 ### 3.4 Règles d'or de la sync
 
