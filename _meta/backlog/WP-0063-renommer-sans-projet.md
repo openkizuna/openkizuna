@@ -36,6 +36,11 @@ références), sous la **politique de versionnage** (pas de breaking change).
   **ouvert** (un projet = un contexte parmi d'autres) — le nom ne doit pas
   spécialiser le kit sur la gestion de projet. Candidat évoqué : « gestionnaire
   d'activité avec méthodo » (l'utilisateur hésite).
+  **Candidat fort 03/12 : « auxiliaire »** — nouveau nom de l'outil annoncé par
+  l'utilisateur (« à la place de assistant ») ; **cascade `[À confirmer]`**
+  (**journal 023**) : noms des compagnons (assistant-méthode → auxiliaire-méthode ?)
+  + nom du repo (`auxiliaire-…` ?) ; le renommage reste dans **cette opération**
+  (WP-0063).
 
 ## L'opération complète (inventaire à finaliser)
 

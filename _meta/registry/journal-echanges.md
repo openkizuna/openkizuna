@@ -197,11 +197,35 @@
 - **Réponse** :
   >
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          
+
 ### 021 - Rattrapage "la charrue avant les boeufs" : analyser "ce qui existe deja" AVANT de remplir les documents
 - **Contexte** : le gate RfP du kit n'est pas vert (3 [A confirmer] + la checklist non auditée). L'utilisateur veut utiliser les skills PM2 sur CE projet - mais l'agent (opencode + l'assistant) conduit deja le projet depuis le 26/10 (inception, _meta/ + decisions.md + WPs). Les documents de Lancement **rattrapent** l'existant ; le remplissage "entretien comme si le projet n'existait pas" est contre-productif.
 - **Question** : (verbatim 30/11) "on est en mode rattrapage puisque l'agent existe deja, c'est toi ? :-) c'est un des skills a prevoir 'tolerance a la charrue avant les boeufs.' pour ca on devrait commencer par une analyse de 'ce qui existe deja' et remplir la checklist"
 - **Source** : session du 30/11/2026
 - **Tag** : draft
 - **Reponse** :
+  >
+
+### 022 — Ce qui doit être livré vs le développement (les notes dans le git, tout le git PAS dans les releases)
+- **Contexte** : question assistant 02/12, après le dispatch du journal 02/12 : le dossier `_meta/backlog/notes en vrac/` est **entièrement non versionné** (`git status` = `??` — aucun commit, aucune règle `.gitignore`), alors que N-001 (01/12) disait « le journal quotidien est non versionné ». L'utilisateur répond (02/12) : les notes **doivent** être dans le git, mais **tout le git ne doit pas être dans les releases** — c'est-à-dire **scinder « ce qui doit être livré »** (ce que reçoit le consommateur de l'outil) **de « ce qui fait partie du développement »** (WPs, notes, journal, `_meta/`). **Position assistant (02/12)** : 3 couches à distinguer — (1) **git** = l'historique complet (les notes **versionnées** — la règle « journal non versionné » de N-001 est **à re-trancher**) · (2) **le bundle installé** (`assistant_local`, 2ᵉ checkout — décision 09/11) = le kit **outillage** (`methode/` · `docs/` · `tools/` · scripts · `LICENSE` · `README*` · `AGENT-projet.md`) **sans** la couche développement (`_meta/` ; `projet.md` du kit ? `[À trancher]`) · (3) **le projet mince** (`assistant new`, WP-0025) = déjà le subset livrable. La frontière « profiter / contribuer » est déjà prévue côté canal : le **feedback** du consommateur = la commande `remark` (WP-0021) — il manque la **définition du contenu de la release** (quels chemins en sortent). Ouverts : « release » = git tag/archive ? le bundle ? les deux ? — **candidat WP** (packaging de la release).
+- **Question** : (verbatim 02/12) « ben je sais pas, j'ai l'impression qu'il me faudrait scinder "ce qui doit être livré" et ce qui fait partie du développement. là je suis dans une logique "celui qui veut l'assistant prend tout et devient defaco outillé pour contribuer, mais en fait les gens peuvent vouloir juste profiter de l'outil et au besoin envoyer un feedback" donc je pense que les notes doivent être dans le git, mais tout le git ne doit pas être dans les releases »
+- **Source** : session du 02/12/2026
+- **Tag** : draft
+- **Réponse** :
+  >
+
+### 023 — Le nom « auxiliaire » : la cascade
+- **Contexte** : l'utilisateur annonce (03/12) « **auxiliaire** » comme **nouveau nom de l'outil**, à la place de « assistant » (« nouveau nom que je vais adopter à la place de assistant »). État des noms : **compagnons validés 30/11** (journal 018) = **assistant-méthode** (Portée 1, public) / **assistant-méthode-organisation** (Portée 2, fork) · **nom du repo** = **journal 010** (draft) / **WP-0063** (opération de renommage complète, a-faire — bloqué sur le nom).
+- **Question** : la **cascade** de « auxiliaire » — (a) les **noms des compagnons** deviennent-ils **auxiliaire-méthode** / **auxiliaire-méthode-votre organisation** ? (b) le **repo / répertoire** (journal 010 → WP-0063) passe-t-il en **auxiliaire-…** ? (c) le renommage est-il exécuté **maintenant** ou dans l'**opération WP-0063** (qui couvre déjà toutes les références + la migration « chaque projet migre quand il le sent ») ?
+- **Source** : session du 03/12/2026
+- **Tag** : draft
+- **Réponse** :
+  >
+
+### 024 — L'espace « pratiques » : la liste citée + « *OK »
+- **Contexte** : le rappel 03/12 du but de l'auxiliaire élargit le périmètre aux **outils/pratiques** (au-delà des méthodes) — candidats cités verbatim : **Management 3.0** · **Liberating Structures** · **BABOK** · **« *OK »** · … (liste ouverte). Note : les 3 premiers sont **propriétaires** (Management 3.0 © Appelo · Liberating Structures © Hendriks/Roffe-Senderson · BABOK © IIBA) → ils exemplifient la clause « propriétaire **à la discrétion du gestionnaire de la licence** » (pattern existant WP-0051 : slot « avec licence » — **référé, pas développé**). La **pratique** = dimension 5 (décision 27/11 : outil d'action **sans flux** — RACI, SWOT, 5S, standup…) ; le modèle des dimensions = **WP-0062** (a-faire).
+- **Question** : cette liste est-elle le **premier noyau** de l'espace « pratiques » du kit (les méthodes restant les flux) ? Et **« *OK »** = ? (OKR ? Lean OK ? autre — verbatim, à ne pas deviner)
+- **Source** : session du 03/12/2026
+- **Tag** : draft
+- **Réponse** :
   >

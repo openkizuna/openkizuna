@@ -8,6 +8,7 @@ Ce repo est à la fois un **kit** (templates + protocole pour des projets) et **
 |---|---|
 | `fiche.md` | fiche projet PM² du repo (frontmatter = source de vérité de la couche méta) |
 | `backlog/` | **1 fichier = 1 package de travail (WP)** — format transformable en ticket OpenProject / SuperProductivity |
+| `backlog/notes en vrac/` | **le backlog de notes** : 1° journal quotidien (intake, séparateur `----`) · 2° notes individuelles (1 note = 1 prompt, versionnées) · 3° notes faites à l'arrache — but : vider la tête + isoler les fils de pensée (règle + registres dans son `README.md`) |
 | `logs/` | journal des sessions / échanges (traçabilité) |
 | `report/` | états périodiques du projet |
 | `registry/` | registres : rôles, connexions, décisions |

@@ -7,10 +7,18 @@ priorite: moyenne
 phase: Planification
 roles: [cp]
 sp_id: ""
-op_id: ""
+op_id: "PROJET-245"
 source: "question utilisateur 02/12 : « playwright pourrait être utile pour le plugin sync ? » — position IA : pour, en optionnel, après stabilisation du v0.2"
 créé: 2026-12-02
-mis_a_jour: 2026-12-02
+mis_a_jour: "2026-12-04"
+op_id_num: "487951"
+op_id_doublon: []
+op_id_closed: []
+op_url: https://projet.example.org/work_packages/PROJET-245
+op_type: "? (?)"
+op_statut: "?"
+op_cree: "2026-12-02"
+op_modifie: "2026-12-02"
 ---
 
 # WP-0078 — Cookie bridge Playwright (optionnel, plugin)

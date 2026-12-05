@@ -9,7 +9,7 @@ sp_id: ""
 op_id: "PROJET-202"
 source: "session du 09/11 — question utilisateur : « est-ce que ça serait plus simple d'avoir 2 copie du repo, l'une pour les activités de développement de celui-ci et un pour les activités d'utilisation de celui-ci ? » — avis « pour » annoncé, go utilisateur (« go »)"
 créé: 2026-11-09
-mis_a_jour: "2026-11-09 (fait : clone + configs machine + décision + meta) (miroir CSV 02/12)"
+mis_a_jour: "2026-12-01 (la copie d'usage SUPPRIMÉE — rien à récupérer : 0 commit unique, configs/env redondants, aucun pointeur assistant_local — décision 01/12) (miroir CSV 02/12)"
 op_id_doublon: [PROJET-61, PROJET-130]
 op_id_closed: []
 op_url: https://projet.example.org/work_packages/PROJET-202
@@ -54,6 +54,16 @@ concrète (une copie stable à pointer, voire épingler sur un tag).
 - **Copie d'usage** (`assistant-projet-pm2-bundle`) : **master seul, clean**,
   **refresh délibéré** — `git pull` quand un merge doit se propager, ou épinglée
   sur un tag / `versions/<ref>/` si un projet veut une version figée.
+
+## État 01/12 — la copie d'usage supprimée (décision 01/12)
+Le checkout `-bundle` a été **supprimé** après comparaison : 0 commit
+unique (le dev contenait tout), configs machine + `.assistant-projet.env`
+strictement redondants (le dev portait la version wizard plus récente +
+le cookie SSO en plus), et **aucun `connexions.local.md`** ne pointait
+`assistant_local` vers lui. La séparation dev/usage **reste valable en
+principe** ; tant qu'aucun projet mince n'est connecté, le **checkout de
+dev fait office de bundle** — la copie d'usage se recréera à la 1ʳᵉ
+connexion (`bootstrap` / clone) si besoin.
 
 ## À faire au prochain projet connecté (sur cette machine)
 - Pointage `assistant_local` → copie d'usage (1 ligne dans

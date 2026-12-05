@@ -28,6 +28,7 @@ op_id: <id>             # connexion OpenProject (optionnel)
 | **La checklist du gate en cours** | `methode/PM2/fr/checklists/gate-<RfP\|RfE\|RfC>.md` — **dans le bundle** |
 | **La checklist du rôle** | `methode/PM2/fr/checklists/role-<sponsor\|bm\|cp>.md` — **dans le bundle** |
 | **Une autre méthode** | `methode/<M>/<lang>/` (PfM2, PMFLEX, SAFe, Scrum, PRINCE2, PMP, Lean… à venir) — **dans le bundle** |
+| **Un type interméthode** (tâche, livrable, risque, … définis dans plusieurs méthodes) | la fiche du **nom interméthode** : `methode/generique/fr/objets/<slug>.md` — la transversalité + pointeurs vers les fiches spécialisées de chaque méthode (**dans le bundle** — pas une méthode : pas de flux, pas de skills ; décision 01/12) |
 | **Les PV / le reporting** | `04 Suivi-Controle/` (PM2-19/22, dans le projet) |
 | **L'état de la phase** | frontmatter `phase` + `gate_suivant` de `projet.md` |
 | **La connexion au bundle** | `<projet>/_meta/registry/connexions.md` (partagée) + `connexions.local.md` (machine : `assistant_local`) |
