@@ -3,9 +3,17 @@
 Thumbs.db
 desktop.ini
 
-# Obsidian (si le kit est utilisé tel quel dans un vault)
-.obsidian/workspace*
+# Verrous de traitement des notes (règle 02/12 — état local, jamais versionné)
+*.md.lock
+
+# Obsidian (si le kit est utilisé tel quel dans un vault) — settings locaux de machine
+.obsidian/
 .trash/
+
+# Backlog de notes en vrac — la zone d'intake reste locale (décision 05/12 ;
+# le partage perso/public sera tranché — 2 remotes, pas une branche : dans un repo
+# public, toutes les branches sont publiques)
+_meta/backlog/notes en vrac/
 
 # Python
 __pycache__/
