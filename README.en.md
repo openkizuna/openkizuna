@@ -1,131 +1,513 @@
-# assistant-projet-pm2 — PM² project setup assistant (the bundle — thin projects)
+# assistant-projet-pm2 (provisional name)
 
-> **What this is** : a **Markdown assistant + AI-agent protocol** that helps you **set up and run a project following PM²** (v3.0.1). **The project is THIN** : the project = the **data** (one folder : `projet.md`, the `01..05` phases, `_meta`) ; the **tooling** (templates, checklists, protocol, agent harness) = **this repo, the « bundle »**, pointed to by the project's connection config. A project synced to a third party carries only the docs + the config + a thin launcher + a bootstrap that re-establishes the link to the bundle **without AI** (point / search / install, announcing + confirming every action).
->
-> **The idea** : the assistant **asks you the questions** (phase by phase) so the PM² artefacts get filled — and, over time, **listens to your exchanges** (mails, meetings, conversations) to **propose** what to put where. *Asking is also a way to teach you to ask yourself the question.*
->
-> **Default stack** : any AI agent that reads a folder (**opencode** by default — "the hammer") + any Markdown vault manager (**Obsidian** by default — "the vault").
->
-> **Principle** : *whatever can be done without AI is done without AI.* The native script (`assistant.ps1` / `assistant.sh`) does the deterministic work (scanning, classifying, reading frontmatter, **deploying the thin project**, pointing to the bundle) ; the agent only reasons where it truly matters : **driving** (mode B), **listening** (mode C), **deciding** (add-ons).
+**A sovereign, resilient and interoperable Markdown platform for managing business objects and activities, with PM² as the first implemented governance method.**
 
-<p align="center">
-🇫🇷 <a href="./README.fr.md">Français</a> &nbsp;|&nbsp; 🇬🇧 <b>English</b>
-</p>
+> **The project started as a PM² project setup assistant. It is gradually becoming something more general: an independent layer between your activities, your methods, and the tools that host them.**
+>
+> A project, an action, a work package, a risk or a decision should not cease to exist because you change tools. The goal is therefore to represent these **business objects in a durable form, readable by humans and usable by machines**, and then let methods, external tools and AI work around that representation.
+>
+> **The basic principle is deliberately simple: 1 Markdown file = 1 business object.**
+
+Each object combines:
+
+- a **structured frontmatter**, which carries the properties needed to identify, link, filter, transform or synchronize the object;
+- a **free Markdown body**, intended for humans: context, explanations, decisions, notes, history, references...
+
+For example:
+
+```text
+---
+type: work-package
+id: WP-0027
+status: in-progress
+project: assistant-projet-pm2
+---
+
+# WP-0027
+
+Why this work exists, what was decided,
+useful elements to understand it, working notes...
+```
+
+This deliberately light convention is the foundation of the project.
+
+## Table of contents
+
+- [Why do this?](#why-do-this)
+- [Four structuring principles](#four-structuring-principles)
+  - [🛟 Resilient: the data outlives the tooling](#-resilient-the-data-outlives-the-tooling)
+  - [🔐 Sovereign: your objects live in the file space you choose](#-sovereign-your-objects-live-in-the-file-space-you-choose)
+  - [🌍 Universal: methods enrich the model, they do not lock it in](#-universal-methods-enrich-the-model-they-do-not-lock-it-in)
+  - [🔌 Interoperable: Markdown as the pivot format](#-interoperable-markdown-as-the-pivot-format)
+- [And the assistant in all this?](#and-the-assistant-in-all-this)
+- [Current state: PM² is the first complete use case](#current-state-pm-is-the-first-complete-use-case)
+- [Quick start](#quick-start)
+- [The « thin project » principle](#the--thin-project--principle)
+- [The bundle](#the-bundle)
+- [Inception: the project uses itself](#inception-the-project-uses-itself)
+- [The 3 operating levels: resilient degradation](#the-3-operating-levels-resilient-degradation)
+- [In AI mode: agent, command, skill](#in-ai-mode-agent-command-skill)
+- [The 3 feeding modes](#the-3-feeding-modes)
+- [PM² governance currently implemented](#pm-governance-currently-implemented)
+- [Connections](#connections)
+- [Forks](#forks)
+- [Contributing](#contributing)
+- [Vision, values, right to make mistakes](#vision-values-right-to-make-mistakes)
+- [License](#license)
+
+## Why do this?
+
+Because our activities quickly end up scattered across tools that each own their representation of work:
+
+**Jira, Microsoft Planner, Microsoft To Do, OpenProject, SuperProductivity, GitHub/GitLab Issues, Ivanti, Excel, SharePoint...**
+
+The goal is NOT to build **yet another tool that would replace all the others**.
+
+The goal is to have an **independent representation of business objects** that methods, management tools, import/export or sync connectors, views and reporting, automations, and human or AI assistants can plug into.
+
+In other words:
+
+**the files carry the business objects; the tools come and use them.**
+
+PM² is today the first method actually implemented, because it is the need that gave birth to the project. **PM² is however not intended to become a limit of the architecture.**
+
+## Four structuring principles
+
+### 🛟 Resilient: the data outlives the tooling
+
+The minimal level of the system is a set of **plain Markdown files**.
+
+The AI can disappear.
+OpenCode can disappear.
+Obsidian can disappear.
+The scripts can disappear.
+The bundle itself can temporarily be unavailable.
+
+What remains are files readable and editable with a simple text editor.
+
+So we degrade progressively:
+
+**AI → native automation → files**
+
+We lose capabilities, **never the data**.
+
+The resilience sought is not just a backup strategy: it is the ability of the system to **degrade without locking the information in the technical layer that was exploiting it**.
+
+### 🔐 Sovereign: your objects live in the file space you choose
+
+The project does not impose a server or a proprietary database for your business objects to exist.
+
+They can live in the file space that fits your context:
+
+- a local folder;
+- an external drive;
+- Git;
+- a NAS;
+- OneDrive;
+- a synced space;
+- or any other solution able to host files.
+
+Location is not the principle.
+
+**The principle is that storage stays under the control of its owner and that it can be used independently of the application that exploits it.**
+
+The project also does not ask you to reorganize an existing environment into a monolithic vault: multiple **activity or project roots** can be declared and kept as they are.
+
+### 🌍 Universal: methods enrich the model, they do not lock it in
+
+The project deliberately starts from what is used today.
+
+The first implementation is therefore strongly structured around **PM² v3.0.1** and its phases, artefacts, roles and gates.
+
+But the architecture is not meant to decree that every activity is a PM² project.
+
+Other practices and methods must be able to enrich the objects and the processes without questioning the foundation:
+
+- PfM² (portfolio governance — skeleton 29/11);
+- Scrum;
+- Kanban;
+- Lean;
+- ITIL / ITIL4 (practices — including *IT portfolio management* — skeleton 29/11);
+- internal methods;
+- or simply an activity following no formalized framework.
+
+**The core stays open; governance is a layer.**
+
+### 🔌 Interoperable: Markdown as the pivot format
+
+Markdown is simple enough for humans and structured enough for machines.
+
+The frontmatter allows converting the properties of a set of objects toward more structured representations:
+
+**Markdown ⇄ JSON / CSV / lists / API / tickets / tabular databases**
+
+and the document body keeps the information that resists reduction to columns: context, reasoning, decisions, explanations, notes...
+
+This opens the way to connectors with the tools actually used by people and organizations, without asking them to migrate to a single tool.
+
+**Interoperability is therefore not about imposing a new place to work. It is about being able to exchange and transform objects between the places where the work already exists.**
+
+---
+
+## And the assistant in all this?
+
+It remains important, but it is no longer necessary to consider **the assistant as the core of the system**.
+
+The assistance is a way of interacting with these objects.
+
+Today, the assistant notably helps set up and run a PM² project:
+
+- it **asks the questions** corresponding to the artefacts and the phases;
+- it progressively fills the documentation with you;
+- it can **listen to your exchanges** and propose what deserves to be reported in the appropriate objects;
+- it uses the native scripts for everything that requires no reasoning.
+
+> *Asking the question is also a way to teach you to ask it yourself.*
+
+AI is therefore an optional layer above the business objects, not a necessary condition for their existence.
+
+**Principle: whatever can be done without AI is done without AI.**
+
+The native scripts (`assistant.ps1` / `assistant.sh`) handle the deterministic operations: scanning, classifying, reading frontmatter, creating a thin project, checking its state, finding the bundle or re-establishing a connection.
+
+The agent steps in where reasoning or dialoguing adds something: **driving, listening, interpreting and proposing**.
+
+---
+
+## Current state: PM² is the first complete use case
+
+This broader ambition is the direction of the project.
+
+**The current implementation remains centered on PM² v3.0.1 project management.**
+
+That matters: the repo does not yet claim to provide a finished universal platform.
+
+Today, it concretely allows you to:
+
+- create and maintain **thin PM² projects**;
+- manage the `01..05` phases, gates, checklists and artefacts;
+- keep a backlog where **1 file = 1 work package**;
+- drive projects without AI with PowerShell/bash;
+- accompany them with an AI agent;
+- work on multiple project roots;
+- progressively connect these objects to third-party systems.
+
+You can therefore **use it today as a PM² assistant**, while experimenting with the more general model the project is evolving toward.
+
+---
 
 ## Quick start
+
+```text
+1. Run the installer script at the repo root:
+
+   install.ps1    Windows
+   install.sh     macOS/Linux
+
+   It sets up the cross-cutting config:
+   - your environment;
+   - OpenCode;
+   - your project roots (1..N folders);
+   - the optional connections.
+
+   It NEVER reorganizes existing folders.
+
+2. Use the native menu, without AI:
+
+   assistant.ps1     Windows
+   assistant.sh      macOS/Linux
+
+   scan               → list your existing projects
+   statut <project>   → phase + gate + progress
+   new <name>         → create a THIN project
+   add <folder>       → add the assistant to an existing project
+   sync               → check bundle + OpenCode harness
+   bootstrap          → (re)install or find the bundle
+   commence <name>    → open OpenCode in the project
+
+3. Or go through the agent:
+
+   /ap-scan-projets
+   /ap-statut-projet
+   "start the project <Name>"
+   "create a project <Name>"
+
+4. Do you already have projects?
+
+   Start with: scan
+
+   Starting from scratch?
+
+   Create your first project.
 ```
-1. Run the installer at the repo root :  install.ps1 (Windows) · install.sh (macOS/Linux)
-   → it sets up the cross-cutting config : your environment, opencode, your project roots (1..N folders),
-     and optional connections (OpenProject, SuperProductivity, GitHub/GitLab Issues).
-   It NEVER reorganizes existing folders. At the end, it shows the native menu + a tip.
-2. The native menu (no AI : fast, free) :  assistant.ps1 (Windows) · assistant.sh (macOS/Linux)
-     scan               → your existing projects : list in 3 buckets (assisted / could be / no signal)
-     statut <project>   → where a project stands (phase + gate + progress)
-     new <name>         → create a THIN project (docs + connection config + launcher + bootstrap)
-     add <folder>       → add the assistant (thin) to an existing project (never overwrites)
-     sync               → (from a project) check the bundle (version) + the opencode harness (replaces update)
-     bootstrap          → (from a project) (re)install the bundle : point / search / install + harness
-     commence <name>    → THE AGENT : opens opencode in the project (driving, mode B/C)
-     menu               → the actions to consider FROM THE STATE (current project, or the portfolio when out of project)
-3. In the agent (opencode) :
-     /ap-scan-projets                 → the native scan, presented and driven by the agent
-     /ap-statut-projet                → native status (phase + gate + progress)
-     /assistant-menu                  → the state menu (actions to consider from the state)
-     "start the project <Name>"  → start / resume a PM² project
-     "create a project <Name>"   → new THIN project (docs + Lancement phase ; the tooling stays in the bundle)
-4. Tip : existing projects ? start with scan. Otherwise : create your first project.
+
+> Your projects are already organized, for example in `code/github/…` and `code/gitlab/…`?
+>
+> **Keep them that way.** The assistant works on multiple roots and does not ask you to move your projects into a centralized vault.
+
+Full walkthrough → [`docs/prise-en-main.md`](docs/prise-en-main.md)
+Detailed installation → [`docs/install.md`](docs/install.md)
+
+---
+
+## The « thin project » principle
+
+A project must not carry the tooling needed to manage it.
+
+**The project carries its data.**
+**The bundle carries the tooling.**
+
+A project created by the assistant therefore essentially contains:
+
+- `projet.md`;
+- the `01..05` phases;
+- `_meta/`;
+- its connection configuration;
+- a thin launcher;
+- a bootstrap.
+
+Templates, checklists, protocol and agent harness stay in this repo: **the bundle**.
+
+This notably allows syncing or handing a project to a third party without carrying the whole factory around it.
+
+The project stays readable by itself.
+
+> The bootstrap can, **without AI**, re-establish the link between a project and its bundle: point to a known bundle, search for it or install it. The actions are announced and confirmed.
+
+### Versioning
+
+The principle is to introduce no breaking change.
+
+If a breaking change becomes unavoidable, the bundle can keep multiple versions:
+
+`versions/<ref>/`
+
+Each project indicates the version it uses with:
+
+`assistant_ref: <version>`
+
+An old project can therefore keep working and migrate when you decide, not when the tool forces it.
+
+---
+
+## The bundle
+
+```text
+assistant.ps1 / assistant.sh
+    ← native engine: scan, statut, new, add, sync, bootstrap, commence
+
+install.ps1 / install.sh
+    ← installation and cross-cutting configuration
+
+.assistant.version
+    ← the bundle version
+
+versions/
+    ← pinned versions and backward compatibility
+
+AGENT-projet.md
+    ← the AI routing protocol
+
+projet.md
+    ← the project sheet template
+
+01..05/
+    ← the PM² phases
+
+checklists/
+    ← the PM² gates and roles
+
+referentiel-templates-PM2.md
+    ← the PM² templates mapping
+
+tools/
+    ← the thin-project skeletons + tools
+
+docs/
+    ← getting started and installation
+
+_meta/
+    ← this repo managed as its own project
 ```
-> Already organized your projects (e.g. `code/github/…` + `code/gitlab/…`)? Keep it that way :
-> the assistant works on **project roots** (multiple folders), it does not ask for a monolithic vault.
 
-Full walkthrough → [`docs/prise-en-main.md`](docs/prise-en-main.md) · install details → [`docs/install.md`](docs/install.md)
+> ⚠️ The AI routing note is deliberately named `AGENT-projet.md`, **never `AGENTS.md`**.
+>
+> In several agent ecosystems, `AGENTS.md` can be auto-loaded and capture a global context. Here, the protocol explicitly loads `AGENT-projet.md`.
 
-## The bundle (folder layout)
-```
-assistant.ps1 / assistant.sh ← THE NATIVE ENGINE of the bundle (no AI, no dependency) : scan, statut, menu, new, add, sync, bootstrap, commence
-install.ps1 / install.sh     ← install wizard (1×) : cross-cutting config (env, opencode, roots, connections)
-.assistant.version           ← the bundle version (the marker the bootstrap searches for on disk)
-versions/                    ← pinned bundle versions (assistant_ref: <version> → versions/<version>/)
-AGENT-projet.md              ← THE AI routing note — the thin project points to it via its opencode.json
-projet.md                    ← the project-sheet template (pre-filled at creation : name + date)
-methode/                     ← the METHODS : methode/<M>/<lang>/ — PM2/fr : the 01..05 phases (here : the meta-project data ; in a created project : empty, the data is written there) + checklists (per gate RfP/RfE/RfC and per role) + templates referentiel ; coming : PfM2, PMFLEX, SAFe, Scrum, PRINCE2, PMP, Lean, Lean6Sigma
-tools/                       ← templates/ (the thin-project skeletons : launcher, bootstrap, gitignore, sheet) + gen_templates.py
-docs/                        ← onboarding + install (hammer / vault)
-_meta/                       ← INCEPTION : the repo developed as its own PM² project
-```
-> ⭐ **The project is THIN** : `assistant new` creates a project containing only the **docs** (`projet.md`, `01..05`, `_meta`), the **connection config** (`_meta/registry/connexions.md` shared + `connexions.local.md` machine), the **thin launcher** (`assistant.ps1/.sh`) and the **bootstrap** (`bootstrap.ps1/.sh`). Everything else — templates, checklists, protocol, `.opencode/` harness — **stays in the bundle**. That's why a project synced to a third party stays readable, and that's why the bootstrap exists : **without AI**, it re-establishes the link to the bundle (point / search / install), **announcing + confirming every action**, then proposes the opencode harness.
-> **Versioning** : no breaking changes. If a breaking change is ever unavoidable, the bundle carries **all** versions (`versions/<ref>/`, the old ones = retro-compatible) and each project migrates **when it feels ready** (`assistant_ref: <version>` in its shared config).
-> `_` prefix = "meta" artefact of the repo, not a PM² phase folder.
-> ⚠️ **Naming rule** : the AI routing note is deliberately named `AGENT-projet.md`, **never `AGENTS.md`** — in agent-tool ecosystems an `AGENTS.md` is auto-loaded and would hijack whatever global context you have. The skill/protocol reads `AGENT-projet.md` explicitly.
+---
 
-## The inception layer (`_meta/`)
-> ⭐ **This bundle uses itself** (inception). In `_meta/` you find **exactly what happens when the assistant is used on a project** : the sheet, the backlog (1 file = 1 work package), the session journal, the registries. The bundle filling its own documentation — a real example, not a mockup.
+## Inception: the project uses itself
 
-`_meta/` holds the state of the repo as a project:
-- `fiche.md` — project sheet of the repo (frontmatter = truth for the meta layer)
-- `backlog/` — **1 file = 1 work package** (universal frontmatter, transformable into a ticket — see `_meta/backlog/README.md`)
-- `logs/` · `report/` · `registry/` — session journal, periodic reports, registers
+This bundle is also a real example of its own model.
 
-## The 3 usage modes (resilient degradation)
-The assistant is driven at **3 levels**, **each working standalone** — you lose capabilities going down, **never the data** :
+The `_meta/` folder contains the state of the repo when it is considered itself as an activity/project:
 
-| Mode | Needs | What it does |
+- `fiche.md` — structuring properties of the repo;
+- `backlog/` — **1 file = 1 work package**;
+- `logs/` — session journal;
+- `report/` — periodic reports;
+- `registry/` — registers.
+
+The project therefore fills its own documentation by using it.
+
+**This is not a demo mockup: its own development is a use case.**
+
+---
+
+## The 3 operating levels: resilient degradation
+
+Each level works standalone.
+
+| Level | Requires | Capabilities |
 |---|---|---|
-| **1 — File** | nothing (a plain drive works) | data only : bundle templates copied by hand, `projet.md` / `01..05` / `_meta` filled by hand |
-| **2 — Native execution** | the bundle + PowerShell/bash (**no AI, no internet**) | the project's thin launcher (the « relay ») delegates to the bundle engine : `scan`, `statut`, `liste`, `new`, `add`, `sync`, `remark`, `bootstrap` |
-| **3 — AI** | opencode (or any agent that reads the folder) | the agent session applies the `AGENT-projet.md` protocol — **synchronous** (chat) or **asynchronous** (notes as text files → isolated discussions, WP-0027) |
+| **1 — File** | A file space | Read and directly modify the Markdown objects |
+| **2 — Native** | Bundle + PowerShell/bash | Scan, create, check, connect, bootstrap... without AI or Internet |
+| **3 — AI** | An agent able to read the folder | Drive the interviews, interpret, listen and propose |
 
-- **The scale** : AI → native → file. AI unavailable → native level ; bundle unavailable → file level. The data stays readable and editable at every level.
-- **Climbing back up** : the project's `bootstrap` (e.g. at a third party, from a bare copy) re-establishes the link to the bundle — point / search / install — **without AI**, announcing + confirming every action.
+The degradation works like this:
 
-> Do not confuse with the « 3 feeding modes » (A/B/C, below) : those say **how data gets into** the artefacts ; these say **at which level you drive the assistant**.
+**AI → native → file**
 
-### In the AI mode — agent, command, skill
-| | What it is | Example |
+At each step down, you lose conveniences.
+
+**You never lose the business objects.**
+
+And the `bootstrap` then allows climbing back up by re-establishing the connection with the bundle.
+
+> **Your projects in text files, edited even with `nano`, and everything works** — because the worst is a *version* of the kit, not an accident, and the comfort (your interface, your AI, your harness, each one their own) is not copied, it adapts: [from resilient rudimentary to comfort →](docs/du-resilient-rudimentaire-au-confort.md)
+
+---
+
+## In AI mode: agent, command, skill
+
+| Concept | Role | Example |
 |---|---|---|
-| **agent** | **who talks** : the AI's identity and role — the `AGENT-projet.md` protocol is loaded as primary | `assistant-projet` |
-| **command** | **what you trigger** by name (slash-command) — a bridge to the native engine when it can run without AI | `/ap-scan-projets`, `/ap-statut-projet` |
-| **skill** | **how to do X well** : a procedure module loaded on demand when the task matches it | (coming) |
+| **agent** | Who dialogues and carries the assistance role | `assistant-projet` |
+| **command** | Explicitly triggered action, notably toward the native engine | `/ap-scan-projets`, `/ap-statut-projet` |
+| **skill** | Specialized procedure loaded when the context requires it | coming |
+
+The default stack currently uses:
+
+- **OpenCode** as the agent able to read and work on the folder, « the hammer »;
+- **Obsidian** as the Markdown consulting and editing environment, « the vault ».
+
+They are **default choices, not conceptual dependencies**.
+
+Any agent able to work on the files can potentially replace OpenCode.
+
+Any environment able to edit Markdown can replace Obsidian.
+
+---
 
 ## The 3 feeding modes
-| Mode | What happens |
+
+Do not confuse with the three operating levels above.
+
+They answer a different question: **how does the information get into the objects?**
+
+| Mode | How it works |
 |---|---|
-| **A — Direct** | you fill the Markdown yourself |
-| **B — Interview** | the agent asks the template's questions and fills **as the data arrives** (not an interrogation block) |
-| **C — Passive listening** ⭐ | the agent **spots in your exchanges** what could fill an artefact, **proposes** it, asks for validation **unless it's obvious** (otherwise `[À confirmer]` + source) |
+| **A — Direct** | You modify the Markdown directly |
+| **B — Interview** | The agent progressively asks the relevant questions and feeds the objects |
+| **C — Passive listening** ⭐ | The agent spots potentially relevant information in the exchanges and proposes its integration |
 
-## Phase gates (PM²)
-`Lancement → RfP → Planification → RfE → Exécution → RfC → Clôture`, with **Suivi & Contrôle** across all phases. **A gate blocks the next phase** : the PM2-27 exit checklist must be green before moving on.
+In mode C, the assistant asks for validation when needed. Uncertain information can be stored as `[À confirmer]` with its source rather than prematurely turned into a fact.
 
-## Connections (optional, per project)
+---
 
-**Currently implemented** :
-- **SuperProductivity** : 1 work package = 1 task (tag `pm2`, `sp_id` frontmatter)
-- **OpenProject** : artefacts = documents to import ; WPS = work packages (later: MCP read/write)
-- **GitHub Issues / GitLab Issues** : backlog WPs (`_meta/backlog/`, 1 file = 1 WP) are transformable into tickets (`op_id` / `sp_id` frontmatter)
+## PM² governance currently implemented
 
-**Connection ideas (not implemented)** — suggest them in the issue:
-- **Notion** : PM² artefacts (sheets, minutes, reports) as Notion pages for a non-Obsidian team
-- **MCP** (Model Context Protocol) : direct read/write of connected tools from the agent (OpenProject already targeted, v. 17.9)
-- **Jira / Azure DevOps** : export WPs to enterprise ticketing
-- **Calendar (ICS)** : PM2-15 milestones / gate dates as meeting invites
-- **CSV / Excel** : export of the progress table (`projet.md` section 3) for manager reporting
-- **Obsidian Local REST API** : direct queries on the vault from the agent
+The current path follows PM²:
 
-> 📬 **A connection idea? Suggest it** : [suggestions issue →](https://github.com/Moosh-be/assistant-projet-pm2/issues/1) (tool, PM² use, import/export/bidirectional, API/SDK link).
+**Lancement → RfP → Planification → RfE → Exécution → RfC → Clôture**
+
+with **Follow-up & Control** during the whole cycle.
+
+A gate conditions the next phase: the corresponding exit checklist must be validated before moving on.
+
+This logic belongs to the **PM² layer** of the project.
+
+It must not become a universal constraint imposed on all future activity types.
+
+---
+
+## Connections
+
+The connectors progressively materialize the principle that **business objects exist independently of the tools that consume them**.
+
+### Currently implemented
+
+- **SuperProductivity**: 1 WP = 1 task, with tag `pm2` and `sp_id` in the frontmatter;
+- **OpenProject**: artefacts importable as documents, WPs as work packages; MCP read/write planned;
+- **GitHub Issues / GitLab Issues**: the Markdown WPs of `_meta/backlog/` can be turned into tickets.
+
+### Planned connections
+
+- **Notion** — publishing the artefacts as pages;
+- **MCP (Model Context Protocol)** — direct read/write toward connected systems;
+- **Jira / Azure DevOps** — synchronization with enterprise ticketing;
+- **Ivanti** — integration of objects from service and activity management;
+- **Microsoft Planner / Microsoft To Do** — tasks and actions;
+- **Calendar / ICS** — milestones and gates;
+- **CSV / Excel** — progress tables and reporting;
+- **SharePoint / structured lists** — exposing the object properties;
+- **Obsidian Local REST API** — direct queries on an Obsidian space.
+
+The long-term goal is however not to accumulate specific integrations.
+
+It is to establish a **simple enough exchange model that a new tool can become a producer, a consumer or a synchronizer of business objects.**
+
+📬 A connection idea? [Propose it in the dedicated issue](https://github.com/Moosh-be/assistant-projet-pm2/issues/1), specifying the tool, the use case, the desired direction (import, export or bidirectional) and, if available, its API/SDK.
+
+---
 
 ## Forks
-- **This repo = the PUBLIC original** (generic PM² contribution, no company data).
-- **votre organisation fork (private, GitLab)** : adapts each template to the votre organisation Word templates v3.0.1 (translated FR) + votre organisation roles/processes.
+
+- **This repo is the public original**: generic contribution, no company data.
+- **Private votre organisation fork, GitLab**: adaptation to the PM² de votre organisation v3.0.1 Word templates, the French translations and the internal roles/processes.
+
+This separation is deliberate: the specifics of an organization must not become constraints of the generic model.
+
+---
 
 ## Contributing
-PM²-friendly : keep the templates **generic** (no company data in the public repo). Language : templates are in **French** (the contribution language here) — English variants welcome.
+
+Contributions are welcome, notably around:
+
+- new business object types;
+- new methods and practices;
+- connectors;
+- Markdown ⇄ structured format transformations;
+- native automations;
+- procedures/skills for the agents;
+- improving the existing PM² layer.
+
+For PM², keep the templates **generic** and do not introduce company-specific data in the public repo.
+
+The current main language of the templates is **French**. English variants are welcome.
+
+---
+
+## Vision, values, right to make mistakes
+
+The content lives in the docs — the README points to it:
+
+- 🧭 **Vision, values, principles, non-goals and the right to make mistakes** → [`docs/philosophie-valeurs.md`](docs/philosophie-valeurs.md)
+- 🤝 **Contributing** → the [Contributing](#contributing) section above + [`docs/philosophie-valeurs.md`](docs/philosophie-valeurs.md) §4
 
 ## License
-MIT (see [LICENSE](./LICENSE)).
+
+**MIT** (see [LICENSE](./LICENSE)).
 
 ## Origin & forks
-- **Origin** : this repository is the **original** of this work — the name **assistant-méthode** (repo: `assistant-projet-pm2`, rename pending) is attached to it.
-- **Forks & names** : a fork or a derivative must **cite its origin** (this repository + the author) and use a **distinct, non-misleading name** — it must not present itself as the original or as an official extension.
-- **votre organisation fork** (`assistant-méthode-organisation`, private, GitLab) : votre organisation pre-configuration of the kit; **one-way flow** — its changes never flow back to this repository.
+
+- **Origin**: this repository is the **original** of this work — the name **assistant-méthode** (repo: `assistant-projet-pm2`, rename pending) is attached to it.
+- **Forks & names**: a fork or a derivative must **cite its origin** (this repository + the author) and use a **distinct, non-misleading name** — it must not present itself as the original, nor as an official extension.
+- **votre organisation fork** (`assistant-méthode-organisation`, private, GitLab): votre organisation pre-configuration of the kit; **one-way flow** — its changes never flow back to this repository.
 - Referenced **PM² contributions** (official guides) stay under their original license (CC BY) — separate files, credited.
+
+---
+
+### In one sentence
+
+**Business objects in Markdown that you own, methods to govern them, connectors to exchange them, and AI when it genuinely adds something.**

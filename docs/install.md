@@ -4,28 +4,36 @@
 > Les deux sont interchangeables : n'importe quel **agent qui lit un dossier de Markdown** (opencode, Claude Code, gemini-cli…) + n'importe quel **gestionnaire de notes Markdown** (Obsidian, Logseq, VS Code…). Ici on installe la pile par défaut.
 
 ## 1. Le coffre — Obsidian
-1. Installer **Obsidian** (https://obsidian.md) — gratuit pour usage perso.
+
+1. Installer **Obsidian** (<https://obsidian.md>) — gratuit pour usage perso.
 2. **Créer un vault** : « Open folder as vault » → le dossier qui contiendra tes projets (ex. `C:\vault` ou un dossier git).
 3. **Aucun plugin requis** par l'assistant (tout est Markdown + frontmatter). Optionnel recommandé :
    - **Templater** ou **Core Templates** : pour cloner le squelette d'un projet mince en un clic (§ prise-en-main §6).
 4. (Recommandé) mettre le vault **sous git** (`git init`) → chaque projet est versionné.
 
 ## 2. Le marteau — opencode
-1. Prérequis : **Node.js ≥ 18** (https://nodejs.org).
+
+1. Prérequis : **Node.js ≥ 18** (<https://nodejs.org>).
 2. Installer opencode (global) :
-   ```
+
+   ```bash
    npm install -g opencode-ai
    ```
+
 3. Vérifier :
-   ```
+
+   ```bash
    opencode --version
    ```
+
 4. Se connecter (première fois) : `opencode /login` (ou configure ton provider/LLM).
 5. **Lancer dans un projet** :
-   ```
+
+   ```bash
    cd <vault>/projects/Mon-Projet
    opencode
    ```
+
 6. (Optionnel) dans `opencode.json` du projet ou du vault : autoriser l'écriture dans le dossier projet.
 
 > **Projet mince (WP-0025)** : le `opencode.json` du projet pointe sur l'`AGENT-projet.md` **du bundle** (chemin absolu) + la copie machine de l'harness vit **dans** le projet (`.opencode/` — créée par `sync` / `bootstrap`). Le projet ne porte pas lui-même le protocole.
@@ -37,11 +45,12 @@
 > **Principe** : *tout ce qui est faisable sans IA, se fait sans IA.* Le script natif (sans dépendance, aucun package) fait le travail **déterministe** ; l'agent ne raisonne que pour conduire, écouter, décider.
 
 À la racine du **bundle** :
+
 - Windows : `.\assistant.ps1 <cmd>` (PowerShell 5.1+ / pwsh, ASCII pur)
 - macOS / Linux : `./assistant.sh <cmd>`
 
 | Commande | Nature | Ce qu'elle fait |
-|---|---|---|
+| --- | --- | --- |
 | `scan` | déterministe | les projets des racines : 3 buckets (assistés **mince / copie complète** · pourraient · sans signal) + signaux + phase/gate |
 | `statut <projet>` | déterministe | phase + gate + rôles + tickets + tableau d'avancement |
 | `new <nom> [racine] [-doc]` | déterministe | crée un projet **MINCE** (doc `projet.md` + `01..05` + `_meta/` neuf, config de connexion, lanceur mince, bootstrap — `projet.md` pré-rempli) · **`-doc`** = projet sans code : seul `_meta/` est créé (fiche + squelette), l'outillage n'est pas déployé — à compléter plus tard avec `add` |
@@ -53,13 +62,14 @@
 | `?` / (aucun arg) | — | le menu statique (toutes les commandes) |
 
 > **Projet mince (WP-0025)** : le projet ne contient **que** la doc + la config de connexion (`_meta/registry/connexions.md` partagée, `connexions.local.md` machine gitignorée) + le lanceur mince + le bootstrap. L'outillage (templates, checklists, protocole, harness) **vit dans le bundle** et reste là.
-
 > **Source unique** : la logique de scan/statut/menu vit **une seule fois** — dans le script. Les commandes opencode `/ap-scan-projets`, `/ap-statut-projet` et `/assistant-menu` **l'appellent** ; l'agent présente le résultat et conduit (il ne re-développe pas la logique).
 
 ## 4. Brancher le bundle (une fois)
-```
+
+```bash
 git clone <url-du-repo> ~/templates/assistant-projet-pm2
 ```
+
 Puis pour chaque projet : `assistant.ps1 new <Nom>` (création, **projet mince**) ou `assistant.ps1 add <dossier>` (projet existant) — depuis le bundle, ou depuis un projet (le lanceur mince délègue au bundle). La config partagée du projet pointe sur le repo (`assistant_git`) ; le bootstrap `installer` le clone là où tu le dis.
 
 ## 5. Projets déjà organisés (multi-racines)
@@ -76,6 +86,7 @@ Tu as déjà tes dossiers de projets, peut-être par plateforme (`code/github/�
 - À l'**activation** d'un projet (« commence le projet X », ou `assistant commence <nom>`), l'agent propose les **add-ons pertinents** d'après les signaux de CE projet (ex. `.git` + remote GitHub → GitHub Issue avec le repo pré-rempli) et remplit le frontmatter du projet (`op_id`, `sp_project`).
 
 ## 6. Tests de fumée
+
 - [ ] `opencode --version` OK
 - [ ] `install.ps1` / `install.sh` relançable : récap honnête, registre à jour, zéro dossier parasite, **menu natif + conseil affichés à la fin** (scan si projets existants, sinon créer un premier projet)
 - [ ] `assistant.ps1 scan` / `./assistant.sh scan` : les racines sont scannées, les 3 buckets affichés, les projets « assistés » annoncés avec leur phase **+ suffixe mince / copie complète**

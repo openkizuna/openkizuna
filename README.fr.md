@@ -52,6 +52,7 @@ Cette convention volontairement légère constitue le socle du projet.
 - [Connexions](#connexions)
 - [Forks](#forks)
 - [Contribution](#contribution)
+- [Vision, valeurs, droit à l'erreur](#vision-valeurs-droit-à-lerreur)
 - [Licence](#licence)
 
 ## Pourquoi faire ça ?
@@ -493,6 +494,13 @@ Pour PM², conserver des templates **génériques** et ne pas introduire de donn
 La langue principale actuelle des templates est le **français**. Les variantes anglaises sont bienvenues.
 
 ---
+
+## Vision, valeurs, droit à l'erreur
+
+Le contenu vit dans la doc — le readme pointe :
+
+- 🧭 **Vision, valeurs, principes, anti-objectifs et droit à l'erreur** → [`docs/philosophie-valeurs.md`](docs/philosophie-valeurs.md)
+- 🤝 **Contribution** → la section [Contribution](#contribution) ci-dessus + [`docs/philosophie-valeurs.md`](docs/philosophie-valeurs.md) §4
 
 ## Licence
 
