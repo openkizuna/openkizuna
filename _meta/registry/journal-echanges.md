@@ -229,3 +229,71 @@
 - **Tag** : draft
 - **Réponse** :
   >
+
+### 025 — Wizard 3/3 : la valeur courante des connexions n'est pas affichée
+- **Contexte** : test de l'installation (07/12) — l'étape 1/3 (racines) relit bien la config (WP-0097) ; l'étape **3/3 (connexions)** non : `openproject = oui` + `openproject_url = https://projet.example.org` existent dans `.assistant.config`, mais la question de l'URL propose le placeholder générique `https://<instance>` comme valeur — un validé sans retaper **écraserait** l'URL courante.
+- **Question** : « C'était perdu ? ou le principe d'afficher la valeur actuelle n'est pas encore appliquée partout dans l'installeur ? »
+- **Source** : session du 07/12/2026
+- **Tag** : traité
+- **Réponse** :
+  > Traitée dans la session (07/12) : **rien n'est perdu** — la config est lue, mais uniquement pour l'étape 1/3 (racines, WP-0097) ; l'étape 3/3 (connexions) repart de zéro. **WP-0099** tracé (haute, fix) : généraliser la règle « lire avant d'écrire » aux connexions (OpenProject / SuperProductivity / GitHub / GitLab) — valeur courante affichée et proposée comme défaut.
+  > **Suivi 07/12** : WP-0099 **fait** + validé terrain (test réel de l'utilisateur : « c'est pas mal du tout »).
+
+### 026 — Nom du script d'installation : « install » est un one-shot
+- **Contexte** : l'utilisateur vient de **tester l'installation réelle** et en est **satisfait** (« c'est pas mal du tout ») — mais l'installeur est **re-lançable à volonté** (idempotent, re-propose les valeurs courantes : WP-0097 racines, WP-0099 connexions). Le verbe **`install`** fait « one-shot » : on n'**installe** qu'une fois, alors que l'outil est pensé pour être **re-lancé** à chaque besoin.
+- **Question** : « install a un coté oneshot, setup, configure peut-être moins. Je veux un terme qui attire pour la première fois mais qui montre aussi qu'on peut la relancer chaque fois que nécéssaire » → **proposer le nom (fichier + verbe + titre)** qui fait à la fois « premier contact » et « re-lançable à volonté ».
+- **Source** : session du 07/12/2026
+- **Tag** : traité
+- **Réponse** :
+  > **setup, en 2 temps** (décision 07/12, validée par question) :
+  > 1. **Phase 1 (faite 07/12)** : les deux scripts affichent déjà **`SETUP — assistant-projet-pm2`** en bandeau + « À relancer à tout moment : chaque valeur déjà posée est re-proposée (Entrée = conserver). Ce n'est PAS une installation à faire une seule fois. » + texte de fin « Setup terminé » ; README fr/en alignés (« le setup … à relancer à tout moment », arbo : « wizard de setup (re-lançable à volonté) »). Les **noms de fichiers restent `install.ps1`/`install.sh`** (0 risque).
+  > 2. **Phase 2 (groupée au WP-0098)** : vrai renommage `setup.ps1`/`setup.sh` (git mv) + ~60 références dans les docs/README/`_meta` (hors WP faits = historique) + décision `docs/install.md` → `docs/setup.md`.
+  > Raisons : « setup » = accueil + re-lançable (moins one-shot qu'« install ») ; « configure » trop neutre/froid ; le renommage complet est groupé avec le WP-0098 qui retouche déjà ces fichiers (éviter 2 passes sur le même écran).
+
+### 029 — N-028 : le support du récit « gérer un projet, plus qu'une liste de tâches »
+<!-- renumérotée 08/12 : le numéro 026 était en double (2 entrées 026 le 07/12) — 1 numéro = 1 entrée -->
+- **Contexte** : la note N-028 (07/12, `classée`, contenu verbatim) porte le **récit fondateur** du produit (les objets d'un projet dépassent la liste de tâches · ils traversent les méthodes · le plus transversal = les gens) et dit « c'est un morceau de mon pitch elevator ». **Routage proposé** : rattachement **WP-0081** (pitch projet, `a-faire`) + en complément la section « pourquoi » des README (N-016, `en-cours`). La note porte **2 points ouverts** : ① `[À trancher]` le **support** (README / `DOC-PHILO.P` / le pitch WP-0081 — position IA : README court + pitch long, `DOC-PHILO.P` en renvoi) ; ② `[À confirmer]` « l'auxilaire de gestion » (orthographe du verbatim) = le nom visé (→ tranché **avec N-032**).
+- **Question** : (1) le support retenu (①) ? (2) l'orthographe « auxilaire » du verbatim est-elle le nom visé (②, avec N-032) ? (3) le routage vers WP-0081 te convient-il ?
+- **Source** : session du 07/12/2026
+- **Tag** : draft
+- **Réponse** :
+  >
+
+### 027 — N-032 : « assistant » → « auxiliaire de gestion », périmètre et forme de transparence
+- **Contexte** : la note N-032 (07/12, `classée`, « On utilise encore le mot assistant, on peut commencer à glisser vers "auxiliaire de gestion". On peut même être transparent sur l'hésitation sur le nom. ») rattachée au **journal 023** (la cascade du nom, `draft`). La note porte **2 points ouverts** : ① `[À trancher]` le **périmètre** — (a) doc seule (le code garde « assistant ») · (b) doc + commandes (`assistant.ps1` → `auxiliaire.ps1` ?) · (c) tout, repo compris — position IA : **(a) d'abord** (renommer la doc coûte 0 et se révoque ; renommer les commandes casse les habitudes et les scripts — leçon 06/12 `update` vs `sync`) ; ② `[À confirmer]` la **forme de la transparence** — encadré en tête de README vs section « nom » de `DOC-PHILO.P` — position IA : **l'encadré**, court, renvoyant au journal des échanges pour l'historique. N-028 est liée (le récit utilise déjà « auxiliaire de gestion ») → les deux notes se tranchent ensemble.
+- **Question** : (1) le périmètre du glissement lexical (a/b/c) ? (2) la forme de la transparence (encadré README vs section PHILO) ? (3) confirmation du rattachement au journal 023 ?
+- **Source** : session du 07/12/2026
+- **Tag** : traité
+- **Réponse** :
+  > **Traité 08/12 (N-032, zone 4)** : (1) **périmètre = (c) tout renommable** (doc +
+  > commandes + repo) — un seul utilisateur, une seule habitude à changer — **mais rien
+  > n'est renommé avant le choix du bon nom** ; ressource à intégrer avant de trancher :
+  > **une discussion Gemini** de l'utilisateur, à retrouver. (2) **forme = l'encadré** en
+  > tête du **README public** (`README.md` + `README.fr.md` ; la EN = traduction pure)
+  > renvoyant à ce journal. (3) **routage confirmé** vers **023** (le nom) ; **WP-0063** =
+  > exécutant du renommage une fois le nom choisi. Note N-032 → `en-cours` (`wp: WP-0063`).
+
+### 028 — L'installeur/configurateur (portail setup) : 2 WPs (objectif 0100 + livrable 0101) + BABOK (0102) — 3 sessions parallèles + état observé au retour
+- **Contexte** : décision 08/12 (verbatim) : « configure.ps1 ou setup.ps1 est mieux, avec derrière un menu et un affichage wizard. dans le menu on a : gérer l'installation de l'auxiliaire / gérer les activités / gérer les méthodes / gérer les pratiques / consulter la documentation / participer au projet "auxiliaire". dans chaque panneau on commence par un petit texte qui rappelle la philosophie et propose la doc plus détaillée — un texte plus sur le pourquoi que le comment ». → le menu identifie **1 livrable + 1 objectif = 2 WPs** (tranché utilisateur) : **WP-0100** l'objectif (« une prise en main sur l'ensemble des possibilités de l'auxiliaire en un point unique, "pédagogique" et "progressif" » = **critère d'acceptation** — passe `fait` **après validation terrain**, pas après le code écrit) + **WP-0101** le livrable (le « installeur/configurateur » : portail `setup.ps1`/`setup.sh` — menu 6 panneaux verbatim, **délégation** (le portail ne réimplémente rien : ① wizard existant · ② `assistant.ps1` · ③ liste `methode/` · ④ pratiques + BABOK · ⑤ `docs/` · ⑥ `remark` + contribution), **6 textes « pourquoi » en MD** (`docs/portail/01..06-*.md` — les `.ps1`/`.sh` restent **ASCII pur** PS 5.1), textes validés par le sponsor ; **ordre d'exécution = APRÈS WP-0098** (il possède le renommage `install`→`setup` + l'ordre des écrans du wizard) ; nom `setup` = décision 07/12 journal 026, `configure` déjà rejeté). + **BABOK (© IIBA)** ajouté dans l'espace **pratiques** (verbatim 08/12 : « on doit ajouter dans pratiques la boite à outil BABOK. Clairement on a besoin de ca pour travailler les 2 WPs précédents ») → **WP-0102** slot « avec licence » (pattern WP-0051 : **référé, pas développé** — le kit ne recopie pas le contenu IIBA ; dimension 5 = outil d'action sans flux ; le panneau « pratiques » de WP-0101 doit pouvoir la **lister**) — décisions.md 08/12. **Exécution : 3 sessions neuves lancées à part** (1 point = 1 session, ~10 min, critère de fin observable) ; **numéros pré-assignés 0100/0101/0102** (max existant = 0099) → tracés indépendants, ordre de lancement indifférent ; ordre d'**exécution** plus tard : WP-0102 (dépendance) → WP-0098 (renommage) → WP-0101 (portail) → WP-0100 (validation terrain).
+- **Question** : **état observé au retour** (les 2 sessions « run ») — WP-0100 ✓ fichier (08:36) + ligne fiche (v27be) · WP-0101 ✓ fichier (08:41) mais **pas encore de ligne dans la table de la fiche** (édition fiche pendante / session en cours) · **WP-0102 = 2 lignes en double dans la fiche** (l'une → `WP-0102-toolbox-babok.md` = **fichier ABSENT**, statut « en cours dans une autre session » ; l'autre → `WP-0102-pratiques-babok-slot.md` = fichier ✓, v27bf) — risque : **2 fichiers pour le numéro 0102** (1 numéro = 1 WP).
+- **Source** : session du 08/12/2026
+- **Tag** : traité
+- **Réponse** :
+  > **Consigne pour la passe de consolidation** (après fin des sessions parallèles — 1 action = **réconcilier la fiche** `_meta/fiche.md`) : (1) **ajouter la ligne WP-0101** dans la table du backlog (fichier ✓ `WP-0101-installeur-configurateur.md` — acceptation = WP-0100, exécution après WP-0098) ; (2) **1 ligne + 1 fichier pour WP-0102** : fichier **canon = `WP-0102-pratiques-babok-slot.md`** (celui du prompt de tracé) — si `WP-0102-toolbox-babok.md` existe aussi (2ᵉ session parallèle) : **fusionner** son contenu dans le canon + passer le doublon `statut: annule` + note « doublon (session parallèle 08/12) — voir WP-0102-pratiques-babok-slot.md » (jamais de suppression silencieuse) ; (3) la fiche : **1 ligne par WP**, liens vers des fichiers existants uniquement (retirer la ligne orpheline) ; (4) vérifier le token `mis_a_jour` de la fiche (v27be/v27bf + token de la session WP-0101 — fusion propre).
+  > *IA — 08/12 (vérification de la consigne)* : **consolidation vérifiée conforme** — `WP-0102-toolbox-babok.md` **n'existe pas** (aucun doublon à fusionner) ; la fiche porte **1 ligne par WP** pour 0100/0101/0102/0103 (lignes 107-110), chaque lien pointe un fichier existant ; `mis_a_jour` = v27bh.
+
+### 030 — Le nom du wizard machine (après le portail `configure`) — 10/12
+- **Contexte** : 10/12, le **portail** d'entrée s'appelle `configure` (verbatim : « appelle le configure.sh ») — il remplace le nom « setup » du 07/12 (journal 026) pour le **point d'entrée menu**. Le **wizard machine** (racines / opencode / connexions — `install.ps1`/`.sh` actuel, appelé par le panneau 1 de `configure`) n'a pas encore de nom tranché dans ce nouveau découpage. WP-0098 (phase 2 : renommage + ordre des écrans) portait le renommage vers « setup » — son nom cible est **remis en cause** par l'arrivée de `configure`.
+- **Question** : le wizard machine (le panneau 1) : **garder `install`** (le mot « installation » reste exact — c'est ce qu'il fait : racines, opencode, connexions), ou le **renommer** (vers quoi ?) ? Et la phase 2 du WP-0098 (ordre des écrans question → explication → état → repérés → commandes nommées) : **conservée** (s'applique au wizard machine quelle que soit son appellation) ?
+- **Source** : session du 10/12/2026 (nuit — l'utilisateur endormi ; implémentation WP-0101 faite en `configure`, le wizard machine **inchangé** en attendant)
+- **Tag** : draft
+- **Réponse** :
+  >
+
+### 031 — Le wizard machine face à l'entrée parasite (incident 10/12)
+- **Contexte** : pendant les tests de `configure.sh` (nuit 10/12), une délégation du panneau 1 a lancé `install.sh` avec une **entrée standard parasite** (un « 2 » restant du pipe de test). Le wizard a interprété ces entrées comme des réponses et a **ré-écrit le bloc wizard de `.assistant.config`** : `racines` est passé des 3 racines réelles à **`aucune`** (et `os` → MINGW64, `genere_le` → 10/12 00:31). **Restauré** à la main (valeurs du 07/12 vérifiées avant le test). La config est gitignorée (pas de retour par git) → **aucune sauvegarde automatique**.
+- **Question** : protéger le wizard machine (`install.sh`/`.ps1`) contre l'entrée parasite — options : (a) **refuser** d'écrire si stdin est redirigé (pas de tty) et personne n'a forcé (`CONFIGURE_WIZARD`/`ASSISTANT_WIZARD`) — les tests doivent alors forcer explicitement ; (b) **confirmer avant l'écriture finale** (récapitulatif + « taper OUI pour écrire ») ; (c) **rien** (c'est à l'appelant de ne pas déléguer avec de l'entrée parasite — le portail ne doit plus déléguer le panneau 1 en mode non-interactif, c'est déjà le cas : le panneau 1 refuse si pas de wizard). Position assistant : **pour (a)** — c'est le comportement le plus sûr par défaut (un wizard qui écrit une config machine doit exiger un être humain au clavier), et (b) en renfort si l'usage le demande.
+- **Source** : session du 10/12/2026 (nuit — incident de test)
+- **Tag** : draft
+- **Réponse** :
+  > Rien à corriger.
