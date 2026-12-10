@@ -2,6 +2,8 @@
 # Principe : tout ce qui est faisable sans IA se fait sans IA.
 #   - l'IA (l'agent opencode) n'intervient QUE pour : conduire (mode B), ecouter (mode C), decider (add-ons).
 #   - le reste (trouver les projets, classer, lire le frontmatter, deployer) est deterministe -> ici.
+#   - une option REQUISE manquante -> une QUESTION, jamais un refus (WP-0106 : wizard par defaut).
+#     ASSISTANT_NO_WIZARD=1 -> jamais de question (script/CI) ; ASSISTANT_WIZARD=oui -> toujours.
 #
 # ARCHITECTURE (WP-0025) : le projet est MINCE.
 #   - la data = projet.md, 01..05, _meta (le fruit du travail) - elle voyage (sync chez un tiers).
@@ -13,7 +15,7 @@
 # Usage : .\assistant.ps1 <cmd> [args]      (macOS/Linux : ./assistant.sh <cmd> [args])
 #   scan               liste les projets des racines (assistes / pourraient / sans signal)
 #   statut <projet>    phase + gate + avancement d'un projet (sans argument : le projet courant, ou la liste)
-#   liste              les projets (nom + phase + gate) - depuis le kit ou les racines
+#   liste              les chantiers (nom + methode + phase + gate) - depuis le kit ou les racines (full : + le scan)
 #   new <nom> [racine] cree un projet MINCE (data + config + lanceur mince + bootstrap)
 #   add <dossier>      ajoute l'assistant (mince) a un projet existant (jamais d'ecrasement)
 #   sync [--force-harness]  (depuis un projet) verifie le bundle (version) + le harness opencode (remplace update)
@@ -81,6 +83,10 @@ function Get-Racines {
   }
   if ($null -eq $line -or $line -eq "aucune") { return @() }
   $paths = @([regex]::Matches($line, '(?:^|; )([^\(]+) \(') | ForEach-Object { $_.Groups[1].Value.Trim() } | Where-Object { $_ -ne "" })
+  if ($paths.Count -eq 0) {
+    # Tolerance (WP-0097) : ligne ecrite a la main sans qualificatif -> "a ; b"
+    $paths = @($line -split '\s;\s' | ForEach-Object { $_.Trim().Trim('"') } | Where-Object { $_ -ne "" -and $_ -ne "aucune" })
+  }
   return $paths
 }
 
@@ -139,6 +145,103 @@ function Find-Project([string]$name) {
     if (Test-ProjectDir $c) { return (Resolve-Path $c).Path }
   }
   return $null
+}
+
+# -- Wizard (WP-0106) : "ne rale pas, demande" ---------------------------------
+# Regle : une option REQUISE manquante -> une QUESTION, jamais un refus.
+# Ce qui ne se demande pas : les options a defaut evident (-doc, --force-harness, -statut).
+# Aucune question quand personne ne peut repondre (stdin redirige / agent / CI / script) :
+# on garde alors le message d'usage, non bloquant.
+#   ASSISTANT_NO_WIZARD=1     -> jamais de question (mode deterministe)
+#   ASSISTANT_WIZARD=oui      -> toujours (tests, demo, stdin redirige)
+function Test-Wizard {
+  $off = "$env:ASSISTANT_NO_WIZARD"; $on = "$env:ASSISTANT_WIZARD"
+  if ($off -in @("1","oui","yes","true","on")) { return $false }
+  if ($on -in @("1","oui","yes","true","on")) { return $true }
+  try { if ([Console]::IsInputRedirected) { return $false } } catch { }
+  return $true
+}
+
+# Question libre. Retourne le defaut si la reponse est vide ; $null si l'entree est fermee (EOF).
+function Ask-Texte([string]$q, [string]$defaut = "") {
+  $suf = ""
+  if (-not [string]::IsNullOrWhiteSpace($defaut)) { $suf = "  [Entree = $defaut]" }
+  $r = Read-Host ("  " + $q + $suf)
+  if ($null -eq $r) { return $null }
+  if ($r.Trim() -eq "") { return $defaut }
+  return $r.Trim()
+}
+
+# Question dont la reponse est obligatoire (on redemande, sans reproche). "" si entree fermee.
+function Ask-Obligatoire([string]$q) {
+  while ($true) {
+    $r = Ask-Texte $q
+    if ($null -eq $r) { Write-Host "  Entree fermee : annule."; return "" }
+    if ($r -ne "") { return $r }
+    Write-Host "  (une valeur est necessaire pour continuer)"
+  }
+}
+
+# Choix numerote. Retourne le NUMERO choisi (1..n) ou 0 = annuler.
+function Ask-Choix([string]$q, [string[]]$choix, [int]$defaut = 1) {
+  Write-Host ""
+  Write-Host ("  " + $q)
+  for ($i = 0; $i -lt $choix.Count; $i++) { Write-Host ("    {0}. {1}" -f ($i + 1), $choix[$i]) }
+  # "0. annuler" seulement si la liste ne propose pas deja "annuler".
+  $aZero = $true
+  foreach ($o in $choix) { if ("$o" -match '^annul') { $aZero = $false } }
+  if ($aZero) { Write-Host "    0. annuler" }
+  while ($true) {
+    $r = Ask-Texte "Choix" "$defaut"
+    if ($null -eq $r) { return 0 }
+    if ($r -match '^\d+$') {
+      $n = [int]$r
+      if ($n -ge 0 -and $n -le $choix.Count) { return $n }
+    }
+    Write-Host ("  Reponds par un numero de 1 a {0}, ou 0 pour annuler." -f $choix.Count)
+  }
+}
+
+# Un dossier EXISTANT (cree sur demande). Retourne "" si annule.
+function Ask-Dossier([string]$q, [string]$defaut = "") {
+  while ($true) {
+    $p = Ask-Texte $q $defaut
+    if ($null -eq $p) { return "" }
+    if ([string]::IsNullOrWhiteSpace($p)) { continue }
+    if (Test-Path $p -PathType Container) { return (Resolve-Path $p).Path }
+    $n = Ask-Choix ("Ce dossier n'existe pas : " + $p) @("le creer","saisir un autre chemin","annuler") 1
+    if ($n -eq 1) {
+      try { New-Item -ItemType Directory -Force -Path $p | Out-Null; return (Resolve-Path $p).Path }
+      catch { Write-Host "  Creation impossible : $($_.Exception.Message)" }
+    } elseif ($n -eq 0) { return "" }
+  }
+}
+
+# Les projets des racines (1 dossier avec projet.md ou <meta>/fiche.md = 1 projet).
+function Get-Projets {
+  $seen = @{}; $rows = @()
+  foreach ($r in (Get-Racines)) {
+    if (-not (Test-Path $r -PathType Container)) { continue }
+    foreach ($d in (Get-ChildItem $r -Directory)) {
+      if (-not (Test-ProjectDir $d.FullName)) { continue }
+      $full = (Resolve-Path $d.FullName).Path
+      if ($seen.ContainsKey($full)) { continue }
+      $seen[$full] = $true
+      $rows += [pscustomobject]@{ Nom = $d.Name; Chemin = $full }
+    }
+  }
+  return $rows
+}
+
+# Choix d'un projet existant. Retourne l'objet projet (Nom + Chemin) ou $null.
+function Ask-Projet([string]$q) {
+  $projs = @(Get-Projets)
+  if ($projs.Count -eq 0) { Write-Host "  Aucun projet dans les racines (voir : scan)."; return $null }
+  $choix = @()
+  foreach ($x in $projs) { $choix += ("{0}  [{1}]" -f $x.Nom, $x.Chemin) }
+  $n = Ask-Choix $q $choix 1
+  if ($n -eq 0) { return $null }
+  return $projs[$n - 1]
 }
 
 # Depot MINCE du projet (WP-0025) : la data + la config de connexion + le lanceur mince + le bootstrap.
@@ -272,7 +375,7 @@ function Deploy-Kit([string]$target, [string]$nom) {
 function Deploy-Harness([string]$target, [string]$bundle, [string]$meta) {
   $utf8 = New-Object System.Text.UTF8Encoding($false)
   $added = @()
-  # 1) .opencode/agent + command (fichiers manquants, recursif) — les SKILLS ne se copient PAS :
+  # 1) .opencode/agent + command (fichiers manquants, recursif) - les SKILLS ne se copient PAS :
   #    l'opencode.json du projet les pointe dans le bundle (champ "skills", toujours frais)
   foreach ($sub in @("agent","command")) {
     $src = Join-Path $bundle ".opencode/$sub"
@@ -327,12 +430,26 @@ function Deploy-Harness([string]$target, [string]$bundle, [string]$meta) {
 # -- Remarque au vol (WP-0021) -------------------------------------------------
 # Journal des remarques : on note au fil de l'usage, on remonte au projet assistant.
 function Cmd-Remarque([string]$msg) {
+  $wiz = Test-Wizard
   $p = (Get-Location).Path
   if (-not (Test-ProjectDir $p)) {
-    Write-Host "Tu n'es pas dans un projet (relancer depuis le dossier d'un projet - avec projet.md ou $MetaFolder/)."
-    return
+    if (-not $wiz) { Write-Host "Tu n'es pas dans un projet (relancer depuis le dossier d'un projet - avec projet.md ou $MetaFolder/)."; return }
+    $x = Ask-Projet "Tu n'es pas dans un projet : noter la remarque dans quel projet ?"
+    if ($null -eq $x) { Write-Host "  Annule : rien n'a ete note."; return }
+    $p = $x.Chemin
   }
-  if ([string]::IsNullOrWhiteSpace($msg)) { Write-Host "Usage : assistant remark <ta remarque>"; return }
+  if ([string]::IsNullOrWhiteSpace($msg)) {
+    if (-not $wiz) { Write-Host "Usage : assistant remark <ta remarque>"; return }
+    Write-Host "  Ta remarque (une ligne vide pour terminer) :"
+    $lignes = @()
+    while ($true) {
+      $l = Read-Host "  >"
+      if ($null -eq $l -or $l.Trim() -eq "") { break }
+      $lignes += $l.Trim()
+    }
+    if ($lignes.Count -eq 0) { Write-Host "  Annule : rien n'a ete note."; return }
+    $msg = ($lignes -join " ")
+  }
   $dir = Join-Path $p "$MetaFolder/registry"
   if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }
   $f = Join-Path $dir "remarques.md"
@@ -459,7 +576,9 @@ function Cmd-Scan {
     Write-Host "  -> relancer l'install (install.ps1) pour definir les racines, puis relancer le scan."
     return
   }
+  $wiz = Test-Wizard
   $t_kit = 0; $t_part = 0; $t_pour = 0; $t_plain = 0
+  $candNum = 0; $candChemin = @()
   foreach ($r in $roots) {
     Write-Host ""
     Write-Host "=== $r ==="
@@ -496,8 +615,10 @@ function Cmd-Scan {
       }
     }
     if ($parts.Count -gt 0) {
-      Write-Host "  [A completer]"
+      Write-Host "  [A completer]  (le numero sert a :  assistant add <n>)"
       foreach ($d in $parts) {
+        $candNum++
+        $candChemin += $d.FullName
         $hasP = Test-Path (Join-Path $d.FullName "projet.md")
         $hasA = Test-Path (Join-Path $d.FullName "AGENT-projet.md")
         $hasM = Test-Path (Join-Path $d.FullName $mfScan)
@@ -505,20 +626,26 @@ function Cmd-Scan {
         if ($hasM -and -not $hasP) { $detail = "projet sans code (ne contient que $mfScan) -> assistant add" }
         elseif ($hasP -and -not $hasM) { $detail = "manque $mfScan/ -> assistant add" }
         elseif ($hasA -and -not $hasP) { $detail = "copie du kit sans projet.md -> assistant add" }
-        Write-Host ("    ~ {0}  -  {1}" -f $d.Name, $detail)
+        Write-Host ("    ~ {0,2}. {1}  -  {2}" -f $candNum, $d.Name, $detail)
       }
     }
     if ($pourrs.Count -gt 0) {
-      Write-Host "  [Pourraient (signaux)]"
+      Write-Host "  [Pourraient (signaux)]  (le numero sert a :  assistant add <n>)"
       foreach ($p in $pourrs) {
+        $candNum++
+        $candChemin += $p.Dir.FullName
         $s = $p.Sig
         if ($s.Count -gt 4) { $s = $s[0..3] + "..." }
-        Write-Host ("    ? {0}  -  {1}" -f $p.Dir.Name, ($s -join ", "))
+        Write-Host ("    ? {0,2}. {1}  -  {2}" -f $candNum, $p.Dir.Name, ($s -join ", "))
       }
     }
     if ($plain.Count -gt 0) {
-      Write-Host "  [Sans signal]"
-      foreach ($d in $plain) { Write-Host ("    . {0}" -f $d.Name) }
+      Write-Host "  [Sans signal]  (le numero sert a :  assistant add <n>)"
+      foreach ($d in $plain) {
+        $candNum++
+        $candChemin += $d.FullName
+        Write-Host ("    . {0,2}. {1}" -f $candNum, $d.Name)
+      }
     }
     $t_kit += ($mince.Count + $legacy.Count); $t_part += $parts.Count; $t_pour += $pourrs.Count; $t_plain += $plain.Count
     Write-Host ("  -> {0} dossiers : {1} assistes, {2} a completer, {3} pourraient, {4} sans signal" -f $dirs.Count, ($mince.Count + $legacy.Count), $parts.Count, $pourrs.Count, $plain.Count)
@@ -526,47 +653,80 @@ function Cmd-Scan {
   Write-Host ""
   Write-Host ("Total : {0} dossiers - {1} assistes, {2} a completer, {3} pourraient, {4} sans signal" -f ($t_kit + $t_part + $t_pour + $t_plain), $t_kit, $t_part, $t_pour, $t_plain)
   Write-Host "Travailler sur un projet :  assistant commence <nom>   (ou, dans opencode : 'commence le projet <nom>')"
-  Write-Host "Ajouter l'assistant (mince) a un dossier :  assistant add <dossier>   (jamais d'ecrasement)"
-}
-
-# Show-ProjetListe : la liste des projets (nom + phase + gate) - WP-0024.
-function Show-ProjetListe {
-  $seen = @{}
-  $rows = @()
-  foreach ($r in (Get-Racines)) {
-    if (-not (Test-Path $r -PathType Container)) { continue }
-    foreach ($d in (Get-ChildItem $r -Directory)) {
-      if (-not (Test-ProjectDir $d.FullName)) { continue }
-      $full = (Resolve-Path $d.FullName).Path
-      if ($seen.ContainsKey($full)) { continue }
-      $seen[$full] = $true
-      $mf = (Get-MetaFolder)
-      $src = Join-Path $full "projet.md"
-      if (-not (Test-Path $src)) { $src = Join-Path $full "$mf/fiche.md" }
-      $fm = Read-Frontmatter $src
-      $rows += [pscustomobject]@{ Nom = $d.Name; Phase = $fm["phase"]; Gate = $fm["gate_suivant"] }
+  Write-Host "Ajouter l'assistant (mince) a un dossier :  assistant add <dossier>   (ou  add <n> = le numero d'un candidat ci-dessus)   (jamais d'ecrasement)"
+  if ($wiz -and $candChemin.Count -gt 0) {
+    $r = Ask-Texte "Placer l'assistant sur un numero de candidat ? (vide = ne rien faire)" ""
+    if ($null -ne $r -and $r.Trim() -ne "") {
+      $sel = @($r.Trim() -split '\s+' | Where-Object { $_ -ne "" })
+      $ok = $true
+      foreach ($t in $sel) {
+        if ($t -notmatch '^\d+$' -or [int]$t -lt 1 -or [int]$t -gt $candNum) { $ok = $false; Write-Host ("  '{0}' : numero inconnu (1..{1})" -f $t, $candNum); continue }
+      }
+      if (-not $ok) { return }
+      foreach ($t in $sel) {
+        $i = [int]$t - 1
+        Cmd-Add $candChemin[$i]
+      }
     }
   }
+}
+
+# Show-ProjetListe : la liste des chantiers (methode + nom + phase + gate) - WP-0024 + N-040.
+# La methode primaire s'affiche AVANT le statut (decision 08/12) : frontmatter methode: ;
+# le fallback est explicite ("methode non declaree"), jamais un vide [ / ].
+# Argument $full (N-040) : liste + le scan complet (les candidats y portent un numero = assistant add <n>).
+function Show-ProjetListe([bool]$full = $false) {
+  $rows = @()
+  foreach ($d in @(Get-Projets)) {
+    $mf = (Get-MetaFolder)
+    $src = Join-Path $d.Chemin "projet.md"
+    if (-not (Test-Path $src)) { $src = Join-Path $d.Chemin "$mf/fiche.md" }
+    $fm = Read-Frontmatter $src
+    $meth = $fm["methode"]
+    if ($meth -eq "") { $meth = "methode non declaree" }
+    $rows += [pscustomobject]@{ Nom = $d.Nom; Methode = $meth; Phase = $fm["phase"]; Gate = $fm["gate_suivant"] }
+  }
   Write-Host ""
-  if ($rows.Count -eq 0) { Write-Host "Aucun projet trouve dans les racines."; return }
-  Write-Host ("  Projets ({0}) :  statut <nom>  (le nom = le nom du dossier)" -f $rows.Count)
+  if ($rows.Count -eq 0) { Write-Host "Aucun chantier trouve dans les racines."; return }
+  Write-Host ("  Chantiers ({0}) :  statut <nom>  (le nom = le nom du dossier)" -f $rows.Count)
   foreach ($x in $rows) {
-    Write-Host ("    {0,-28} [{1,-14} / {2}]" -f $x.Nom, $x.Phase, $x.Gate)
+    Write-Host ("    {0,-28} {1,-14} [{2,-14} / {3}]" -f $x.Nom, $x.Methode, $x.Phase, $x.Gate)
+  }
+  if ($full) {
+    Write-Host ""
+    Write-Host "  Les dossiers SANS l'assistant (le numero sert a :  assistant add <n>) :"
+    Cmd-Scan
+  } else {
+    Write-Host "  (les dossiers SANS l'assistant (candidats a installer) :  scan   -  ou :  liste full)"
   }
 }
 
 function Cmd-Statut([string]$name) {
   # Sans argument : le projet du DOSSIER COURANT (si c'en est un) - pour le /ap-statut-projet depuis le projet.
-  # Hors projet : la liste des projets (WP-0024).
+  # Hors projet : la liste des projets (WP-0024), puis on demande lequel (WP-0106).
+  $wiz = Test-Wizard
   if ([string]::IsNullOrWhiteSpace($name)) {
     if (Test-ProjectDir (Get-Location).Path) { $p = (Get-Location).Path }
-    else { Show-ProjetListe; return }
+    else {
+      Show-ProjetListe
+      if (-not $wiz) { return }
+      $x = Ask-Projet "Voir le detail de quel projet ?"
+      if ($null -eq $x) { return }
+      $p = $x.Chemin
+    }
   } else {
     $p = Find-Project $name
     if ($null -eq $p) {
-      Write-Host "Projet '$name' introuvable (cherche dans le kit, le dossier courant et les racines)."
+      if (-not $wiz) {
+        Write-Host "Projet '$name' introuvable (cherche dans le kit, le dossier courant et les racines)."
+        Show-ProjetListe
+        return
+      }
       Show-ProjetListe
-      return
+      Write-Host "  Projet '$name' introuvable (cherche dans le kit, le dossier courant et les racines)."
+      $x = Ask-Projet "Voir le detail de quel projet ?"
+      if ($null -eq $x) { return }
+      $p = $x.Chemin
     }
   }
   # Source de verite : projet.md sinon _meta/fiche.md (projet sans code - WP-0019).
@@ -628,16 +788,59 @@ function Cmd-Statut([string]$name) {
 }
 
 function Cmd-New([string]$name, [string]$rootOverride, [bool]$doc) {
-  if ([string]::IsNullOrWhiteSpace($name)) { Write-Host "Usage : assistant new <nom> [racine] [-doc]"; return }
   # NB : pas de $root ici - PowerShell est insensible a la casse, $root ecraserait le $Root global (chemin du kit).
+  $wiz = Test-Wizard
+  # Nom (requis) : question si manquant.
+  if ([string]::IsNullOrWhiteSpace($name)) {
+    if (-not $wiz) { Write-Host "Usage : assistant new <nom> [racine] [-doc]"; return }
+    Write-Host ""
+    Write-Host "  Creation d'un projet MINCE : la doc + la config de connexion + le lanceur (l'outillage reste dans le bundle)."
+    $name = Ask-Obligatoire "Nom du projet"
+    if ($name -eq "") { Write-Host "  Annule : rien n'a ete cree."; return }
+  }
+  while ($name -match '[<>:"/\\|?*]') {
+    if (-not $wiz) { Write-Host "Nom invalide : $name (caracteres interdits : < > : / \ | ? *)"; return }
+    Write-Host "  Ce nom ne peut pas etre un dossier (< > : / \ | ? * sont interdits)."
+    $name = Ask-Obligatoire "Nom du projet"
+  }
   $rroot = $rootOverride
   if ([string]::IsNullOrWhiteSpace($rroot)) {
     $roots = @(Get-Racines)
-    if ($roots.Count -eq 0) { Write-Host "Aucune racine definie : passe une racine (assistant new <nom> <racine>) ou lance install."; return }
-    $rroot = $roots[0]
+    if (-not $wiz) {
+      if ($roots.Count -eq 0) { Write-Host "Aucune racine definie : passe une racine (assistant new <nom> <racine>) ou lance install."; return }
+      $rroot = $roots[0]
+    } elseif ($roots.Count -gt 0) {
+      $n = Ask-Choix "Dans quelle racine creer '$name' ?" (@($roots) + @("autre chemin (a saisir)")) 1
+      if ($n -eq 0) { Write-Host "  Annule : rien n'a ete cree."; return }
+      if ($n -eq $roots.Count + 1) {
+        $rroot = Ask-Dossier "Dossier parent du projet (chemin)"
+        if ($rroot -eq "") { Write-Host "  Annule : rien n'a ete cree."; return }
+      } else { $rroot = $roots[$n - 1] }
+    } else {
+      Write-Host "  Aucune racine n'est configuree : on peut en indiquer une maintenant (elle n'est pas enregistree)."
+      $rroot = Ask-Dossier "Dossier parent du projet (chemin)"
+      if ($rroot -eq "") { Write-Host "  Annule : rien n'a ete cree."; return }
+    }
+  } elseif (-not (Test-Path $rroot -PathType Container)) {
+    if (-not $wiz) { Write-Host "Racine introuvable : $rroot"; return }
+    $rroot = Ask-Dossier "Dossier parent du projet (chemin)" $rroot
+    if ($rroot -eq "") { Write-Host "  Annule : rien n'a ete cree."; return }
   }
   $target = Join-Path $rroot $name
-  if (Test-Path $target) { Write-Host "'$target' existe deja -> rien n'est cree ni ecrase."; return }
+  while (Test-Path $target) {
+    if (-not $wiz) { Write-Host "'$target' existe deja -> rien n'est cree ni ecrase."; return }
+    $n = Ask-Choix ("'$target' existe deja - que faire ?") @("choisir un autre nom","ajouter l'assistant a ce dossier (add)","annuler") 1
+    if ($n -eq 1) {
+      $name = Ask-Obligatoire "Autre nom"
+      if ($name -eq "") { Write-Host "  Annule : rien n'a ete cree."; return }
+      while ($name -match '[<>:"/\\|?*]') {
+        Write-Host "  Ce nom ne peut pas etre un dossier (< > : / \ | ? * sont interdits)."
+        $name = Ask-Obligatoire "Autre nom"
+      }
+      $target = Join-Path $rroot $name
+    } elseif ($n -eq 2) { Cmd-Add $target; return }
+    else { Write-Host "  Annule : rien n'a ete cree."; return }
+  }
   if ($doc) {
     # Projet sans code (WP-0019) : SEUL le dossier meta est cree (fiche + squelette), pas le kit.
     $date = Get-Date -Format "yyyy-MM-dd"
@@ -680,20 +883,99 @@ function Cmd-New([string]$name, [string]$rootOverride, [bool]$doc) {
   Write-Host "  (ou, sans ouvrir opencode : assistant commence $name)"
 }
 
-function Cmd-Add([string]$path) {
-  if ([string]::IsNullOrWhiteSpace($path)) { Write-Host "Usage : assistant add <dossier>"; return }
-  # Resolution : chemin absolu ou relatif au dossier courant ; sinon recherche sous chaque racine.
-  $target = (Resolve-Path $path -ErrorAction SilentlyContinue)
-  if ($null -eq $target) {
-    $found = @()
-    foreach ($r in (Get-Racines)) {
-      $c = Join-Path $r $path
-      if (Test-Path $c -PathType Container) { $found += (Resolve-Path $c) }
-    }
-    if ($found.Count -eq 0) { Write-Host "Dossier introuvable : $path (cherche le dossier courant + les racines) - pour un projet NEUF : assistant new <nom>"; return }
-    $target = $found[0]
+# Resolution de la cible de `add` : dossier courant / chemin / nom sous une racine. $null si introuvable.
+function Resolve-AddTarget([string]$path) {
+  if ([string]::IsNullOrWhiteSpace($path)) { return $null }
+  $t = (Resolve-Path $path -ErrorAction SilentlyContinue)
+  if ($null -ne $t -and (Test-Path $t.Path -PathType Container)) { return $t.Path }
+  foreach ($r in (Get-Racines)) {
+    $c = Join-Path $r $path
+    if (Test-Path $c -PathType Container) { return (Resolve-Path $c).Path }
   }
-  $target = $target.Path
+  return $null
+}
+
+function Cmd-Add([string]$path) {
+  $wiz = Test-Wizard
+  # Un numero = le numero d'un candidat du scan (N-040) : on reperes les candidats dans le
+  # MEME ORDRE que le scan (par racine, puis [A completer] / [Pourraient] / [Sans signal]).
+  if ($path -match '^\d+$') {
+    # Le n° est DETERMINISTE (re-scan dans l'ordre du scan) : il ne pose aucune question,
+    # il fonctionne donc meme en mode non interactif (script/CI) - N-040.
+    $n = [int]$path
+    Write-Host ""
+    Write-Host ("  Le numero {0} vient du scan : je reperes les candidats..." -f $n)
+    $cand = @()
+    $mfAdd = (Get-MetaFolder)
+    foreach ($r in (Get-Racines)) {
+      if (-not (Test-Path $r -PathType Container)) { continue }
+      $dirs = @(Get-ChildItem -Path $r -Directory -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike '.*' })
+      $pCat = @(); $oCat = @(); $lCat = @()
+      foreach ($d in $dirs) {
+        $hasP = Test-Path (Join-Path $d.FullName "projet.md")
+        $hasA = Test-Path (Join-Path $d.FullName "AGENT-projet.md")
+        $hasM = Test-Path (Join-Path $d.FullName $mfAdd)
+        if ($hasP -and $hasM) { continue }
+        elseif ($hasP -or $hasA -or $hasM) { $pCat += $d }
+        elseif (@(Get-Signaux $d.FullName).Count -gt 0) { $oCat += $d }
+        else { $lCat += $d }
+      }
+      foreach ($x in @($pCat + $oCat + $lCat)) { $cand += $x.FullName }
+    }
+    if ($cand.Count -lt $n) {
+      Write-Host ("  Le numero {0} n'existe pas ({1} candidat(s) reperes) - relancer :  assistant scan" -f $n, $cand.Count)
+      return
+    }
+    $path = $cand[$n - 1]
+    Write-Host ("  -> {0}" -f $path)
+  }
+  if ([string]::IsNullOrWhiteSpace($path)) {
+    if (-not $wiz) { Write-Host "Usage : assistant add <dossier>"; return }
+    # Les candidats : les dossiers des racines qui n'ont PAS encore l'assistant.
+    $cands = @()
+    foreach ($r in (Get-Racines)) {
+      if (-not (Test-Path $r -PathType Container)) { continue }
+      foreach ($d in (Get-ChildItem $r -Directory)) {
+        if (Test-ProjectDir $d.FullName) { continue }
+        $cands += [pscustomobject]@{ Nom = $d.Name; Chemin = $d.FullName }
+      }
+    }
+    $cands = @($cands | Select-Object -First 20)
+    Write-Host ""
+    Write-Host "  Ajout de l'assistant a un dossier existant (zero ecrasement)."
+    $choix = @()
+    foreach ($c in $cands) { $choix += ("{0}  ->  {1}" -f $c.Nom, $c.Chemin) }
+    $choix += @("saisir un chemin","creer un projet NEUF (new)","annuler")
+    $n = Ask-Choix "Quel dossier equiper ?" $choix 1
+    if ($n -eq 0 -or $n -eq $choix.Count) { Write-Host "  Annule."; return }
+    if ($n -eq $choix.Count - 1) {
+      $newNom = Ask-Obligatoire "Nom du projet a creer"
+      if ($newNom -eq "") { Write-Host "  Annule."; return }
+      Cmd-New $newNom "" $false
+      return
+    }
+    if ($n -eq ($cands.Count + 1)) { $path = Ask-Obligatoire "Chemin du dossier" }
+    else { $path = $cands[$n - 1].Chemin }
+  }
+  $target = Resolve-AddTarget $path
+  while ($null -eq $target) {
+    if (-not $wiz) { Write-Host "Dossier introuvable : $path (cherche le dossier courant + les racines) - pour un projet NEUF : assistant new <nom>"; return }
+    Write-Host "  Dossier introuvable : $path  (cherche le dossier courant + les racines)"
+    $n = Ask-Choix "Que faire ?" @("saisir un autre chemin","creer ce dossier et l'equiper","annuler") 1
+    if ($n -eq 0) { Write-Host "  Annule."; return }
+    if ($n -eq 1) { $path = Ask-Obligatoire "Chemin du dossier" }
+    else {
+      $full = ""
+      if ([System.IO.Path]::IsPathRooted($path)) { $full = $path }
+      else {
+        foreach ($r in (Get-Racines)) { if ($full -eq "") { $full = (Join-Path $r $path) } }
+        if ($full -eq "") { $full = $path }
+      }
+      try { New-Item -ItemType Directory -Force -Path $full | Out-Null; $path = $full }
+      catch { Write-Host "  Creation impossible : $($_.Exception.Message)"; $path = Ask-Obligatoire "Chemin du dossier" }
+    }
+    $target = Resolve-AddTarget $path
+  }
   if (-not (Test-Path (Join-Path $target "projet.md")) -and -not (Test-Path (Join-Path $target "AGENT-projet.md")) -and -not (Test-Path (Join-Path $target $MetaFolder))) {
     Write-Host "Aucun marqueur d'assistant dans '$target' : ajout dans un dossier vierge (OK)."
   }
@@ -720,14 +1002,42 @@ function Cmd-Add([string]$path) {
 }
 
 function Cmd-Commence([string]$name) {
-  if ([string]::IsNullOrWhiteSpace($name)) { Write-Host "Usage : assistant commence <nom>"; return }
-  $p = Find-Project $name
-  if ($null -eq $p) {
-    Write-Host "Projet '$name' introuvable. Pour le creer : assistant new ${name}"
-    return
+  $wiz = Test-Wizard
+  $p = $null
+  if ([string]::IsNullOrWhiteSpace($name)) {
+    if (-not $wiz) { Write-Host "Usage : assistant commence <nom>"; return }
+    $projs = @(Get-Projets)
+    if ($projs.Count -eq 0) {
+      Write-Host "  Aucun projet dans les racines : on peut en creer un tout de suite."
+      $n = Ask-Choix "Que faire ?" @("creer un projet NEUF (new)","annuler") 1
+      if ($n -ne 1) { Write-Host "  Annule."; return }
+      $name = Ask-Obligatoire "Nom du projet"
+      if ($name -eq "") { Write-Host "  Annule."; return }
+      Cmd-New $name "" $false
+      return
+    }
+    $x = Ask-Projet "Quel projet ouvrir avec l'agent ?"
+    if ($null -eq $x) { Write-Host "  Annule."; return }
+    $name = $x.Nom; $p = $x.Chemin
+  } else {
+    $p = Find-Project $name
+  }
+  while ($null -eq $p) {
+    if (-not $wiz) { Write-Host "Projet '$name' introuvable. Pour le creer : assistant new ${name}"; return }
+    Write-Host "  Projet '$name' introuvable."
+    $n = Ask-Choix "Que faire ?" @("le creer maintenant (new)","choisir un projet existant","annuler") 1
+    if ($n -eq 0 -or $n -eq 3) { Write-Host "  Annule."; return }
+    if ($n -eq 1) { Cmd-New $name "" $false; return }
+    $x = Ask-Projet "Quel projet ouvrir avec l'agent ?"
+    if ($null -eq $x) { Write-Host "  Annule."; return }
+    $name = $x.Nom; $p = $x.Chemin
   }
   if (-not (Get-Command opencode -ErrorAction SilentlyContinue)) {
-    Write-Host "opencode absent. L'installer : npm install -g opencode-ai  (puis relancer)"
+    if (-not $wiz) { Write-Host "opencode absent. L'installer : npm install -g opencode-ai  (puis relancer)"; return }
+    $n = Ask-Choix "opencode n'est pas installe sur cette machine - que faire ?" @("afficher la commande d'installation","afficher le chemin du projet","annuler") 1
+    if ($n -eq 1) { Write-Host "  npm install -g opencode-ai   (puis relancer : assistant commence $name)" }
+    elseif ($n -eq 2) { Write-Host "  Projet : $p" }
+    else { Write-Host "  Annule." }
     return
   }
   Write-Host ""
@@ -879,7 +1189,7 @@ function Cmd-Menu {
     Write-Host ""
     Write-Host "  Actions a envisager :"
     foreach ($x in @("Les espaces inconnus des racines  ->  scan",
-                     "La liste des projets (nom + phase + gate)  ->  liste",
+                     "La liste des chantiers (nom + methode + phase + gate)  ->  liste   (full : + le scan)",
                      "Le detail d'un projet  ->  statut <nom>",
                      "Travailler un projet avec l'agent  ->  commence <nom>   (ouvre opencode)",
                      "Creer un projet MINCE  ->  new <nom> [racine]   (-doc : sans code)",
@@ -990,11 +1300,12 @@ function Show-Menu {
   Write-Host "  methode/ : les methodes (PM2/fr - a venir : PfM2, PMFLEX, SAFe, Scrum, PRINCE2, Lean...)"
   Write-Host ""
   Write-Host "  -- Gerer les projets (depuis le kit ou les racines) --"
-  Write-Host "  scan                 les projets des racines : assistes (mince / copie complete) / pourraient / sans signal"
-  Write-Host "  liste                les projets (nom + phase + gate)"
+  Write-Host "  scan                 les chantiers des racines : assistes (mince / copie complete) / pourraient / sans signal (les candidats portent un numero : add <n>)"
+  Write-Host "  liste                les chantiers (nom + methode + phase + gate)"
+  Write-Host "  liste full           idem + le scan complet (les candidats a installer)"
   Write-Host "  statut <projet>      phase + gate + avancement d'un projet par son nom"
   Write-Host "  new <nom> [racine] [-doc]   creer un projet MINCE  (-doc = SEUL _meta, sans outillage : projet sans code)"
-  Write-Host "  add <dossier>        ajouter l'assistant (mince) a un projet existant (jamais d'ecrasement)"
+  Write-Host "  add <dossier>        ajouter l'assistant (mince) a un dossier existant (ou  add <n> = le numero d'un candidat du scan)   (jamais d'ecrasement)"
   Write-Host "  install.ps1          (re)initialiser la config transversale (racines, connexions)"
   Write-Host ""
   Write-Host "  -- Dans un projet (depuis le dossier du projet) --"
@@ -1006,6 +1317,9 @@ function Show-Menu {
   Write-Host "  menu               les actions a envisager AU VU DE L'ETAT (projet courant ou portefeuille) - WP-0039"
   Write-Host "  journal-watch [-statut|-stop]  watcher du journal des echanges : ouvre l'editeur (note_editor) a chaque creation/modification - WP-0049"
   Write-Host "  ? / (aucun arg)      ce menu (toutes les commandes)"
+  Write-Host ""
+  Write-Host "  Une option manquante ? Elle est demandee (wizard) - jamais un refus.  (WP-0106)"
+  Write-Host "  Mode non interactif : ASSISTANT_NO_WIZARD=1   |   Forcer les questions : ASSISTANT_WIZARD=oui"
   Write-Host ""
 }
 
@@ -1026,14 +1340,51 @@ switch -regex ($c) {
     Cmd-New $nName $nRoot $docFlag
   }
   '^add$' { Cmd-Add $args[1] }
-  '^liste$' { Show-ProjetListe }
+  '^liste$' {
+    # liste [full] : full = la liste + le scan complet (les candidats, numero installables) - N-040.
+    $full = $false
+    if ($args.Count -ge 2 -and $args[1] -eq "full") { $full = $true }
+    Show-ProjetListe $full
+  }
   '^sync$' { if ($args.Count -ge 2 -and $args[1] -eq "--force-harness") { Cmd-Sync $true } else { Cmd-Sync $false } }
   '^update$' { Write-Host "update est devenu sync (WP-0025 : projet mince - plus de copie locale a resynchroniser)"; if ($args.Count -ge 2 -and $args[1] -eq "--force-harness") { Cmd-Sync $true } else { Cmd-Sync $false } }
   '^bootstrap$' { $ex = @(); if ($args.Count -ge 2) { $ex = @($args[1..($args.Count - 1)]) }; Cmd-Bootstrap $ex }
-  '^remark$' { Cmd-Remarque $args[1] }
+  '^remark$' {
+    # Le texte = le reste des arguments joints (avant : seul le 1er mot etait lu).
+    $rmg = ""
+    if ($args.Count -ge 2) { $rmg = (@($args[1..($args.Count - 1)]) -join ' ') }
+    Cmd-Remarque $rmg
+  }
   '^commence$' { Cmd-Commence $args[1] }
   '^menu$' { Cmd-Menu }
   '^journal-watch$' { $ex = @(); if ($args.Count -ge 2) { $ex = @($args[1..($args.Count - 1)]) }; Cmd-JournalWatch $ex }
   '^\?$' { Show-Menu }
-  default { Write-Host "Commande inconnue : $c"; Show-Menu }
+  default {
+    # WP-0106 : commande inconnue -> on demande l'acte, on ne rale pas.
+    if (Test-Wizard) {
+      Write-Host ""
+      Write-Host ("  Je ne connais pas la commande '{0}'. Dis-moi ce que tu veux faire :" -f $c)
+      $cmds = @("scan - les projets des racines",
+                "liste - les chantiers (nom + methode + phase + gate)",
+                "statut - le detail d'un projet",
+                "new - creer un projet MINCE",
+                "add - ajouter l'assistant a un dossier existant",
+                "commence - ouvrir un projet avec l'agent",
+                 "menu - les actions a envisager au vu de l'etat",
+                 "annuler")
+      $n = Ask-Choix "Que veux-tu faire ?" $cmds 1
+      switch ($n) {
+        1 { Cmd-Scan }
+        2 { Show-ProjetListe $false }
+        3 { Cmd-Statut "" }
+        4 { Cmd-New "" "" $false }
+        5 { Cmd-Add "" }
+        6 { Cmd-Commence "" }
+        7 { Cmd-Menu }
+        default { Write-Host "  Annule." }
+      }
+      return
+    }
+    Write-Host "Commande inconnue : $c"; Show-Menu
+  }
 }

@@ -10,7 +10,7 @@ sp_id: ""
 op_id: ""
 source: "session du 08/12/2026 (verbatim menu 6 entrées ci-dessus) + tranchage 08/12 N-040 (liste/scan + n° candidat + install → intégrés ici)"
 créé: 2026-12-08
-mis_a_jour: "2026-12-10 (TRANCHE 10/12 : nom configure, menu 11 panneaux, options = pré-réponses, panneau portefeuille = connaître + placer ; implémentation PS + sh + textes docs/portail/)"
+mis_a_jour: "2026-12-10 (TRANCHE 10/12 : nom configure, menu 11 panneaux, options = pré-réponses, panneau portefeuille = connaître + placer ; implémentation PS + sh + textes docs/portail/ ; N-040 livré + testé côté assistant.ps1/.sh)"
 ---
 
 # WP-0101 — L'installeur/configurateur : le portail `configure` à 11 panneaux
@@ -57,7 +57,7 @@ Verbatim 08/12 : « configure.ps1 ou setup.ps1 est mieux, avec derrière un menu
 - [x] Textes « pourquoi » : **11 fichiers** `docs/portail/NN-pourquoi.md` **lus par le script** à l'ouverture de chaque panneau (les `.ps1` restent ASCII pur ; les `.sh` bash UTF-8) — **validation sponsor : WP-0100**.
 - [x] **Mode non interactif** (famille WP-0106, adapté) : `CONFIGURE_NO_WIZARD=1` = jamais de question (usage affiché, non bloquant) · `CONFIGURE_WIZARD=oui` = forcé (tests, stdin redirigé) · sinon : `IsInputRedirected` / `[ -t 0 ]`. Les **questions lisent stdin** quand c'est un pipe (tests) — `ask`/`yn` bash : voie tty (prompt) ou stdin (pipe).
 - [x] Parité PS + bash : même menu, même délégation, même batch (tests W1-W4 PS + B1-B7 bash, 10/12).
-- [ ] **Réconciliation `liste`/`scan`** (tranchage 08/12, N-040) : soit `liste` continue comme avant + une ligne indiquant que `scan` montre les candidats, soit l'option `liste full` qui fait un scan ; **et dans les deux cas** : `scan` ajoute un n° par dossier candidat pour demander l'install (le n° = « installe ici ») + la **méthode primaire avant le statut** dans `liste` (frontmatter `methode:`, fallback « méthode non déclarée ») — reste à faire **côté `assistant.ps1`/`.sh`** (pas dans le portail).
+- [x] **Réconciliation `liste`/`scan`** (tranchage 08/12, N-040) — **livré 10/12 côté `assistant.ps1`/`.sh`** : `liste` = comme avant + **colonne méthode primaire AVANT le statut** (frontmatter `methode:`, fallback « méthode non déclarée » explicite) + hint « scan / liste full » ; `liste full` = liste + le scan complet ; `scan` = un **n° global** par dossier candidat (par racine, par groupe à compléter→pourraient→sans signal) + fin de scan : question wizard « Placer l'assistant sur un n° ? » → `add <chemin>` ; `add <n>` = re-scan dans le **même ordre** (déterministe, fonctionne même non-interactif).
 - [ ] Aucune régression du wizard : les critères **WP-0097** / **WP-0099** restent verts (ré-exécuter leurs runs de test — le portail n'a pas touché `install.*` / `assistant.*` : à vérifier au merge).
 - [ ] **Le renommage `install` → `configure`** (si confirmé 10/12) : `configure` = le **portail** (menu) ; le **wizard machine** reste `install.ps1`/`.sh` **ou** est renommé — **à trancher** (voir Notes : l'ancien « setup » de 07/12 est abandonné au profit de « configure » pour le portail ; le wizard machine garde `install` tant que non tranché).
 
@@ -69,6 +69,10 @@ Verbatim 08/12 : « configure.ps1 ou setup.ps1 est mieux, avec derrière un menu
   - **bash** : B1-B2 panneau 5 (fix `read_racines` : suppression de la note « (… ) » des chemins de racines) · B3 panneau 2 non-interactif · B4 `-Dossier <test>` (vrai placement, layout mince complet) · B5 `-Projet openproject` · B6-B7 flux wizard portefeuille pipé (fix `ask`/`yn` : lecture stdin en mode pipe).
   - **Bogue corrigé en cours de route** : `-Projet`/`-Nom`/`-Dossier`/`-Doc` sans `-Option` ne rouvraient pas le panneau (PS + bash) → routé : la pré-réponse ouvre le panneau correspondant.
   - **Incident** : un test bash avec `CONFIGURE_WIZARD=oui` a délégué `install.sh` avec de l'entrée parasite qui a ré-écrit le bloc wizard de `.assistant.config` (racines → « aucune ») ; **restauré** (valeurs du 07/12 vérifiées avant le test). Le wizard machine reste vulnérable à l'entrée parasite — à trancher (protection ?) — signalé ici.
+- **Tests N-040 (10/12, suite)** :
+  - **PS** : `liste` (colonne méthode avant statut, 22 chantiers, hint) · `liste full` (liste + scan complet) · `scan` (n° globaux 1..9 par racine + groupe) · `add 8` sur un dossier de test temp (13 éléments placés, 0 ignoré, nettoyé après) · `add 99` hors plage refusé proprement · wizard forcé (`ASSISTANT_WIZARD=oui`, réponse pipée « 8 ») → placement réel.
+  - **bash** : `bash -n` OK · idem `liste` / `liste full` / `scan` / `add 8` / `add 99` / wizard pipé → placement réel 13 éléments.
+  - **Bogues corrigés en cours de route** : (1) `assistant.ps1` tronqué en pleine chaîne (fin de la case `default` du dispatch perdue par une écriture) → reconstitué en miroir du bash · (2) `add <n>` refusé en non-interactif → levé (le n° est déterministe : pas de question) PS + bash · (3) `n°` corrompait l'ASCII pur du PS → `numero` · (4) `assistant.sh` : chaînes de classement multi-lignes avec espace parasite (`${n}` + LF + espace) → noms vides + erreurs awk → corrigé (5 chaînes) · (5) apostrophe du printf wizard bash (`l''assistant` = deux chaînes adjacentes, apostrophe avalée) → `l'\''assistant`.
 
 ## Notes
 

@@ -3,6 +3,8 @@
 # Principe : tout ce qui est faisable sans IA se fait sans IA.
 #   - l'IA (l'agent opencode) n'intervient QUE pour : conduire (mode B), écouter (mode C), décider (add-ons).
 #   - le reste (trouver les projets, classer, lire le frontmatter, déployer) est déterministe → ici.
+#   - une option REQUISE manquante → une QUESTION, jamais un refus (WP-0106 : wizard par défaut).
+#     ASSISTANT_NO_WIZARD=1 → jamais de question (script/CI) ; ASSISTANT_WIZARD=oui → toujours.
 #
 # ARCHITECTURE (WP-0025) : le projet est MINCE.
 #   - la data = projet.md, 01..05, _meta (le fruit du travail) — elle voyage (sync chez un tiers).
@@ -12,9 +14,9 @@
 #     en annonçant + confirmant avant chaque action, puis propose le harness opencode.
 #
 # Usage : ./assistant.sh <cmd> [args]      (Windows : .\assistant.ps1 <cmd> [args])
-#   scan               liste les projets des racines (assistés / pourraient / sans signal)
+#   scan               liste les chantiers des racines (assistés / pourraient / sans signal) - les candidats portent un n° : add <n>
 #   statut <projet>    phase + gate + avancement d'un projet (sans argument : le projet courant, ou la liste)
-#   liste              les projets (nom + phase + gate) - depuis le kit ou les racines
+#   liste                les chantiers (nom + methode + phase + gate) - depuis le kit ou les racines (full : + le scan)
 #   new <nom> [racine] crée un projet MINCE (data + config + lanceur mince + bootstrap)
 #   add <dossier>      ajoute l'assistant (mince) à un projet existant (jamais d'écrasement)
 #   sync [--force-harness]  (depuis un projet) vérifie le bundle (version) + le harness opencode (remplace update)
@@ -101,7 +103,14 @@ get_racines() {
   [ -z "$line" ] && { echo ""; return; }
   [ "$line" = "aucune" ] && { echo ""; return; }
   # Chaque entrée : "<chemin> (<qualificatif>)" ; le chemin ne contient pas de "(".
-  printf '%s' "$line" | grep -oE '(^|; )[^()]* \(' | sed -E 's/^; //; s/ \($//' | sed 's/^ *//; s/ *$//' | grep -v '^$'
+  local out
+  out="$(printf '%s' "$line" | grep -oE '(^|; )[^()]* \(' | sed -E 's/^; //; s/ \($//' | sed 's/^ *//; s/ *$//' | grep -v '^$')"
+  if [ -z "$out" ]; then
+    # Tolérance (WP-0097) : ligne écrite à la main sans qualificatif -> "a ; b"
+    out="$(printf '%s\n' "$line" | tr ';' '\n' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//; s/^"//; s/"$//' | grep -v '^$' | grep -v '^aucune$')"
+  fi
+  [ -n "$out" ] && printf '%s\n' "$out"
+  return 0
 }
 
 get_signaux() { # get_signaux <dir> → un signal par ligne
@@ -126,6 +135,108 @@ find_project() { # find_project <nom> → chemin du projet (projet.md OU <meta>/
     { [ -f "$c/projet.md" ] || [ -f "$c/$META/fiche.md" ]; } && { cd "$c" && pwd; return; }
   done < <(get_racines)
   return 1
+}
+
+# ── Wizard (WP-0106) : « ne râle pas, demande » ───────────────────────────────
+# Règle : une option REQUISE manquante -> une QUESTION, jamais un refus.
+# Ce qui ne se demande pas : les options à défaut évident (-doc, --force-harness, -statut).
+# Aucune question quand personne ne peut répondre (stdin non-TTY / agent / CI / script) :
+# on garde alors le message d'usage, non bloquant.
+#   ASSISTANT_NO_WIZARD=1 -> jamais de question ; ASSISTANT_WIZARD=oui -> toujours (tests, démo).
+wizard_on() {
+  case "${ASSISTANT_NO_WIZARD:-}" in 1|oui|yes|true|on) return 1 ;; esac
+  case "${ASSISTANT_WIZARD:-}" in 1|oui|yes|true|on) return 0 ;; esac
+  [ -t 0 ] || return 1
+  return 0
+}
+
+ask_texte() { # ask_texte <question> [defaut] -> REPLY ; retour 1 = entrée fermée (EOF)
+  local q="$1" d="${2:-}" suf="" r=""
+  [ -n "$d" ] && suf="  [Entrée = $d]"
+  printf '  %s%s\n' "$q" "$suf" >&2
+  printf '  > ' >&2
+  if ! IFS= read -r r; then
+    REPLY=""; printf '\n' >&2; return 1
+  fi
+  r="${r%$'\r'}"   # tolere une fin de ligne CRLF (pipe Windows -> bash)
+  [ -z "$r" ] && r="$d"
+  REPLY="$r"
+  return 0
+}
+
+ask_obligatoire() { # réponse obligatoire (on redemande, sans reproche) -> REPLY ("" + 1 si EOF)
+  local q="$1"
+  while :; do
+    ask_texte "$q" || return 1
+    [ -n "$REPLY" ] && return 0
+    printf '  (une valeur est nécessaire pour continuer)\n' >&2
+  done
+}
+
+ask_choix() { # ask_choix <question> <defaut> <options...> -> REPLY = numéro (0 = annuler ; 1 = EOF)
+  local q="$1" d="${2:-1}" o azero=1 i=1 r
+  shift 2
+  printf '\n  %s\n' "$q" >&2
+  for o in "$@"; do
+    printf '    %d. %s\n' "$i" "$o" >&2
+    case "$o" in annul*) azero=0 ;; esac
+    i=$((i+1))
+  done
+  [ "$azero" -eq 1 ] && printf '    0. annuler\n' >&2
+  local n=$#
+  while :; do
+    ask_texte "Choix" "$d" || return 1
+    r="$REPLY"
+    case "$r" in
+      ''|*[!0-9]*) : ;;
+      *) if [ "$r" -ge 0 ] && [ "$r" -le "$n" ]; then REPLY="$r"; return 0; fi ;;
+    esac
+    printf '  Réponds par un numéro de 1 à %d, ou 0 pour annuler.\n' "$n" >&2
+  done
+}
+
+ask_dossier() { # ask_dossier <question> [defaut] -> REPLY = dossier EXISTANT (créé sur demande) ou vide
+  local q="$1" d="${2:-}" p
+  while :; do
+    ask_texte "$q" "$d" || { REPLY=""; return 0; }
+    [ -z "$REPLY" ] && continue
+    p="$REPLY"
+    if [ -d "$p" ]; then REPLY="$(cd "$p" && pwd)"; return 0; fi
+    ask_choix "Ce dossier n'existe pas : $p" 1 "le créer" "saisir un autre chemin" "annuler" || { REPLY=""; return 0; }
+    case "$REPLY" in
+      1) mkdir -p "$p" 2>/dev/null && { REPLY="$(cd "$p" && pwd)"; return 0; }; REPLY="" ;;
+      0) REPLY=""; return 0 ;;
+    esac
+  done
+}
+
+projets_paths() { # projets_paths -> 1 chemin de projet par ligne (projet.md ou <meta>/fiche.md)
+  local r d seen=" "
+  while IFS= read -r r; do
+    [ -n "$r" ] && [ -d "$r" ] || continue
+    for d in "$r"/*/; do
+      [ -d "$d" ] || continue
+      d="${d%/}"
+      { [ -f "$d/projet.md" ] || [ -f "$d/$META/fiche.md" ]; } || continue
+      case "$seen" in *" $d "*) continue ;; esac
+      seen="$seen$d "
+      printf '%s\n' "$d"
+    done
+  done < <(get_racines)
+}
+
+ask_projet() { # ask_projet <question> -> REPLY = chemin du projet choisi (vide = annulé ou EOF)
+  local q="$1" p
+  local liste=() chemins=()
+  while IFS= read -r p; do
+    [ -z "$p" ] && continue
+    liste+=("$(basename "$p")  [$p]")
+    chemins+=("$p")
+  done < <(projets_paths)
+  if [ "${#liste[@]}" -eq 0 ]; then printf '  Aucun projet dans les racines (voir : scan).\n' >&2; REPLY=""; return 0; fi
+  ask_choix "$q" 1 "${liste[@]}" || { REPLY=""; return 0; }
+  if [ "$REPLY" -eq 0 ]; then REPLY=""; return 0; fi
+  REPLY="${chemins[$((REPLY-1))]}"
 }
 
 # Dépôt MINCE du projet (WP-0025) : la data + la config de connexion + le lanceur mince + le bootstrap.
@@ -408,7 +519,11 @@ cmd_scan() {
     echo "  -> relancer l'install (install.sh) pour définir les racines, puis relancer le scan."
     return
   fi
+  local wizard=0
+  wizard_on || wizard=1
   local tk=0 tp=0 tpo=0 tpl=0 r
+  local cand_num=0
+  local cand_chemin=()
   while IFS= read -r r; do
     [ -z "$r" ] && continue
     echo ""; echo "=== $r ==="
@@ -467,9 +582,10 @@ cmd_scan() {
       done <<< "$legacy"
     fi
     if [ $p_n -gt 0 ]; then
-      echo "  [À compléter]"
+      echo "  [À compléter]  (le n° sert à :  assistant add <n>)"
       while IFS= read -r n; do
         [ -z "$n" ] && continue
+        cand_num=$((cand_num+1)); cand_chemin+=("$r/$n")
         local hP=0 hA=0 hM=0
         [ -f "$r/$n/projet.md" ] && hP=1
         [ -f "$r/$n/AGENT-projet.md" ] && hA=1
@@ -479,20 +595,21 @@ cmd_scan() {
         elif [ $hP -eq 1 ] && [ $hM -eq 0 ]; then detail="manque $META/ -> assistant add"
         elif [ $hA -eq 1 ] && [ $hP -eq 0 ]; then detail="copie du kit sans projet.md -> assistant add"
         fi
-        printf '    ~ %s  -  %s\n' "$n" "$detail"
+        printf '    ~ %2d. %s  -  %s\n' "$cand_num" "$n" "$detail"
       done <<< "$parts"
     fi
     if [ $po_n -gt 0 ]; then
-      echo "  [Pourraient (signaux)]"
+      echo "  [Pourraient (signaux)]  (le n° sert à :  assistant add <n>)"
       while IFS= read -r line; do
         [ -z "$line" ] && continue
         local nn ss; nn="${line%% :: *}"; ss="${line##* :: }"
-        printf '    ? %s  -  %s\n' "$nn" "$ss"
+        cand_num=$((cand_num+1)); cand_chemin+=("$r/$nn")
+        printf '    ? %2d. %s  -  %s\n' "$cand_num" "$nn" "$ss"
       done <<< "$pourrs"
     fi
     if [ $pl_n -gt 0 ]; then
-      echo "  [Sans signal]"
-      while IFS= read -r n; do [ -n "$n" ] && printf '    . %s\n' "$n"; done <<< "$plain"
+      echo "  [Sans signal]  (le n° sert à :  assistant add <n>)"
+      while IFS= read -r n; do [ -n "$n" ] && { cand_num=$((cand_num+1)); cand_chemin+=("$r/$n"); printf '    . %2d. %s\n' "$cand_num" "$n"; }; done <<< "$plain"
     fi
     local total=$((mi_n+le_n+p_n+po_n+pl_n))
     printf '  -> %d dossiers : %d assistés, %d à compléter, %d pourraient, %d sans signal\n' "$total" "$((mi_n+le_n))" "$p_n" "$po_n" "$pl_n"
@@ -501,13 +618,39 @@ cmd_scan() {
   echo ""
   printf 'Total : %d dossiers - %d assistés, %d à compléter, %d pourraient, %d sans signal\n' "$((tk+tp+tpo+tpl))" "$tk" "$tp" "$tpo" "$tpl"
   echo "Travailler sur un projet :  assistant commence <nom>   (ou, dans opencode : « commence le projet <nom> »)"
-  echo "Ajouter l'assistant (mince) à un dossier :  assistant add <dossier>   (jamais d'écrasement)"
+  echo "Ajouter l'assistant (mince) à un dossier :  assistant add <dossier>   (ou  add <n> = le n° d'un candidat ci-dessus)   (jamais d'écrasement)"
+  if [ "$wizard" -eq 0 ] && [ "${#cand_chemin[@]}" -gt 0 ]; then
+    local sel=""
+    printf '  Placer l'\''assistant sur un n° de candidat ? (vide = ne rien faire) : '
+    IFS= read -r sel || sel=""
+    sel="${sel%$'\r'}"
+    [ -n "$sel" ] || return 0
+    local okt=1
+    for t in $sel; do
+      case "$t" in
+        *[!0-9]*|'') okt=0; printf '  '\''%s'\'' : numéro inconnu (1..%d)\n' "$t" "$cand_num" ;;
+        *) if [ "$t" -lt 1 ] || [ "$t" -gt "$cand_num" ]; then okt=0; printf '  '\''%s'\'' : numéro inconnu (1..%d)\n' "$t" "$cand_num"; fi ;;
+      esac
+    done
+    [ "$okt" -eq 1 ] || return 0
+    for t in $sel; do
+      cmd_add "${cand_chemin[$((t-1))]}"
+    done
+  fi
+}
+# fm_val <file> <cle> : la valeur d'une cle du frontmatter (vide si absente) - WP-0024/N-040.
+fm_val() {
+  awk -v k="$2" '{sub(/\r$/,"")} /^---$/{c++;next} c==1{if($0 ~ ("^"k":")){sub("^"k":[ \t]*",""); gsub(/^"|"$/,""); print; exit}}' "$1"
 }
 
-# liste_projects : la liste des projets (nom + phase + gate) - WP-0024.
+# liste_projects : la liste des chantiers (methode + nom + phase + gate) - WP-0024 + N-040.
+# La methode primaire s'affiche AVANT le statut (decision 08/12) : frontmatter methode: ;
+# le fallback est explicite (« méthode non déclarée »), jamais un vide [ / ].
+# Argument « full » (N-040) : liste + le scan complet (les candidats y portent un n° = assistant add <n>).
 liste_projects() {
+  local full="${1:-}"
   local seen="" rows=""
-  local r d src fm ph gt nom
+  local r d src ph gt nom meth
   while IFS= read -r r; do
     [ -n "$r" ] || continue
     [ -d "$r" ] || continue
@@ -518,35 +661,52 @@ liste_projects() {
       case "$seen" in *"|$d|"*) continue ;; esac
       seen="$seen|$d|"
       src="$d/projet.md"; [ -f "$src" ] || src="$d/$META/fiche.md"
-      ph="$(awk '{sub(/\r$/,"")} /^---$/{c++;next} c==1{if(/^phase:/){sub(/^phase:[ \t]*/,""); gsub(/^"|"$/,""); print; exit}}' "$src")"
-      gt="$(awk '{sub(/\r$/,"")} /^---$/{c++;next} c==1{if(/^gate_suivant:/){sub(/^gate_suivant:[ \t]*/,""); gsub(/^"|"$/,""); print; exit}}' "$src")"
+      meth="$(fm_val "$src" methode)"
+      [ -z "$meth" ] && meth="méthode non déclarée"
+      ph="$(fm_val "$src" phase)"
+      gt="$(fm_val "$src" gate_suivant)"
       nom="$(basename "$d")"
-      rows="$rows$(printf '    %-28s  [%s / %s]\n' "$nom" "$ph" "$gt")
+      rows="$rows$(printf '    %-28s %-14s  [%s / %s]\n' "$nom" "$meth" "$ph" "$gt")
 "
     done
   done < <(get_racines)
   echo ""
-  if [ -z "$rows" ]; then echo "Aucun projet trouvé dans les racines."; return; fi
+  if [ -z "$rows" ]; then echo "Aucun chantier trouvé dans les racines."; return; fi
   local n=0 line
   while IFS= read -r line; do [ -n "$line" ] && n=$((n+1)); done <<< "$rows"
-  printf '  Projets (%d) :  statut <nom>  (le nom = le nom du dossier)\n' "$n"
+  printf '  Chantiers (%d) :  statut <nom>  (le nom = le nom du dossier)\n' "$n"
   printf '%s' "$rows"
+  if [ "$full" = "full" ]; then
+    echo ""
+    echo "  Les dossiers SANS l'assistant (le n° sert à :  assistant add <n>) :"
+    cmd_scan
+  else
+    echo "  (les dossiers SANS l'assistant (candidats à installer) :  scan   -  ou :  liste full)"
+  fi
 }
-
 cmd_statut() {
-  local name="$1"
-  local p=""
+  local name="$1" p="" nowiz=0
+  wizard_on || nowiz=1
   if [ -z "$name" ]; then
     # Sans argument : le projet du dossier courant (si c'en est un) — pour le /ap-statut-projet depuis le projet.
-    # Hors projet : la liste des projets (WP-0024).
+    # Hors projet : la liste des projets (WP-0024), puis on demande lequel (WP-0106).
     if [ -f "$(pwd)/projet.md" ] || [ -f "$(pwd)/$META/fiche.md" ]; then p="$(pwd)"
-    else liste_projects; return; fi
+    else
+      liste_projects
+      [ "$nowiz" -eq 1 ] && return
+      ask_projet "Voir le détail de quel projet ?"
+      p="$REPLY"
+      [ -z "$p" ] && return
+    fi
   else
     p="$(find_project "$name")"
     if [ -z "$p" ]; then
       echo "Projet '$name' introuvable (cherche dans le kit, le dossier courant et les racines)."
       liste_projects
-      return
+      [ "$nowiz" -eq 1 ] && return
+      ask_projet "Voir le détail de quel projet ?"
+      p="$REPLY"
+      [ -z "$p" ] && return
     fi
   fi
   # Source de vérité : projet.md sinon <meta>/fiche.md (projet sans code — WP-0019).
@@ -612,16 +772,70 @@ cmd_statut() {
 }
 
 cmd_new() {
-  local name="$1" rooto="$2" doc="$3"
-  if [ -z "$name" ]; then echo "Usage : assistant new <nom> [racine] [-doc]"; return; fi
-  local rroot="$rooto"
+  local name="$1" rooto="$2" doc="$3" nowiz=0 n r rroot
+  wizard_on || nowiz=1
+  # Nom (requis) : question si manquant.
+  if [ -z "$name" ]; then
+    if [ "$nowiz" -eq 1 ]; then echo "Usage : assistant new <nom> [racine] [-doc]"; return; fi
+    echo ""
+    echo "  Création d'un projet MINCE : la doc + la config de connexion + le lanceur (l'outillage reste dans le bundle)."
+    ask_obligatoire "Nom du projet" || { echo "  Annulé : rien n'a été créé."; return; }
+    name="$REPLY"
+  fi
+  while printf '%s' "$name" | grep -qE '[<>:"/\\|?*]'; do
+    if [ "$nowiz" -eq 1 ]; then echo "Nom invalide : $name (caractères interdits : < > : / \ | ? *)"; return; fi
+    echo "  Ce nom ne peut pas être un dossier (< > : / \ | ? * sont interdits)."
+    ask_obligatoire "Nom du projet" || { echo "  Annulé : rien n'a été créé."; return; }
+    name="$REPLY"
+  done
+  rroot="$rooto"
   if [ -z "$rroot" ]; then
-    local first; first="$(get_racines | head -n1)"
-    if [ -z "$first" ]; then echo "Aucune racine définie : passe une racine (assistant new <nom> <racine>) ou lance install."; return; fi
-    rroot="$first"
+    local roots=()
+    while IFS= read -r r; do [ -n "$r" ] && roots+=("$r"); done < <(get_racines)
+    if [ "$nowiz" -eq 1 ]; then
+      if [ "${#roots[@]}" -eq 0 ]; then echo "Aucune racine définie : passe une racine (assistant new <nom> <racine>) ou lance install."; return; fi
+      rroot="${roots[0]}"
+    elif [ "${#roots[@]}" -gt 0 ]; then
+      ask_choix "Dans quelle racine créer '$name' ?" 1 "${roots[@]}" "autre chemin (à saisir)" || { echo "  Annulé : rien n'a été créé."; return; }
+      n="$REPLY"
+      if [ "$n" -eq 0 ]; then echo "  Annulé : rien n'a été créé."; return; fi
+      if [ "$n" -eq "$((${#roots[@]}+1))" ]; then
+        ask_dossier "Dossier parent du projet (chemin)"
+        rroot="$REPLY"
+        [ -z "$rroot" ] && { echo "  Annulé : rien n'a été créé."; return; }
+      else
+        rroot="${roots[$((n-1))]}"
+      fi
+    else
+      echo "  Aucune racine n'est configurée : on peut en indiquer une maintenant (elle n'est pas enregistrée)."
+      ask_dossier "Dossier parent du projet (chemin)"
+      rroot="$REPLY"
+      [ -z "$rroot" ] && { echo "  Annulé : rien n'a été créé."; return; }
+    fi
+  elif [ ! -d "$rroot" ]; then
+    if [ "$nowiz" -eq 1 ]; then echo "Racine introuvable : $rroot"; return; fi
+    ask_dossier "Dossier parent du projet (chemin)" "$rroot"
+    rroot="$REPLY"
+    [ -z "$rroot" ] && { echo "  Annulé : rien n'a été créé."; return; }
   fi
   local target="$rroot/$name"
-  if [ -e "$target" ]; then echo "'$target' existe déjà → rien n'est créé ni écrasé."; return; fi
+  while [ -e "$target" ]; do
+    if [ "$nowiz" -eq 1 ]; then echo "'$target' existe déjà → rien n'est créé ni écrasé."; return; fi
+    ask_choix "'$target' existe déjà — que faire ?" 1 "choisir un autre nom" "ajouter l'assistant à ce dossier (add)" "annuler" || { echo "  Annulé : rien n'a été créé."; return; }
+    n="$REPLY"
+    case "$n" in
+      1) ask_obligatoire "Autre nom" || { echo "  Annulé : rien n'a été créé."; return; }
+         name="$REPLY"
+         while printf '%s' "$name" | grep -qE '[<>:"/\\|?*]'; do
+           echo "  Ce nom ne peut pas être un dossier (< > : / \ | ? * sont interdits)."
+           ask_obligatoire "Autre nom" || { echo "  Annulé : rien n'a été créé."; return; }
+           name="$REPLY"
+         done
+         target="$rroot/$name" ;;
+      2) cmd_add "$target"; return ;;
+      *) echo "  Annulé : rien n'a été créé."; return ;;
+    esac
+  done
   if [ "$doc" = "1" ]; then
     # Projet sans code (WP-0019) : SEUL le dossier méta est créé (fiche + squelette), pas le kit.
     local date; date="$(date +%F)"
@@ -663,20 +877,109 @@ cmd_new() {
   echo "  (ou, sans ouvrir opencode : assistant commence ${name})"
 }
 
+# resolve_add_target <chemin|nom> -> chemin du dossier cible (vide = introuvable)
+resolve_add_target() {
+  local path="$1" r
+  [ -z "$path" ] && return 0
+  if [ -d "$path" ]; then (cd "$path" && pwd); return 0; fi
+  while IFS= read -r r; do
+    [ -n "$r" ] && [ -d "$r/$path" ] && { (cd "$r/$path" && pwd); return 0; }
+  done < <(get_racines)
+  return 0
+}
+
 cmd_add() {
-  local path="$1"
-  if [ -z "$path" ]; then echo "Usage : assistant add <dossier>"; return; fi
-  local target=""
-  # Résolution : chemin absolu ou relatif au dossier courant ; sinon recherche sous chaque racine.
-  if [ -d "$path" ]; then
-    target="$(cd "$path" && pwd)"
-  else
-    local r
+  local path="$1" nowiz=0 n target
+  wizard_on || nowiz=1
+  # Un numéro = le n° d'un candidat du scan (N-040) : mêmes règles et même ordre que le scan.
+  # Le n° est DETERMINISTE (re-scan dans l'ordre du scan) : il ne pose aucune question,
+  # il fonctionne donc même en mode non interactif (script/CI).
+  case "$path" in
+    ''|*[!0-9]*) : ;;
+    *)
+      n="$path"
+      echo ""
+      echo "  Le n° $n vient du scan : je repère les candidats..."
+      # Même ordre que le scan : par racine, par groupe (à compléter -> pourraient -> sans signal),
+      # ordre alpha dans le groupe (find | sort, comme le scan).
+      local cands2=()
+      while IFS= read -r r; do
+        [ -n "$r" ] && [ -d "$r" ] || continue
+        local parts2="" pourrs2="" plain2=""
+        while IFS= read -r d; do
+          [ -z "$d" ] && continue
+          local hP=0 hA=0 hM=0
+          [ -f "$d/projet.md" ] && hP=1
+          [ -f "$d/AGENT-projet.md" ] && hA=1
+          [ -d "$d/$META" ] && hM=1
+          if [ $hP -eq 1 ] && [ $hM -eq 1 ]; then continue
+          elif [ $hP -eq 1 ] || [ $hA -eq 1 ] || [ $hM -eq 1 ]; then parts2="${parts2}${d}
+"
+          elif [ -n "$(get_signaux "$d")" ]; then pourrs2="${pourrs2}${d}
+"
+          else plain2="${plain2}${d}
+"
+          fi
+        done < <(find "$r" -mindepth 1 -maxdepth 1 -type d ! -name '.*' 2>/dev/null | sort)
+        local x
+        while IFS= read -r x; do [ -n "$x" ] && cands2+=("$x"); done <<< "$parts2$pourrs2$plain2"
+      done < <(get_racines)
+      if [ "${#cands2[@]}" -lt "$n" ]; then
+        echo "  Le n° $n n'existe pas (${#cands2[@]} candidat(s) repérés) - relancer :  assistant scan"
+        return
+      fi
+      path="${cands2[$((n-1))]}"
+      echo "  -> $path"
+      ;;
+  esac
+  if [ -z "$path" ]; then
+    if [ "$nowiz" -eq 1 ]; then echo "Usage : assistant add <dossier>"; return; fi
+    # Les candidats : les dossiers des racines qui n'ont PAS encore l'assistant.
+    local r d cands=() chemins=()
     while IFS= read -r r; do
-      [ -n "$r" ] && [ -d "$r/$path" ] && { target="$(cd "$r/$path" && pwd)"; break; }
+      [ -n "$r" ] && [ -d "$r" ] || continue
+      for d in "$r"/*/; do
+        [ -d "$d" ] || continue
+        d="${d%/}"
+        { [ -f "$d/projet.md" ] || [ -f "$d/$META/fiche.md" ]; } && continue
+        cands+=("$(basename "$d")  ->  $d"); chemins+=("$d")
+      done
     done < <(get_racines)
+    echo ""
+    echo "  Ajout de l'assistant à un dossier existant (zéro écrasement)."
+    local opts=() k=0
+    while [ "$k" -lt "${#cands[@]}" ] && [ "$k" -lt 20 ]; do opts+=("${cands[$k]}"); k=$((k+1)); done
+    local ncand=${#opts[@]}
+    opts+=("saisir un chemin" "créer un projet NEUF (new)" "annuler")
+    ask_choix "Quel dossier équiper ?" 1 "${opts[@]}" || { echo "  Annulé."; return; }
+    n="$REPLY"
+    if [ "$n" -eq 0 ] || [ "$n" -eq "${#opts[@]}" ]; then echo "  Annulé."; return; fi
+    if [ "$n" -eq "$((${#opts[@]}-1))" ]; then
+      ask_obligatoire "Nom du projet à créer" || { echo "  Annulé."; return; }
+      cmd_new "$REPLY" "" 0
+      return
+    fi
+    if [ "$n" -eq "$((ncand+1))" ]; then
+      ask_obligatoire "Chemin du dossier" || { echo "  Annulé."; return; }
+      path="$REPLY"
+    else path="${chemins[$((n-1))]}"; fi
   fi
-  if [ -z "$target" ]; then echo "Dossier introuvable : $path (cherche le dossier courant + les racines) — pour un projet NEUF : assistant new <nom>"; return; fi
+  target="$(resolve_add_target "$path")"
+  while [ -z "$target" ]; do
+    if [ "$nowiz" -eq 1 ]; then echo "Dossier introuvable : $path (cherche le dossier courant + les racines) — pour un projet NEUF : assistant new <nom>"; return; fi
+    echo "  Dossier introuvable : $path  (cherche le dossier courant + les racines)"
+    ask_choix "Que faire ?" 1 "saisir un autre chemin" "créer ce dossier et l'équiper" "annuler" || { echo "  Annulé."; return; }
+    n="$REPLY"
+    case "$n" in
+      0) echo "  Annulé."; return ;;
+      1) ask_obligatoire "Chemin du dossier" || { echo "  Annulé."; return; }; path="$REPLY" ;;
+      2) if ! mkdir -p "$path" 2>/dev/null; then
+           ask_obligatoire "Chemin du dossier" || { echo "  Annulé."; return; }
+           path="$REPLY"
+         fi ;;
+    esac
+    target="$(resolve_add_target "$path")"
+  done
   if [ ! -f "$target/projet.md" ] && [ ! -f "$target/AGENT-projet.md" ]; then
     echo "Aucun marqueur de kit dans '$target' : ajout du kit dans un dossier vierge (OK)."
   fi
@@ -704,12 +1007,46 @@ cmd_add() {
 }
 
 cmd_commence() {
-  local name="$1"
-  if [ -z "$name" ]; then echo "Usage : assistant commence <nom>"; return; fi
-  local p; p="$(find_project "$name")"
-  if [ -z "$p" ]; then echo "Projet '$name' introuvable. Pour le créer : assistant new ${name}"; return; fi
+  local name="$1" p="" nowiz=0 n
+  wizard_on || nowiz=1
+  if [ -z "$name" ]; then
+    if [ "$nowiz" -eq 1 ]; then echo "Usage : assistant commence <nom>"; return; fi
+    if [ -z "$(projets_paths)" ]; then
+      echo "  Aucun projet dans les racines : on peut en créer un tout de suite."
+      ask_choix "Que faire ?" 1 "créer un projet NEUF (new)" "annuler" || { echo "  Annulé."; return; }
+      [ "$REPLY" -ne 1 ] && { echo "  Annulé."; return; }
+      ask_obligatoire "Nom du projet" || { echo "  Annulé."; return; }
+      cmd_new "$REPLY" "" 0
+      return
+    fi
+    ask_projet "Quel projet ouvrir avec l'agent ?"
+    p="$REPLY"
+    [ -z "$p" ] && { echo "  Annulé."; return; }
+    name="$(basename "$p")"
+  else
+    p="$(find_project "$name")"
+  fi
+  while [ -z "$p" ]; do
+    if [ "$nowiz" -eq 1 ]; then echo "Projet '$name' introuvable. Pour le créer : assistant new ${name}"; return; fi
+    echo "  Projet '$name' introuvable."
+    ask_choix "Que faire ?" 1 "le créer maintenant (new)" "choisir un projet existant" "annuler" || { echo "  Annulé."; return; }
+    case "$REPLY" in
+      0|3) echo "  Annulé."; return ;;
+      1) cmd_new "$name" "" 0; return ;;
+      *) ask_projet "Quel projet ouvrir avec l'agent ?"
+         p="$REPLY"
+         [ -z "$p" ] && { echo "  Annulé."; return; }
+         name="$(basename "$p")" ;;
+    esac
+  done
   if ! command -v opencode >/dev/null 2>&1; then
-    echo "opencode absent. L'installer : npm install -g opencode-ai  (puis relancer)"
+    if [ "$nowiz" -eq 1 ]; then echo "opencode absent. L'installer : npm install -g opencode-ai  (puis relancer)"; return; fi
+    ask_choix "opencode n'est pas installé sur cette machine — que faire ?" 1 "afficher la commande d'installation" "afficher le chemin du projet" "annuler" || { echo "  Annulé."; return; }
+    case "$REPLY" in
+      1) echo "  npm install -g opencode-ai   (puis relancer : assistant commence $name)" ;;
+      2) echo "  Projet : $p" ;;
+      *) echo "  Annulé." ;;
+    esac
     return
   fi
   echo ""; echo "Handoff vers l'agent : démarrage de '$name' dans opencode."
@@ -719,13 +1056,31 @@ cmd_commence() {
 
 # cmd_remark : journal des remarques au vol (WP-0021) — lancé DEPUIS le projet.
 cmd_remark() {
-  local msg="$1"
+  local msg="$1" nowiz=0 l lignes
+  wizard_on || nowiz=1
   local p; p="$(pwd)"
   if [ ! -f "$p/projet.md" ] && [ ! -f "$p/$META/fiche.md" ]; then
-    echo "Tu n'es pas dans un projet (relancer depuis le dossier d'un projet — avec projet.md ou $META/)."
-    return
+    if [ "$nowiz" -eq 1 ]; then
+      echo "Tu n'es pas dans un projet (relancer depuis le dossier d'un projet — avec projet.md ou $META/)."
+      return
+    fi
+    ask_projet "Tu n'es pas dans un projet : noter la remarque dans quel projet ?"
+    p="$REPLY"
+    [ -z "$p" ] && { echo "  Annulé : rien n'a été noté."; return; }
   fi
-  if [ -z "$msg" ]; then echo "Usage : assistant remark <ta remarque>"; return; fi
+  if [ -z "$msg" ]; then
+    if [ "$nowiz" -eq 1 ]; then echo "Usage : assistant remark <ta remarque>"; return; fi
+    echo "  Ta remarque (une ligne vide pour terminer) :"
+    lignes=""
+    while :; do
+      printf '  > ' >&2
+      if ! IFS= read -r l; then break; fi
+      [ -z "$l" ] && break
+      lignes="${lignes:+$lignes }$l"
+    done
+    [ -z "$lignes" ] && { echo "  Annulé : rien n'a été noté."; return; }
+    msg="$lignes"
+  fi
   local dir="$p/$META/registry"; mkdir -p "$dir"
   local f="$dir/remarques.md"
   local date; date="$(date +%F)"
@@ -917,7 +1272,7 @@ cmd_menu() {
     echo ""
     echo "  Actions à envisager :"
     n=$((n+1)); echo "  $n. Les espaces inconnus des racines  ->  scan"
-    n=$((n+1)); echo "  $n. La liste des projets (nom + phase + gate)  ->  liste"
+    n=$((n+1)); echo "  $n. La liste des chantiers (nom + méthode + phase + gate)  ->  liste   (full : + le scan)"
     n=$((n+1)); echo "  $n. Le détail d'un projet  ->  statut <nom>"
     n=$((n+1)); echo "  $n. Travailler un projet avec l'agent  ->  commence <nom>   (ouvre opencode)"
     n=$((n+1)); echo "  $n. Créer un projet MINCE  ->  new <nom> [racine]   (-doc : sans code)"
@@ -1052,7 +1407,8 @@ show_menu() {
 ================================================
   -- Gérer les projets (depuis le kit ou les racines) --
   scan                 les projets des racines : assistés (mince / copie complète) / pourraient / sans signal
-  liste                les projets (nom + phase + gate)
+  liste                les chantiers (nom + méthode + phase + gate)
+  liste full           idem + le scan complet (les candidats à installer)
   statut <projet>      phase + gate + avancement d'un projet par son nom
   new <nom> [racine] [-doc]   créer un projet MINCE  (-doc = SEUL _meta, sans outillage : projet sans code)
   add <dossier>        ajouter l'assistant (mince) à un projet existant (jamais d'écrasement)
@@ -1067,6 +1423,9 @@ show_menu() {
    menu                 les actions à envisager AU VU DE L'ÉTAT (projet courant ou portefeuille) — WP-0039
    journal-watch [-statut|-stop]  watcher du journal des échanges : ouvre l'éditeur (note_editor) à chaque création/modification — WP-0049
   ? / (aucun arg)      ce menu (toutes les commandes)
+
+  Une option manquante ? Elle est demandée (wizard) — jamais un refus.  (WP-0106)
+  Mode non interactif : ASSISTANT_NO_WIZARD=1   |   Forcer les questions : ASSISTANT_WIZARD=oui
 
 EOF
 }
@@ -1086,14 +1445,43 @@ case "$c" in
     done
     cmd_new "$nname" "$nroot" "$ndoc" ;;
   add) cmd_add "${2:-}" ;;
-  liste) liste_projects ;;
+  liste) liste_projects "${2:-}" ;;
   sync) cmd_sync "${2:-}" ;;
   update) echo "update est devenu sync (WP-0025 : projet mince - plus de copie locale à resynchroniser)"; cmd_sync "${2:-}" ;;
   bootstrap) shift; cmd_bootstrap "$@" ;;
-  remark) cmd_remark "${2:-}" ;;
+  remark)
+    # Le texte = le reste des arguments joints (avant : seul le 1er mot etait lu).
+    shift
+    cmd_remark "$*" ;;
   commence) cmd_commence "${2:-}" ;;
   menu) cmd_menu ;;
   journal-watch) shift; cmd_journal_watch "$@" ;;
   \?) show_menu ;;
-  *) echo "Commande inconnue : $c"; show_menu ;;
+  *)
+    # WP-0106 : commande inconnue -> on demande l'acte, on ne râle pas.
+    if wizard_on; then
+      echo ""
+      echo "  Je ne connais pas la commande '$c'. Dis-moi ce que tu veux faire :"
+      ask_choix "Que veux-tu faire ?" 1 \
+        "scan - les projets des racines" \
+        "liste - les chantiers (nom + méthode + phase + gate)" \
+        "statut - le détail d'un projet" \
+        "new - créer un projet MINCE" \
+        "add - ajouter l'assistant à un dossier existant" \
+        "commence - ouvrir un projet avec l'agent" \
+        "menu - les actions à envisager au vu de l'état" \
+        "annuler" || { echo "  Annulé."; exit 0; }
+      case "$REPLY" in
+        1) cmd_scan ;;
+        2) liste_projects ;;
+        3) cmd_statut "" ;;
+        4) cmd_new "" "" 0 ;;
+        5) cmd_add "" ;;
+        6) cmd_commence "" ;;
+        7) cmd_menu ;;
+        *) echo "  Annulé." ;;
+      esac
+      exit 0
+    fi
+    echo "Commande inconnue : $c"; show_menu ;;
 esac
