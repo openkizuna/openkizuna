@@ -286,9 +286,9 @@
 - **Contexte** : 10/12, le **portail** d'entrée s'appelle `configure` (verbatim : « appelle le configure.sh ») — il remplace le nom « setup » du 07/12 (journal 026) pour le **point d'entrée menu**. Le **wizard machine** (racines / opencode / connexions — `install.ps1`/`.sh` actuel, appelé par le panneau 1 de `configure`) n'a pas encore de nom tranché dans ce nouveau découpage. WP-0098 (phase 2 : renommage + ordre des écrans) portait le renommage vers « setup » — son nom cible est **remis en cause** par l'arrivée de `configure`.
 - **Question** : le wizard machine (le panneau 1) : **garder `install`** (le mot « installation » reste exact — c'est ce qu'il fait : racines, opencode, connexions), ou le **renommer** (vers quoi ?) ? Et la phase 2 du WP-0098 (ordre des écrans question → explication → état → repérés → commandes nommées) : **conservée** (s'applique au wizard machine quelle que soit son appellation) ?
 - **Source** : session du 10/12/2026 (nuit — l'utilisateur endormi ; implémentation WP-0101 faite en `configure`, le wizard machine **inchangé** en attendant)
-- **Tag** : draft
+- **Tag** : prêt
 - **Réponse** :
-  >
+  > j'étais dans configure (le crash venait du panneau 1, qui délègue `install.ps1` — corrigé, commit 95537c0). **install est à l'abandon** — ou reste comme **alias de `configure`** pour rassurer les utilisateurs.
 
 ### 031 — Le wizard machine face à l'entrée parasite (incident 10/12)
 - **Contexte** : pendant les tests de `configure.sh` (nuit 10/12), une délégation du panneau 1 a lancé `install.sh` avec une **entrée standard parasite** (un « 2 » restant du pipe de test). Le wizard a interprété ces entrées comme des réponses et a **ré-écrit le bloc wizard de `.assistant.config`** : `racines` est passé des 3 racines réelles à **`aucune`** (et `os` → MINGW64, `genere_le` → 10/12 00:31). **Restauré** à la main (valeurs du 07/12 vérifiées avant le test). La config est gitignorée (pas de retour par git) → **aucune sauvegarde automatique**.
