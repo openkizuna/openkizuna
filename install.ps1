@@ -124,17 +124,15 @@ function Pick-Folder([string]$init) {
 }
 # --- Pagination du wizard (10/12) : ecran <= ~10 lignes, clear entre etapes ----
 # Page-H : haut d'ecran (titre + position). Clear si terminal ; sinon bandeau (pipe/log).
+# [Console]::Clear() (PAS $host.UI.RawUI.Clear, qui n'existe pas dans certains hosts
+# -> MethodNotFound, bug 10/12) ; echec (host integre, ISE) = try/catch sans clear.
 function Page-H([string]$title) {
-  if ([Console]::IsOutputRedirected) {
-    Write-Host "================================================"
-    Write-Host " $title"
-    Write-Host "================================================"
-  } else {
-    $host.UI.RawUI.Clear()
-    Write-Host "================================================"
-    Write-Host " $title"
-    Write-Host "================================================"
+  if (-not [Console]::IsOutputRedirected) {
+    try { [Console]::Clear() | Out-Null } catch { }
   }
+  Write-Host "================================================"
+  Write-Host " $title"
+  Write-Host "================================================"
 }
 # Step-Next : bas d'ecran, comme les questions multi-etape de l'agent.
 # Entree = continuer (les defauts deja poses s'appliquent), A = tout revoir.
