@@ -122,6 +122,37 @@ function Pick-Folder([string]$init) {
     return ""
   } catch { return "" }
 }
+# --- Pagination du wizard (10/12) : ecran <= ~10 lignes, clear entre etapes ----
+# Page-H : haut d'ecran (titre + position). Clear si terminal ; sinon bandeau (pipe/log).
+function Page-H([string]$title) {
+  if ([Console]::IsOutputRedirected) {
+    Write-Host "================================================"
+    Write-Host " $title"
+    Write-Host "================================================"
+  } else {
+    $host.UI.RawUI.Clear()
+    Write-Host "================================================"
+    Write-Host " $title"
+    Write-Host "================================================"
+  }
+}
+# Step-Next : bas d'ecran, comme les questions multi-etape de l'agent.
+# Entree = continuer (les defauts deja poses s'appliquent), A = tout revoir.
+function Step-Next([string]$pos, [string]$last) {
+  $t = if ($last) { " (derniere etape : la config sera ecrite)" } else { "" }
+  $r = Read-Host " [$pos]$t  Entree = continuer, A = tout revoir"
+  $r = ([string]$r).Trim().ToUpper()
+  return ($r -eq "A")
+}
+# Set-Submit : confirmation finale de la config AVANT ecriture (z'ecrasement sans GO).
+# Renvoie $true = ecriture autorisee (Entree/O/Y), $false = annule.
+function Set-Submit([string]$file) {
+  Write-Host " Recap de la config qui va etre ecrite dans :"
+  Write-Host "   $file   (le bloc wizard est regenere ; le reste du fichier est conserve)"
+  $r = ([string](Read-Host " Valider ? (Entree = oui)")).Trim()
+  # Defaut = oui : seul "n" / "non" annule (parite bash).
+  return (-not ($r -match '^(?i)(n|non)$'))
+}
 
 Write-Host "================================================"
 Write-Host " SETUP - assistant-projet-pm2"
@@ -166,17 +197,9 @@ if (Test-Path $Config) {
     if ($l -match '^\s*gitlab_url\s*=\s*(.+)$') { $glUrlCur = $Matches[1].Trim() }
   }
   Write-Host " Config    : $Config"
-  if ($cfgGenereLe -ne "") { Write-Host "             deja configuree le $cfgGenereLe - les choix actuels sont repris ci-dessous." }
-  if ($existingEntries.Count -gt 0) {
-    Write-Host " Racines deja retenues :"
-    foreach ($e in $existingEntries) {
-      $suffix = ""
-      if ($e.Note -ne "") { $suffix = " ($($e.Note))" }
-      Write-Host "   - $($e.Path)$suffix"
-    }
-  } else {
-    Write-Host " Racines deja retenues : aucune"
-  }
+  if ($cfgGenereLe -ne "") { Write-Host "             deja configuree le $cfgGenereLe - les choix actuels sont repris a chaque etape." }
+  # La liste des racines retenues est affichee SOUS le 1/3 (10/12) ;
+  # celle des connexions SOUS le 3/3 : chaque etape montre ce qui est deja pose.
   # Connexions deja configurees (WP-0099) : l'etape 3/3 les re-propose avec leur valeur courante.
   $connCur = @()
   if ($opOui) {
@@ -192,8 +215,6 @@ if (Test-Path $Config) {
     if ($glUrlCur -ne "") { $connCur += "GitLab Issue ($glUrlCur)" }
     else { $connCur += "GitLab Issue" }
   }
-  if ($connCur.Count -gt 0) { Write-Host " Connexions deja retenues : $($connCur -join ' - ')" }
-  else { Write-Host " Connexions deja retenues : aucune" }
 } else {
   Write-Host " Config    : $Config (nouvelle - premiere configuration)"
 }
@@ -201,6 +222,10 @@ Write-Host ""
 
 # --- 1/3 - Racines de projets (1..N dossiers) ---------------------------------
 function Get-ProjectRoots {
+  # Les racines deja configurees ne figurent plus parmi les candidats (10/12) :
+  # elles sont affichees (et modifiables) dans le bloc "deja retenues" du 1/3.
+  $knownSet = @{}
+  foreach ($e in $existingEntries) { $knownSet[$e.Path.ToLower()] = $true }
   $parent = Split-Path $Root -Parent
   $candPaths = @()
   $candNotes = @()
@@ -212,8 +237,10 @@ function Get-ProjectRoots {
     $depth = 0
     $upNotes = @("dossier du kit", "1 niveau au-dessus du kit", "2 niveaux au-dessus du kit")
     while ($depth -le 2) {
-      $candPaths += $up
-      $candNotes += $upNotes[$depth]
+      if (-not $knownSet.ContainsKey($up.ToLower())) {
+        $candPaths += $up
+        $candNotes += $upNotes[$depth]
+      }
       $upNext = Split-Path $up -Parent
       if (-not $upNext -or ($upNext -eq $up)) { break }
       $up = $upNext
@@ -225,20 +252,36 @@ function Get-ProjectRoots {
       Where-Object { $_.Name -notlike '.*' })
     foreach ($s in $sibs) {
       if ($sibCount -ge 5) { break }
-      $candPaths += $s.FullName
-      $candNotes += ""
-      $sibCount++
+      if (-not $knownSet.ContainsKey($s.FullName.ToLower())) {
+        $candPaths += $s.FullName
+        $candNotes += ""
+        $sibCount++
+      }
     }
   }
   $shown = [Math]::Min($candPaths.Count, 8)
+  Page-H "SETUP - 1/3 : emplacement de tes espaces de travail (racines : 1 ou plusieurs dossiers)"
   $lines = @()
-  $lines += "----"
-  $lines += " 1/3 - Emplacement de tes espaces de travail (racines : 1 ou plusieurs dossiers)"
   $lines += " Une racine = un dossier qui CONTIENT des projets (1 projet = 1 sous-dossier)."
   $lines += " Ex. : 'code/github' est une racine ; 'code/github/mon-projet' est un projet dedans."
   $lines += " Rien n'est deplace : le kit s'en sert pour lister/creer des projets (scan, liste, new)."
+  # 1) les racines DEJA configurees (elles ne figurent plus dans les candidats) :
+  #    chaque ligne peut etre RETIREE, et "T" les retire toutes.
+  if ($existingEntries.Count -gt 0) {
+    $lines += " Deja retenu (config existante - a retirer si c'est plus d'actualite) :"
+    $i = 0
+    foreach ($e in $existingEntries) {
+      $i++
+      $suffix = ""
+      if ($e.Note -ne "") { $suffix = " ($($e.Note))" }
+      $lines += "   D$i) $($e.Path)$suffix   [retirer : D$i]"
+    }
+  } else {
+    $lines += " Deja retenu : aucune (premiere configuration)"
+  }
+  $lines += ""
   if ($shown -gt 0) {
-    $lines += " Ajouter des dossiers :"
+    $lines += " Ajouter des dossiers (candidats : les deja retenus ne figurent plus ici) :"
     for ($i = 0; $i -lt $shown; $i++) {
       $p = $candPaths[$i]
       $n = @(Get-ChildItem -Path $p -Directory -Force -ErrorAction SilentlyContinue |
@@ -250,10 +293,10 @@ function Get-ProjectRoots {
       $lines += "   $($i+1)) $p$note  [$n sous-dossiers$tag]"
     }
   } else {
-    $lines += " (aucun dossier detecte - saisis des chemins avec A)"
+    $lines += " (aucun candidat - saisis des chemins avec A)"
   }
-  $lines += " Choix : numeros des dossiers a retenir, separes par espace ou ;"
-  $lines += "         A = ajouter un chemin (selecteur de dossier)  0 = tout retirer  V ou Entree = garder"
+  $lines += " Choix : 1,3 = ajouter les numeros  A = ajouter un chemin (selecteur de dossier)"
+  $lines += "         D1 = retirer un deja retenu  T = tout retirer  V ou Entree = passer a l'etape suivante"
   # Le prompt de saisie doit etre sur sa propre ligne (avec -NoNewline il se collait a la ligne d aide - bug 01/11).
   Write-Host ($lines -join "`n")
   $sel = @()
@@ -264,11 +307,11 @@ function Get-ProjectRoots {
   $selTxt = if ($sel.Count -gt 0) { $sel -join " ; " } else { "(vide)" }
   Write-Host "  Selection : $selTxt"
   while ($true) {
-    $r = Read-Host "  Racines (ex : 1,3 / A / 0 / V)"
+    $r = Read-Host "  Racines (ex : 1,3 / A / D1 / T / V)"
     if ($null -eq $r) { break }
     $r = ([string]$r).Trim()
     if ($r -eq "" -or $r -match '^(?i)v$') { break }
-    if ($r -eq "0") {
+    if ($r -eq "0" -or $r -match '^(?i)t$') {
       $sel = @()
       Write-Host "   -> selection videe : la config passera a 'aucune' (aucun projet ne sera plus trouve)."
       Write-Host "  Selection : (vide)"
@@ -315,11 +358,28 @@ function Get-ProjectRoots {
         }
         continue
       }
-      Write-Host "   '$t' non reconnu (numero, A, 0 ou V)."
+      # Dn : retirer une racine deja retenu (10/12 - le "tout retirer" est sous la liste).
+      if ($t -match '^(?i)d(\d+)$') {
+        $di = [int]$Matches[1] - 1
+        if ($di -ge 0 -and $di -lt $existingEntries.Count) {
+          $dp = $existingEntries[$di].Path
+          if ($sel -contains $dp) {
+            $sel = @($sel | Where-Object { $_ -ne $dp })
+            Write-Host "   retire : $dp"
+          } else {
+            Write-Host "   '$dp' n'est pas dans la selection."
+          }
+        } else {
+          Write-Host "   'D$($Matches[1])' hors liste deja retenue (D1..D$($existingEntries.Count)) - ignore."
+        }
+        continue
+      }
+      Write-Host "   '$t' non reconnu (numero, A, Dn, T ou V)."
     }
     $selTxt = if ($sel.Count -gt 0) { $sel -join " ; " } else { "(vide)" }
     Write-Host "  Selection : $selTxt"
   }
+  if (-not (Step-Next "1/3 racines")) { }
   return $sel
 }
 
@@ -365,9 +425,11 @@ if ($rootEntries.Count -eq 0) {
 Write-Host ""
 
 # --- 2/3 - opencode (le marteau) ----------------------------------------------
+Page-H "SETUP - 2/3 : opencode (le marteau)"
 $opencodeStatut = "non installe"
 if (Have opencode) {
   $opencodeStatut = "installe"
+  Write-Host " opencode detecte."
 } else {
   Write-Host " opencode non detecte."
   if (Yn "n" "2/3 - L'installer maintenant (npm install -g opencode-ai) ?") {
@@ -379,6 +441,7 @@ if (Have opencode) {
     }
   }
 }
+if (-not (Step-Next "2/3 opencode")) { }
 
 # --- 3/3 - Connexions / plugins ------------------------------------------------
 # Regle dure : un "non" = pas de question de detail.
@@ -387,6 +450,14 @@ $spStatut = "non"
 $ghRepo = ""; $ghStatut = "non"
 $glabUrl = ""; $glabStatut = "non"
 
+Page-H "SETUP - 3/3 : connexions / plugins"
+# Connexions deja configurees (WP-0099) : affichees SOUS le 3/3 (10/12), comme les
+# racines sous le 1/3 : chaque etape montre ce qui est deja pose.
+if ($connCur.Count -gt 0) {
+  Write-Host " Deja retenu : $($connCur -join ' - ')"
+} else {
+  Write-Host " Deja retenu : aucune connexion (premiere configuration)"
+}
 if (Have op) { Write-Host " CLI OpenProject (op) detectee." }
 # WP-0099 : l'etat courant est propose (defaut = conserver). Un "non" explicable reste
 # possible (la bascule oui -> non retire les sous-cles du bloc wizard a l'ecriture).
@@ -464,8 +535,29 @@ if (Yn "n" "   Connexion GitLab Issue ?" $glCurHint) {
   $glabUrl = Ask "   URL de l'instance GitLab" $glabUrlDef
 }
 
-# --- Persistance : config machine a la racine du kit (idempotent) ----------------
+# --- Recapitulatif + submit ----------------------------------------------------
+# La config est ecrite APRES confirmation (submit, 10/12) : le recap est affiche, le GO
+# est demande, et seulement alors le bloc wizard est ecrit. "non" = annule (rien d'ecrit).
 $rootsStr = ($rootEntries -join " ; ")
+Write-Host ""
+Write-Host "================================================"
+Write-Host " Recap de la config (entree = valider, N = annuler sans ecrire)"
+Write-Host "================================================"
+if ($rootsStr -eq "") { Write-Host " Racines       : AUCUNE (les projets existants ne sont pas touches)" }
+else { Write-Host " Racines       : $rootsStr" }
+Write-Host " opencode      : $opencodeStatut"
+if ($opStatut -eq "oui") { Write-Host " OpenProject   : $opStatut  (token : $opTokenState)" }
+else { Write-Host " OpenProject   : $opStatut" }
+Write-Host " Sprod         : $spStatut"
+Write-Host " GitHub Issue  : $ghStatut"
+Write-Host " GitLab Issue  : $glabStatut"
+if (-not (Set-Submit $Config)) {
+  Write-Host " ANNULE : rien n'a ete ecrit (config et .env inchanges)."
+  exit 0
+}
+
+# --- Persistance : config machine a la racine du kit (idempotent) ----------------
+# $rootsStr est deja pose dans le recap ci-dessus (join des rootEntries).
 
 # Lignes conditionnelles (une connexion "oui" deployee en sous-cles)
 $opLines = @("openproject = $opStatut")
@@ -535,19 +627,11 @@ if ((Test-Path $Config) -and (Select-String -Path $Config -Pattern "wizard:start
   [System.IO.File]::WriteAllLines($Config, ($cfgHeader + $wizardLines), $utf8)
 }
 
-# --- Recapitulatif ---------------------------------------------------------------
+# --- Confirmation de fin -----------------------------------------------------------
 Write-Host ""
 Write-Host "================================================"
 Write-Host " Setup termine : la config transversale est en place"
 Write-Host "================================================"
-if ($rootsStr -eq "") { Write-Host " Racines       : AUCUNE (les projets existants ne sont pas touches)" }
-else { Write-Host " Racines       : $rootsStr" }
-Write-Host " opencode      : $opencodeStatut"
-if ($opStatut -eq "oui") { Write-Host " OpenProject   : $opStatut  (token : $opTokenState)" }
-else { Write-Host " OpenProject   : $opStatut" }
-Write-Host " Sprod         : $spStatut"
-Write-Host " GitHub Issue  : $ghStatut"
-Write-Host " GitLab Issue  : $glabStatut"
 Write-Host " Config        : $Config"
 Write-Host " Secrets       : $EnvFile"
 Write-Host ""

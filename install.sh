@@ -81,6 +81,34 @@ yn() { # yn <défaut y|n> "<question>" [état courant] → renvoie 0 (oui) / 1 (
   case "$ans" in [yYoO]*) return 0 ;; *) return 1 ;; esac
 }
 
+# ── Pagination du wizard (10/12) : écran ≤ ~10 lignes, clear entre étapes ──
+# Page-H : haut d'écran (titre + position). Clear si terminal ; sinon bandeau (pipe/log).
+page_h() {
+  if [ -t 1 ]; then clear 2>/dev/null || true; fi
+  echo "================================================"
+  echo " $1"
+  echo "================================================"
+}
+# Step-Next : bas d'écran, comme les questions multi-étapes de l'agent.
+# Entrée = continuer (les défauts déjà posés s'appliquent), A = tout revoir.
+step_next() {
+  local pos="$1" last="$2" t="" r=""
+  [ -n "$last" ] && t=" (dernière étape : la config sera écrite)"
+  IFS= read -r -p " [$pos]$t  Entrée = continuer, A = tout revoir" r || r=""
+  r="$(printf '%s' "$r" | tr '[:lower:]' '[:upper:]' | tr -d '[:space:]')"
+  [ "$r" = "A" ] && return 0
+  return 1
+}
+# Set-Submit : confirmation finale de la config AVANT écriture (zéro écrasement sans GO).
+# 0 = écriture autorisée (Entrée/O/Y), 1 = annulé.
+set_submit() {
+  echo " Récap de la config qui va être écrite dans :"
+  echo "   $1   (le bloc wizard est régénéré ; le reste du fichier est conservé)"
+  IFS= read -r -p " Valider ? (Entrée = oui) " r || r=""
+  r="${r%$'\r'}"
+  case "$r" in [nN]|[nN]on) return 1 ;; *) return 0 ;; esac
+}
+
 echo "================================================"
 echo " SETUP — assistant-projet-pm2"
 echo "================================================"
@@ -133,18 +161,9 @@ if [ -f "$CONFIG" ]; then
     done < <(printf '%s\n' "$old_line" | tr ';' '\n' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
   fi
   echo " Config    : $CONFIG"
-  [ -n "$cfg_genere_le" ] && echo "             déjà configurée le $cfg_genere_le — les choix actuels sont repris ci-dessous."
-  if [ ${#existing_paths[@]} -gt 0 ]; then
-    echo " Racines déjà retenues :"
-    i=0
-    while [ $i -lt ${#existing_paths[@]} ]; do
-      if [ -n "${existing_notes[$i]}" ]; then echo "   - ${existing_paths[$i]} (${existing_notes[$i]})"
-      else echo "   - ${existing_paths[$i]}"; fi
-      i=$((i+1))
-    done
-  else
-    echo " Racines déjà retenues : aucune"
-  fi
+  [ -n "$cfg_genere_le" ] && echo "             déjà configurée le $cfg_genere_le — les choix actuels sont repris à chaque étape."
+  # La liste des racines retenues est affichée SOUS le 1/3 (10/12) ;
+  # celle des connexions SOUS le 3/3 : chaque étape montre ce qui est déjà posé.
   # Connexions déjà configurées (WP-0099) : l'étape 3/3 les re-propose avec leur valeur courante.
   conn_cur=()
   if [ "$op_oui" = "1" ]; then
@@ -157,16 +176,18 @@ if [ -f "$CONFIG" ]; then
   if [ "$gl_oui" = "1" ]; then
     if [ -n "$gl_url_cur" ]; then conn_cur+=("GitLab Issue ($gl_url_cur)"); else conn_cur+=("GitLab Issue"); fi
   fi
-  if [ ${#conn_cur[@]} -gt 0 ]; then
-    echo " Connexions déjà retenues : ${conn_cur[*]}"
-  else
-    echo " Connexions déjà retenues : aucune"
-  fi
 else
   echo " Config    : $CONFIG (nouvelle — première configuration)"
 fi
 echo
 
+# Les racines déjà configurées ne figurent plus parmi les candidats (10/12) :
+# elles sont affichées (et modifiables) dans le bloc « déjà retenu » du 1/3.
+is_known() {
+  local x="$1" k
+  for k in "${existing_paths[@]}"; do [ "$k" = "$x" ] && return 0; done
+  return 1
+}
 roots=("${existing_paths[@]}")
 parent="$(dirname "$ROOT")"
 cands=()
@@ -178,7 +199,7 @@ if [ -n "$parent" ]; then
   up="$parent"; depth=0
   upnotes=("dossier du kit" "1 niveau au-dessus du kit" "2 niveaux au-dessus du kit")
   while [ $depth -le 2 ]; do
-    cands+=("$up"); notes+=("${upnotes[$depth]}")
+    is_known "$up" || { cands+=("$up"); notes+=("${upnotes[$depth]}"); }
     upn="$(dirname "$up")"
     [ -z "$upn" ] || [ "$upn" = "$up" ] && break
     up="$upn"; depth=$((depth+1))
@@ -187,18 +208,30 @@ if [ -n "$parent" ]; then
   sib=0
   while IFS= read -r d; do
     [ $sib -ge 5 ] && break
-    cands+=("$d"); notes+=(""); sib=$((sib+1))
+    is_known "$d" || { cands+=("$d"); notes+=(""); sib=$((sib+1)); }
   done < <(find "$parent" -mindepth 1 -maxdepth 1 -type d ! -name '.*' 2>/dev/null | sort)
 fi
 shown=${#cands[@]}
 [ $shown -gt 8 ] && shown=8
-echo "----"
-echo " 1/3 — Emplacement de tes espaces de travail (racines : 1 ou plusieurs dossiers)"
+page_h "SETUP — 1/3 : emplacement de tes espaces de travail (racines : 1 ou plusieurs dossiers)"
 echo " Une racine = un dossier qui CONTIENT des projets (1 projet = 1 sous-dossier)."
 echo " Ex. : « code/github » est une racine ; « code/github/mon-projet » est un projet dedans."
 echo " Rien n'est déplacé : le kit s'en sert pour lister/créer des projets (scan, liste, new)."
+# 1) les racines DÉJÀ configurées (elles ne figurent plus dans les candidats) :
+#    chaque ligne peut être RETIRÉE, et « T » les retire toutes.
+if [ ${#existing_paths[@]} -gt 0 ]; then
+  echo " Déjà retenu (config existante — à retirer si c'est plus d'actualité) :"
+  i=0
+  for e in "${existing_paths[@]}"; do
+    i=$((i+1))
+    printf '   D%d) %s   [retirer : D%d]\n' "$i" "$e" "$i"
+  done
+else
+  echo " Déjà retenu : aucune (première configuration)"
+fi
+echo
 if [ $shown -gt 0 ]; then
-  echo " Ajouter des dossiers :"
+  echo " Ajouter des dossiers (candidats : les déjà retenus ne figurent plus ici) :"
   i=0
   for d in "${cands[@]}"; do
     i=$((i+1))
@@ -212,23 +245,23 @@ if [ $shown -gt 0 ]; then
     printf '   %d) %s%s  [%d sous-dossiers%s]\n' "$i" "$d" "$note" "$n" "$tag"
   done
 else
-  echo " (aucun dossier détecté — saisis des chemins avec A)"
+  echo " (aucun candidat — saisis des chemins avec A)"
 fi
-echo " Choix : numéros des dossiers à retenir, séparés par espaces ou virgules"
-echo "         A = ajouter un chemin  0 = tout retirer  V ou Entrée = garder la sélection"
+echo " Choix : 1,3 = ajouter les numéros  A = ajouter un chemin"
+echo "         D1 = retirer un déjà retenu  T = tout retirer  V ou Entrée = passer à l'étape suivante"
 show_sel() {
   if [ ${#roots[@]} -eq 0 ]; then echo "  Sélection : (vide)"; return; fi
   local s="" x
   for x in "${roots[@]}"; do s="${s}${x} ; "; done
   echo "  Sélection : ${s% ; }"
 }
-ask_racines() { read -r -p "  Racines (ex : 1,3 / A / 0 / V) : " rsel || rsel=""; rsel="${rsel%$'\r'}"; }
+ask_racines() { read -r -p "  Racines (ex : 1,3 / A / D1 / T / V) : " rsel || rsel=""; rsel="${rsel%$'\r'}"; }
 show_sel
 ask_racines
 while [ -n "$rsel" ]; do
   s="$(printf '%s' "$rsel" | tr '[:lower:]' '[:upper:]' | tr -d ' ')"
   [ "$s" = "V" ] && break
-  if [ "$s" = "0" ]; then
+  if [ "$s" = "0" ] || [ "$s" = "T" ]; then
     roots=()
     echo "   -> sélection vidée : la config passera à « aucune » (aucun projet ne sera plus trouvé)."
     show_sel; ask_racines; continue
@@ -275,18 +308,30 @@ while [ -n "$rsel" ]; do
       fi
       continue
     fi
-    echo "   « $t » non reconnu (numéro, A, 0 ou V)."
+    # Dn : retirer une racine déjà retenu (10/12 — le « tout retirer » est sous la liste).
+    if [[ "$tu" =~ ^D([0-9]+)$ ]]; then
+      di=$((BASH_REMATCH[1]-1))
+      if [ $di -ge 0 ] && [ $di -lt ${#existing_paths[@]} ]; then
+        dp="${existing_paths[$di]}"
+        keep=(); found=0
+        for x in "${roots[@]}"; do
+          [ "$x" = "$dp" ] && found=1 || keep+=("$x")
+        done
+        if [ $found -eq 1 ]; then roots=("${keep[@]}"); echo "   retiré : $dp";
+        else echo "   « $dp » n'est pas dans la sélection."; fi
+      else
+        echo "   « D${BASH_REMATCH[1]} » hors liste déjà retenue (D1..D${#existing_paths[@]}) — ignoré."
+      fi
+      continue
+    fi
+    echo "   « $t » non reconnu (numéro, A, Dn, T ou V)."
   done
   show_sel
   ask_racines
 done
+step_next "1/3 racines"
 
 root_entries=()
-is_known() { # is_known <chemin> → la racine etait deja configuree ? (WP-0097)
-  local x="$1" k
-  for k in "${existing_paths[@]}"; do [ "$k" = "$x" ] && return 0; done
-  return 1
-}
 for r in "${roots[@]}"; do
   [ -z "$r" ] && continue
   if [ ! -d "$r" ]; then
@@ -321,11 +366,21 @@ if [ ${#root_entries[@]} -eq 0 ]; then
   fi
 fi
 echo
+# Chaîne racines (Séparateur « ; » : c'est ce que lisent assistant.sh / assistant.ps1, WP-0097) :
+# calculée ici, avant le récap + submit de fin.
+if [ ${#root_entries[@]} -gt 0 ]; then
+  roots_str="$(printf '%s ; ' "${root_entries[@]}")"
+  roots_str="${roots_str% ; }"
+else
+  roots_str="aucune"
+fi
 
 # ── 2/3 — opencode (le marteau) ─────────────────────────────────────────
+page_h "SETUP — 2/3 : opencode (le marteau)"
 opencode_statut="non installé"
 if have opencode; then
   opencode_statut="installé"
+  echo " opencode détecté."
 else
   echo " opencode non détecté."
   if yn no "2/3 — L'installer maintenant (npm install -g opencode-ai) ?"; then
@@ -336,6 +391,7 @@ else
     fi
   fi
 fi
+step_next "2/3 opencode"
 
 # ── 3/3 — Connexions / plugins ──────────────────────────────────────────
 # Règle dure : un « non » = aucune question de détail.
@@ -344,6 +400,14 @@ sp_statut="non"
 gh_repo=""; gh_statut="non"
 glab_url=""; glab_statut="non"
 
+page_h "SETUP — 3/3 : connexions / plugins"
+# Connexions déjà configurées (WP-0099) : affichées SOUS le 3/3 (10/12), comme les
+# racines sous le 1/3 : chaque étape montre ce qui est déjà posé.
+if [ ${#conn_cur[@]} -gt 0 ]; then
+  echo " Déjà retenu : ${conn_cur[*]}"
+else
+  echo " Déjà retenu : aucune connexion (première configuration)"
+fi
 have op && echo " CLI OpenProject (op) détectée."
 # WP-0099 : l'état courant est proposé (défaut = conserver). Un « non » explicable reste
 # possible (la bascule oui → non retire les sous-clés du bloc wizard à l'écriture).
@@ -420,14 +484,26 @@ if yn no "   Connexion GitLab Issue ?" "$glab_cur_hint"; then
   glab_url="$(ask "   URL de l'instance GitLab" "$glab_url_def")"
 fi
 
-# ── Persistance : config machine à la racine du kit (idempotent) ───────────
-# Séparateur « ; » (et non l'espace) : c'est ce que lisent assistant.sh / assistant.ps1 (WP-0097).
-if [ ${#root_entries[@]} -gt 0 ]; then
-  roots_str="$(printf '%s ; ' "${root_entries[@]}")"
-  roots_str="${roots_str% ; }"
-else
-  roots_str="aucune"
+# ── Récapitulatif + submit ─────────────────────────────────────────────────
+# La config est écrite APRÈS confirmation (submit, 10/12) : le récap est affiché, le GO
+# est demandé, et seulement alors le bloc wizard est écrit. « non » = annulé (rien d'écrit).
+echo
+echo "================================================"
+echo " Récap de la config (Entrée = valider, N = annuler sans écrire)"
+echo "================================================"
+echo " Racines       : $roots_str"
+echo " opencode      : $opencode_statut"
+echo " OpenProject   : $op_statut$( [ "$op_statut" = "oui" ] && echo "  (token : $op_token_state)" )"
+echo " Sprod         : $sp_statut"
+echo " GitHub Issue  : $gh_statut"
+echo " GitLab Issue  : $glab_statut"
+if ! set_submit "$CONFIG"; then
+  echo " ANNULÉ : rien n'a été écrit (config et .env inchangés)."
+  exit 0
 fi
+
+# ── Persistance : config machine à la racine du kit (idempotent) ───────────
+# roots_str est déjà posé avant le récap + submit (séparateur « ; », WP-0097).
 
 # Lignes conditionnelles (une connexion « oui » dépliée en sous-clés)
 op_line="openproject = $op_statut"
@@ -491,17 +567,11 @@ else
   printf '%s\n' "$wizard_block" >> "$CONFIG"
 fi
 
-# ── Récapitulatif ───────────────────────────────────────────────────────
+# ── Confirmation de fin ───────────────────────────────────────────────────
 echo
 echo "================================================"
 echo " Setup terminé : la config transversale est en place"
 echo "================================================"
-echo " Racines       : $roots_str"
-echo " opencode      : $opencode_statut"
-echo " OpenProject   : $op_statut$( [ "$op_statut" = "oui" ] && echo "  (token : $op_token_state)" )"
-echo " Sprod         : $sp_statut"
-echo " GitHub Issue  : $gh_statut"
-echo " GitLab Issue  : $glab_statut"
 echo " Config        : $CONFIG"
 echo " Secrets       : $ENV_FILE"
 echo
