@@ -1,4 +1,4 @@
-# install.ps1 - INSTALLATION de l'espace de travail assistant-projet-pm2
+# install.ps1 - SETUP de l'espace de travail assistant-projet-pm2
 # Pure ASCII (Windows PowerShell 5.1 lit les .ps1 en ANSI sans BOM UTF-8).
 # Sans dependance externe : PowerShell natif (Windows PowerShell 5.1+ / pwsh).
 # Idempotent : relanchable, re-ecrit son bloc de config sans ecraser le reste.
@@ -26,10 +26,28 @@ foreach ($c in @(".assistant.config", "assistant.config", "assistant.config.md")
 if ($null -eq $Config) { $Config = Join-Path $Root ".assistant.config" }
 $EnvFile = Join-Path $Root ".assistant-projet.env"   # secrets (gitignored)
 
+# --- Reprise de la config existante (WP-0097) ----------------------------------
+# "chemin (qualificatif) ; chemin2 (qualificatif2)" -> objets { Path ; Note }.
+# La qualif est le DERNIER "(...)" : un chemin peut contenir des parentheses
+# (ex. "C:\Program Files (x86)") sans casser la lecture.
+function Split-RootEntries([string]$line) {
+  $res = @()
+  if ([string]::IsNullOrWhiteSpace($line) -or $line.Trim() -eq "aucune") { return $res }
+  foreach ($part in ($line -split '\s;\s')) {
+    $t = $part.Trim()
+    if ($t -eq "") { continue }
+    $p = $t; $note = ""
+    $m = [regex]::Match($t, '^(.*)\s+\(([^()]*)\)$')
+    if ($m.Success) { $p = $m.Groups[1].Value.Trim(); $note = $m.Groups[2].Value.Trim() }
+    if ($p -ne "") { $res += [pscustomobject]@{ Path = $p; Note = $note } }
+  }
+  return $res
+}
+
 # Upsert d'une variable dans le .env SANS jamais afficher la valeur.
 function Upsert-Env([string]$file, [string]$var, [string]$val) {
   if (-not (Test-Path $file)) {
-    [System.IO.File]::WriteAllText($file, "# Assistant-projet - secrets (genere par install - gitignored, ne JAMAIS commit)`n", (New-Object System.Text.UTF8Encoding($false)))
+    [System.IO.File]::WriteAllText($file, "# Assistant-projet - secrets (genere par le setup - gitignored, ne JAMAIS commit)`n", (New-Object System.Text.UTF8Encoding($false)))
   }
   $pattern = "^(\s*)${var}(\s*)=.*$"
   if (Select-String -Path $file -Pattern "^\s*${var}\s*=" -Quiet) {
@@ -69,9 +87,17 @@ function Ask([string]$q, [string]$d = "") {
 # -> repondre "non" n'empechait pas les questions de detail.)
 # Le script est en francais : affiche (o/n) et accepte "o" (oui) ET "y" (yes) ;
 # si rien n'est tape, c'est le defaut (ici "non") qui s'applique.
-function Yn([string]$d, [string]$q) {
-  $a = Read-Host "$q (o/n)"
-  if ([string]::IsNullOrWhiteSpace($a)) { $a = $d }
+# $cur (optionnel, WP-0099) : l'etat courant est affiche ET devient le defaut
+# (Entree = garder) - la meme regle que la preselection des racines (WP-0097).
+function Yn([string]$d, [string]$q, [string]$cur = "") {
+  $dd = $d
+  $hint = ""
+  if ($cur -ne "") {
+    $dd = if ($cur -match '^[yYoO]') { "y" } else { "n" }
+    $hint = " [$cur]"
+  }
+  $a = Read-Host "$q$hint (o/n)"
+  if ([string]::IsNullOrWhiteSpace($a)) { $a = $dd }
   if ($a -match '^[yYoO]') { return $true } else { return $false }
 }
 # AskSecret : saisie masquee (Read-Host -AsSecureString) - pour les tokens.
@@ -82,16 +108,95 @@ function AskSecret([string]$q) {
   try { return [System.Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
   finally { [System.Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
 }
+# Pick-Folder : selecteur de dossier natif Windows (WP-0097).
+# Renvoie "" si indisponible (session non interactive, host sans WinForms)
+# -> l'appelant retombe sur une saisie texte. Jamais de dependance dure.
+function Pick-Folder([string]$init) {
+  try {
+    Add-Type -AssemblyName System.Windows.Forms -ErrorAction Stop
+    $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
+    $dlg.Description = "Choisis une racine : le dossier qui CONTIENT tes projets"
+    $dlg.ShowNewFolderButton = $true
+    if ($init -ne "" -and (Test-Path $init)) { $dlg.SelectedPath = $init }
+    if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { return $dlg.SelectedPath }
+    return ""
+  } catch { return "" }
+}
 
 Write-Host "================================================"
-Write-Host " INSTALLATION - assistant-projet-pm2"
+Write-Host " SETUP - assistant-projet-pm2"
 Write-Host "================================================"
+Write-Host " A relancer a tout moment : chaque valeur deja posee est re-proposee"
+Write-Host " (Entree = conserver). Ce n'est PAS une installation a faire une seule fois."
 Write-Host " OS       : $env:OS"
 Write-Host " Kit      : $Root"
 if (Have git) { Write-Host " git      : $(git --version)" }
 if (Have node) { Write-Host " node     : $(node --version)" }
 if (Have opencode) { Write-Host " opencode : $(opencode --version 2>$null | Select-Object -First 1)" }
 else { Write-Host " opencode : NON detecte" }
+Write-Host ""
+
+# --- Reprise de la config existante (WP-0097) ----------------------------------
+# Le wizard ne repart PAS de zero : il relit les racines deja configurees, les
+# affiche, les preselectionne et ne les ecrase jamais sans ordre explicite ("0").
+$existingEntries = @()
+$cfgGenereLe = ""
+# Valeurs courantes des connexions (WP-0099) : le wizard relit la config AVANT d'ecrire
+# -> les valeurs courantes sont affichees et proposees comme defauts (Entree = conserver).
+$opOui = $false; $opUrlCur = ""; $opTokenEnvCur = ""
+$spOui = $false
+$ghOui = $false; $ghRepoCur = ""
+$glOui = $false; $glUrlCur = ""
+if (Test-Path $Config) {
+  $inWiz = $false
+  foreach ($l in (Get-Content $Config -Encoding UTF8)) {
+    if ($l -match 'wizard:start') { $inWiz = $true; continue }
+    if ($l -match 'wizard:end') { $inWiz = $false; continue }
+    if (-not $inWiz) { continue }
+    if ($l -match '^\s*racines\s*=\s*(.+)$') { $existingEntries = @(Split-RootEntries $Matches[1]) }
+    if ($l -match '^\s*genere_le\s*=\s*(.+)$') { $cfgGenereLe = $Matches[1].Trim() }
+    # WP-0099 : les connexions que le wizard ecrit lui-meme (le reste du fichier n'est pas interprete)
+    if ($l -match '^\s*openproject\s*=\s*oui\s*$') { $opOui = $true }
+    if ($l -match '^\s*openproject_url\s*=\s*(.+)$') { $opUrlCur = $Matches[1].Trim() }
+    if ($l -match '^\s*openproject_token_env\s*=\s*(.+)$') { $opTokenEnvCur = $Matches[1].Trim() }
+    if ($l -match '^\s*superproductivity\s*=\s*oui\s*$') { $spOui = $true }
+    if ($l -match '^\s*github_issue\s*=\s*oui\s*$') { $ghOui = $true }
+    if ($l -match '^\s*github_repo\s*=\s*(.+)$') { $ghRepoCur = $Matches[1].Trim() }
+    if ($l -match '^\s*gitlab_issue\s*=\s*oui\s*$') { $glOui = $true }
+    if ($l -match '^\s*gitlab_url\s*=\s*(.+)$') { $glUrlCur = $Matches[1].Trim() }
+  }
+  Write-Host " Config    : $Config"
+  if ($cfgGenereLe -ne "") { Write-Host "             deja configuree le $cfgGenereLe - les choix actuels sont repris ci-dessous." }
+  if ($existingEntries.Count -gt 0) {
+    Write-Host " Racines deja retenues :"
+    foreach ($e in $existingEntries) {
+      $suffix = ""
+      if ($e.Note -ne "") { $suffix = " ($($e.Note))" }
+      Write-Host "   - $($e.Path)$suffix"
+    }
+  } else {
+    Write-Host " Racines deja retenues : aucune"
+  }
+  # Connexions deja configurees (WP-0099) : l'etape 3/3 les re-propose avec leur valeur courante.
+  $connCur = @()
+  if ($opOui) {
+    if ($opUrlCur -ne "" -and $opUrlCur -ne "https://<instance>") { $connCur += "OpenProject ($opUrlCur)" }
+    else { $connCur += "OpenProject" }
+  }
+  if ($spOui) { $connCur += "SuperProductivity" }
+  if ($ghOui) {
+    if ($ghRepoCur -ne "" -and $ghRepoCur -ne "?") { $connCur += "GitHub Issue ($ghRepoCur)" }
+    else { $connCur += "GitHub Issue" }
+  }
+  if ($glOui) {
+    if ($glUrlCur -ne "") { $connCur += "GitLab Issue ($glUrlCur)" }
+    else { $connCur += "GitLab Issue" }
+  }
+  if ($connCur.Count -gt 0) { Write-Host " Connexions deja retenues : $($connCur -join ' - ')" }
+  else { Write-Host " Connexions deja retenues : aucune" }
+} else {
+  Write-Host " Config    : $Config (nouvelle - premiere configuration)"
+}
 Write-Host ""
 
 # --- 1/3 - Racines de projets (1..N dossiers) ---------------------------------
@@ -127,10 +232,13 @@ function Get-ProjectRoots {
   }
   $shown = [Math]::Min($candPaths.Count, 8)
   $lines = @()
-  $lines += " 1/3 - Ou vivent tes projets ? (racines : 1 ou plusieurs dossiers)"
+  $lines += "----"
+  $lines += " 1/3 - Emplacement de tes espaces de travail (racines : 1 ou plusieurs dossiers)"
   $lines += " Une racine = un dossier qui CONTIENT des projets (1 projet = 1 sous-dossier)."
+  $lines += " Ex. : 'code/github' est une racine ; 'code/github/mon-projet' est un projet dedans."
+  $lines += " Rien n'est deplace : le kit s'en sert pour lister/creer des projets (scan, liste, new)."
   if ($shown -gt 0) {
-    $lines += " Dossiers proposes :"
+    $lines += " Ajouter des dossiers :"
     for ($i = 0; $i -lt $shown; $i++) {
       $p = $candPaths[$i]
       $n = @(Get-ChildItem -Path $p -Directory -Force -ErrorAction SilentlyContinue |
@@ -144,41 +252,86 @@ function Get-ProjectRoots {
   } else {
     $lines += " (aucun dossier detecte - saisis des chemins avec A)"
   }
-  $lines += " Choix : numeros des dossiers a retenir, separes par espace ou ;  -  A = ajouter un chemin  -  V = passer"
+  $lines += " Choix : numeros des dossiers a retenir, separes par espace ou ;"
+  $lines += "         A = ajouter un chemin (selecteur de dossier)  0 = tout retirer  V ou Entree = garder"
   # Le prompt de saisie doit etre sur sa propre ligne (avec -NoNewline il se collait a la ligne d aide - bug 01/11).
   Write-Host ($lines -join "`n")
   $sel = @()
+  # Preselection = la config existante (WP-0097) : relancer le setup ne perd rien.
+  foreach ($e in $existingEntries) { if ($sel -notcontains $e.Path) { $sel += $e.Path } }
+  $defaultDir = ""
+  if ($sel.Count -gt 0) { $defaultDir = $sel[0] }
+  $selTxt = if ($sel.Count -gt 0) { $sel -join " ; " } else { "(vide)" }
+  Write-Host "  Selection : $selTxt"
   while ($true) {
-    $r = Read-Host "  Racines (ex : 1, A, V)"
-    if ($null -eq $r -or ($r -as [string]).Trim() -eq "") { break }
-    $s = ($r -as [string]).Trim().ToUpper()
-    if ($s -eq "V") { break }
-    if ($s -like "A*") {
-      $p = Read-Host "  Chemin a ajouter"
-      if ([string]::IsNullOrWhiteSpace(($p -as [string]).Trim())) { continue }
-      $p = ($p -as [string]).Trim().Trim('"')
-      if ($sel -notcontains $p) { $sel += $p }
+    $r = Read-Host "  Racines (ex : 1,3 / A / 0 / V)"
+    if ($null -eq $r) { break }
+    $r = ([string]$r).Trim()
+    if ($r -eq "" -or $r -match '^(?i)v$') { break }
+    if ($r -eq "0") {
+      $sel = @()
+      Write-Host "   -> selection videe : la config passera a 'aucune' (aucun projet ne sera plus trouve)."
+      Write-Host "  Selection : (vide)"
       continue
     }
-    foreach ($tok in (($r -as [string]).Split([char[]]@(' ', ';', ','), [System.StringSplitOptions]::RemoveEmptyEntries))) {
-      $t = $tok.Trim()
+    # Chemin colle directement (C:\..., /home/..., ~/...) : la ligne ENTIERE = 1 chemin
+    # (donc un chemin avec espaces passe sans guillemets).
+    if ($r -match '^[A-Za-z]:[\\/]' -or $r -match '^[\\/]' -or $r -match '^~') {
+      $p = $r.Trim('"')
+      if ($sel -notcontains $p) { $sel += $p }
+      Write-Host "  Selection : $($sel -join ' ; ')"
+      continue
+    }
+    $toks = @($r.Split([char[]]@(' ', ';', ','), [System.StringSplitOptions]::RemoveEmptyEntries))
+    $k = 0
+    while ($k -lt $toks.Count) {
+      $t = $toks[$k].Trim()
+      $k++
       if ($t -match '^\d+$') {
         $i = [int]$t - 1
         if ($i -ge 0 -and $i -lt $shown) {
           $p = $candPaths[$i]
           if ($sel -notcontains $p) { $sel += $p }
+        } else {
+          Write-Host "   '$t' hors liste (1..$shown) - ignore."
         }
+        continue
       }
+      if ($t -match '^(?i)a$') {
+        $p = ""
+        # "A <chemin>" sur la meme ligne (le bug "1, A" venait de l'absence de ce cas)
+        if ($k -lt $toks.Count -and -not ($toks[$k] -match '^\d+$')) {
+          $p = $toks[$k].Trim().Trim('"')
+          $k++
+        }
+        if ($p -eq "") { $p = Pick-Folder $defaultDir }
+        if ($p -eq "") {
+          $p = ([string](Read-Host "  Chemin a ajouter (Entree pour annuler)")).Trim().Trim('"')
+        }
+        if ($p -ne "") {
+          if ($sel -notcontains $p) { $sel += $p }
+        } else {
+          Write-Host "   (ajout annule)"
+        }
+        continue
+      }
+      Write-Host "   '$t' non reconnu (numero, A, 0 ou V)."
     }
+    $selTxt = if ($sel.Count -gt 0) { $sel -join " ; " } else { "(vide)" }
+    Write-Host "  Selection : $selTxt"
   }
   return $sel
 }
 
 $roots = @(Get-ProjectRoots)
+# Racines deja configurees (WP-0097) : on ne re-deverse pas leur contenu a chaque relance.
+$knownPaths = @{}
+foreach ($e in $existingEntries) { $knownPaths[$e.Path.ToLower()] = $e }
 $rootEntries = @()
 foreach ($r0 in $roots) {
   $r = [string]$r0
   if ([string]::IsNullOrWhiteSpace($r)) { continue }
+  $wasKnown = $knownPaths.ContainsKey($r.ToLower())
   if (-not (Test-Path $r -PathType Container)) {
     Write-Host " '$r' n'existe pas."
     if (Yn "n" "   Je le cree ?") {
@@ -194,12 +347,20 @@ foreach ($r0 in $roots) {
   if ($kids.Count -eq 0) { $rootEntries += "$r (vide)" }
   else {
     $rootEntries += "$r ($($kids.Count) sous-dossiers - deja rempli, rien ne sera deplace)"
-    Write-Host "   Contenu de '$r' :"
-    foreach ($k in $kids) { Write-Host "     - $($k.Name)" }
+    if ($wasKnown) {
+      Write-Host "   '$r' : deja retenu (inchange)"
+    } else {
+      Write-Host "   Contenu de '$r' :"
+      foreach ($k in $kids) { Write-Host "     - $($k.Name)" }
+    }
   }
 }
 if ($rootEntries.Count -eq 0) {
-  Write-Host " Aucune racine retenue : l'installation continue sans (re-lance le script pour en definir)."
+  if ($existingEntries.Count -gt 0) {
+    Write-Host " ATTENTION : la liste est videe -> la config passera a 'aucune' (les projets ne seront plus trouves)."
+  } else {
+    Write-Host " Aucune racine retenue : le setup continue sans (re-lance le script pour en definir)."
+  }
 }
 Write-Host ""
 
@@ -227,13 +388,25 @@ $ghRepo = ""; $ghStatut = "non"
 $glabUrl = ""; $glabStatut = "non"
 
 if (Have op) { Write-Host " CLI OpenProject (op) detectee." }
-if (Yn "n" "3/3 - Connexion OpenProject ?") {
+# WP-0099 : l'etat courant est propose (defaut = conserver). Un "non" explicable reste
+# possible (la bascule oui -> non retire les sous-cles du bloc wizard a l'ecriture).
+# Les hints sont precalcules en variables simples (pas d'if imbrique dans la chaine).
+$opCurHint = ""
+if ($opOui) {
+  $opCurHint = "oui"
+  if ($opUrlCur -ne "" -and $opUrlCur -ne "https://<instance>") { $opCurHint = "oui - $opUrlCur" }
+}
+if (Yn "n" "3/3 - Connexion OpenProject ?" $opCurHint) {
   $opStatut = "oui"
-  $opUrl = Ask "   URL de l'instance (celle qui charge ta page d'accueil OpenProject)" "https://<instance>"
+  $opUrlDef = "https://<instance>"
+  if ($opUrlCur -ne "" -and $opUrlCur -ne "https://<instance>") { $opUrlDef = $opUrlCur }
+  $opUrl = Ask "   URL de l'instance (celle qui charge ta page d'accueil OpenProject)" $opUrlDef
   # Page "Mes jetons d'acces" ou on fabrique la cle API.
   $opKeyLink = "$($opUrl.TrimEnd('/'))/my/access_tokens"
   Write-Host "   -> fabriquer la cle API : $opKeyLink"
-  $opTokenEnv = Ask "   Variable d'env du token API" "OP_API_TOKEN"
+  $opTokenEnvDef = "OP_API_TOKEN"
+  if ($opTokenEnvCur -ne "") { $opTokenEnvDef = $opTokenEnvCur }
+  $opTokenEnv = Ask "   Variable d'env du token API" $opTokenEnvDef
   # Le token est une VALEUR DE CONFIG : il vit dans le .env dedie du kit (genere ici), jamais dans le repo.
   if ((Test-Path $EnvFile) -and (Select-String -Path $EnvFile -Pattern "^\s*${opTokenEnv}\s*=\s*\S" -Quiet)) {
     Write-Host "   Variable ${opTokenEnv} deja presente dans $(Split-Path $EnvFile -Leaf) - je la mets a jour si tu saisis une nouvelle cle."
@@ -258,21 +431,37 @@ if (Yn "n" "3/3 - Connexion OpenProject ?") {
     Write-Host "   -> a faire plus tard : coller la cle dans $(Split-Path $EnvFile -Leaf) (variable ${opTokenEnv})."
   }
 }
-if (Yn "n" "   Connexion SuperProductivity (taches locales) ?") { $spStatut = "oui" }
+$spCurHint = ""
+if ($spOui) { $spCurHint = "oui" }
+if (Yn "n" "   Connexion SuperProductivity (taches locales) ?" $spCurHint) { $spStatut = "oui" }
 if (Have gh) { Write-Host " CLI GitHub (gh) detectee." }
-if (Yn "n" "   Connexion GitHub Issue ?") {
+$ghCurHint = ""
+if ($ghOui) {
+  $ghCurHint = "oui"
+  if ($ghRepoCur -ne "" -and $ghRepoCur -ne "?") { $ghCurHint = "oui - $ghRepoCur" }
+}
+if (Yn "n" "   Connexion GitHub Issue ?" $ghCurHint) {
   $ghStatut = "oui"
+  # Le repo courant de la config prime ; a defaut, il est derive du remote git d'ici.
   $ghDefault = ""
   try {
     $url = git -C $Root remote get-url origin 2>$null
     if ($url -match "github\.com[:/]([^/]+/[^/.]+)") { $ghDefault = $Matches[1] }
   } catch { }
+  if ($ghRepoCur -ne "" -and $ghRepoCur -ne "?") { $ghDefault = $ghRepoCur }
   $ghRepo = Ask "   Repo (owner/name)" $ghDefault
 }
 if (Have glab) { Write-Host " CLI GitLab (glab) detectee." }
-if (Yn "n" "   Connexion GitLab Issue ?") {
+$glCurHint = ""
+if ($glOui) {
+  $glCurHint = "oui"
+  if ($glUrlCur -ne "") { $glCurHint = "oui - $glUrlCur" }
+}
+if (Yn "n" "   Connexion GitLab Issue ?" $glCurHint) {
   $glabStatut = "oui"
-  $glabUrl = Ask "   URL de l'instance GitLab" "https://gitlab.com"
+  $glabUrlDef = "https://gitlab.com"
+  if ($glUrlCur -ne "") { $glabUrlDef = $glUrlCur }
+  $glabUrl = Ask "   URL de l'instance GitLab" $glabUrlDef
 }
 
 # --- Persistance : config machine a la racine du kit (idempotent) ----------------
@@ -300,7 +489,7 @@ if ($glabStatut -eq "oui") { $glLines = @("gitlab_issue = oui", "gitlab_url = $g
 $cfgName = Split-Path $Config -Leaf
 $cfgHeader = @(
   "# $cfgName - Config machine de l'espace assistant-projet (WP-0017)",
-  "# Genere par install.sh / install.ps1 - le bloc wizard est regene a chaque installation.",
+  "# Genere par le wizard de setup - le bloc wizard est regene a chaque re-lancement.",
   "# Fichier local a la MACHINE : chemins/instances de l'utilisateur (jamais de donnees entreprise).",
   "# Gitignored : ne part jamais sur la forge.",
   "#",
@@ -349,7 +538,7 @@ if ((Test-Path $Config) -and (Select-String -Path $Config -Pattern "wizard:start
 # --- Recapitulatif ---------------------------------------------------------------
 Write-Host ""
 Write-Host "================================================"
-Write-Host " Installation terminee : la config transversale est en place"
+Write-Host " Setup termine : la config transversale est en place"
 Write-Host "================================================"
 if ($rootsStr -eq "") { Write-Host " Racines       : AUCUNE (les projets existants ne sont pas touches)" }
 else { Write-Host " Racines       : $rootsStr" }
@@ -381,5 +570,5 @@ if ($rootsStr -ne "") {
 } else {
   Write-Host " Conseil : aucun projet scanne pour l'instant -> cree ton premier projet :"
   Write-Host "   .\assistant.ps1 new <Nom>   (ou, dans l'agent : 'cree un projet <Nom>')"
-  Write-Host " ...ou relance l'install pour definir des racines."
+  Write-Host " ...ou relance le setup pour definir des racines."
 }

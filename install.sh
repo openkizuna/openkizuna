@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# install.sh — INSTALLATION de l'espace de travail assistant-projet-pm2
+# install.sh — SETUP de l'espace de travail assistant-projet-pm2
 # Sans dépendance externe : bash natif (macOS / Linux / Git-Bash).
 # Idempotent : relançable, re-écrit son bloc de config sans écraser le reste.
 # Windows : lancer .\install.ps1 (logique identique).
@@ -15,7 +15,7 @@ os="$(uname -s)"
 
 # ── Config machine (WP-0017) ─────────────────────────────────────────────
 # Fichier de config à la RACINE du kit (gitignored) — entièrement wizard-généré
-# (régénéré à chaque installation, ne pas éditer à la main). 3 noms possibles,
+# (régénéré à chaque relance, ne pas éditer à la main). 3 noms possibles,
 # le code lit/écrit le 1er qui existe (défaut : .assistant.config) :
 #   .assistant.config  (défaut, caché)  |  assistant.config  |  assistant.config.md
 for c in .assistant.config assistant.config assistant.config.md; do
@@ -54,7 +54,7 @@ if [ -f "$OLD_CONN" ] && grep -q 'wizard:start' "$OLD_CONN"; then
   #    régénérée plus bas dans cette même installation à partir des réponses)
   printf '# _meta/registry/connexions.md — registres des connexions DU PROJET (ids sp_project / op_id / MCP)\n# La config machine (racines, connexions transversales) vit dans %s à la racine du kit (WP-0017).\n' "$(basename "$CONFIG")" > "$OLD_CONN"
   echo " Migration : le bloc wizard de l'ancien registre est remplacé par la config à la racine du kit ($CONFIG)."
-  echo "             Les réponses de cette installation le remplissent (les anciens choix sont ré-proposés)."
+  echo "             Les réponses de ce setup le remplissent (les anciens choix sont ré-proposés)."
 fi
 
 have() { command -v "$1" >/dev/null 2>&1; }
@@ -65,28 +65,109 @@ ask() { # ask "<question>" [défaut]
   else read -r -p "$q: " ans; printf '%s\n' "$ans"; fi
 }
 
-yn() { # yn <défaut y|n> "<question>" → renvoie 0 (oui) / 1 (non)
+yn() { # yn <défaut y|n> "<question>" [état courant] → renvoie 0 (oui) / 1 (non)
   # Script en français : affiche (o/n) et accepte "o" (oui) ET "y" (yes) ;
   # si rien n'est tapé, c'est le défaut (ici "non") qui s'applique.
-  local d="$1" q="$2" ans=""
-  read -r -p "$q (o/n) : " ans
+  # $cur (optionnel, WP-0099) : l'état courant est affiché ET devient le défaut
+  # (Entrée = garder) — la même règle que la présélection des racines (WP-0097).
+  local d="$1" q="$2" cur="${3:-}" ans="" hint=""
+  if [ -n "$cur" ]; then
+    case "$cur" in [yYoO]*) d="y" ;; *) d="n" ;; esac
+    hint=" [$cur]"
+  fi
+  read -r -p "$q$hint (o/n) : " ans
   ans="${ans%$'\r'}"   # pipe CRLF (test / CI) : on ne garde pas le \r
   ans="${ans:-$d}"
   case "$ans" in [yYoO]*) return 0 ;; *) return 1 ;; esac
 }
 
 echo "================================================"
-echo " INSTALLATION — assistant-projet-pm2"
+echo " SETUP — assistant-projet-pm2"
 echo "================================================"
+echo " À relancer à tout moment : chaque valeur déjà posée est re-proposée"
+echo " (Entrée = conserver). Ce n'est PAS une installation à faire une seule fois."
 echo " OS       : $os"
 echo " Kit      : $ROOT"
 have git      && echo " git      : $(git --version)"
 have node     && echo " node     : $(node --version)"
-if have opencode; then echo " opencode : $(opencode --version 2>/dev/null | head -1)"; else echo " opencode : NON détecté"; fi
+# stdin de la sonde détaché : `opencode --version` avale l'entrée standard quand elle n'est
+# pas un terminal (constaté en test, WP-0097) -> sans ça, un install piloté par pipe/CI
+# perd toutes ses réponses.
+if have opencode; then echo " opencode : $(opencode --version 2>/dev/null </dev/null | head -1)"; else echo " opencode : NON détecté"; fi
 echo
 
 # ── 1/3 — Racines de projets (1..N dossiers) ──────────────────────────
-roots=()
+# Reprise de la config existante (WP-0097) : relancer l'install ne perd rien.
+existing_paths=(); existing_notes=()
+cfg_genere_le=""
+# Valeurs courantes des connexions (WP-0099) : le wizard relit la config AVANT d'écrire
+# → les valeurs courantes sont affichées et proposées comme défauts (Entrée = conserver).
+op_oui=0; op_url_cur=""; op_tokenenv_cur=""
+sp_oui=0
+gh_oui=0; gh_repo_cur=""
+gl_oui=0; gl_url_cur=""
+cfg_get() { # cfg_get <clé> → la première valeur de la clé dans la config (trimmée)
+  grep -m1 "^[[:space:]]*$1[[:space:]]*=" "$CONFIG" 2>/dev/null | sed -E "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*//" | sed -E 's/[[:space:]]+$//'
+}
+if [ -f "$CONFIG" ]; then
+  old_line="$(grep -m1 '^[[:space:]]*racines[[:space:]]*=' "$CONFIG" 2>/dev/null | sed -E 's/^[[:space:]]*racines[[:space:]]*=[[:space:]]*//')"
+  cfg_genere_le="$(grep -m1 '^[[:space:]]*genere_le[[:space:]]*=' "$CONFIG" 2>/dev/null | sed -E 's/^[[:space:]]*genere_le[[:space:]]*=[[:space:]]*//')"
+  # WP-0099 : les connexions que le wizard écrit lui-même (le reste du fichier n'est pas interprété)
+  if [ "$(cfg_get openproject)" = "oui" ]; then op_oui=1; fi
+  op_url_cur="$(cfg_get openproject_url)"
+  op_tokenenv_cur="$(cfg_get openproject_token_env)"
+  if [ "$(cfg_get superproductivity)" = "oui" ]; then sp_oui=1; fi
+  if [ "$(cfg_get github_issue)" = "oui" ]; then gh_oui=1; fi
+  gh_repo_cur="$(cfg_get github_repo)"
+  if [ "$(cfg_get gitlab_issue)" = "oui" ]; then gl_oui=1; fi
+  gl_url_cur="$(cfg_get gitlab_url)"
+  if [ -n "$old_line" ] && [ "$old_line" != "aucune" ]; then
+    while IFS= read -r part; do
+      [ -z "$part" ] && continue
+      p="$part"; note=""
+      case "$part" in
+        *" ("*")") p="${part%% (*}"; note="${part##* (}"; note="${note%)}" ;;
+      esac
+      p="$(printf '%s' "$p" | sed 's/[[:space:]]*$//')"
+      [ -n "$p" ] && { existing_paths+=("$p"); existing_notes+=("$note"); }
+    done < <(printf '%s\n' "$old_line" | tr ';' '\n' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
+  fi
+  echo " Config    : $CONFIG"
+  [ -n "$cfg_genere_le" ] && echo "             déjà configurée le $cfg_genere_le — les choix actuels sont repris ci-dessous."
+  if [ ${#existing_paths[@]} -gt 0 ]; then
+    echo " Racines déjà retenues :"
+    i=0
+    while [ $i -lt ${#existing_paths[@]} ]; do
+      if [ -n "${existing_notes[$i]}" ]; then echo "   - ${existing_paths[$i]} (${existing_notes[$i]})"
+      else echo "   - ${existing_paths[$i]}"; fi
+      i=$((i+1))
+    done
+  else
+    echo " Racines déjà retenues : aucune"
+  fi
+  # Connexions déjà configurées (WP-0099) : l'étape 3/3 les re-propose avec leur valeur courante.
+  conn_cur=()
+  if [ "$op_oui" = "1" ]; then
+    if [ -n "$op_url_cur" ] && [ "$op_url_cur" != "https://<instance>" ]; then conn_cur+=("OpenProject ($op_url_cur)"); else conn_cur+=("OpenProject"); fi
+  fi
+  [ "$sp_oui" = "1" ] && conn_cur+=("SuperProductivity")
+  if [ "$gh_oui" = "1" ]; then
+    if [ -n "$gh_repo_cur" ] && [ "$gh_repo_cur" != "?" ]; then conn_cur+=("GitHub Issue ($gh_repo_cur)"); else conn_cur+=("GitHub Issue"); fi
+  fi
+  if [ "$gl_oui" = "1" ]; then
+    if [ -n "$gl_url_cur" ]; then conn_cur+=("GitLab Issue ($gl_url_cur)"); else conn_cur+=("GitLab Issue"); fi
+  fi
+  if [ ${#conn_cur[@]} -gt 0 ]; then
+    echo " Connexions déjà retenues : ${conn_cur[*]}"
+  else
+    echo " Connexions déjà retenues : aucune"
+  fi
+else
+  echo " Config    : $CONFIG (nouvelle — première configuration)"
+fi
+echo
+
+roots=("${existing_paths[@]}")
 parent="$(dirname "$ROOT")"
 cands=()
 if [ -n "$parent" ]; then
@@ -111,10 +192,13 @@ if [ -n "$parent" ]; then
 fi
 shown=${#cands[@]}
 [ $shown -gt 8 ] && shown=8
-echo " 1/3 — Où vivent tes projets ? (racines : 1 ou plusieurs dossiers)"
+echo "----"
+echo " 1/3 — Emplacement de tes espaces de travail (racines : 1 ou plusieurs dossiers)"
 echo " Une racine = un dossier qui CONTIENT des projets (1 projet = 1 sous-dossier)."
+echo " Ex. : « code/github » est une racine ; « code/github/mon-projet » est un projet dedans."
+echo " Rien n'est déplacé : le kit s'en sert pour lister/créer des projets (scan, liste, new)."
 if [ $shown -gt 0 ]; then
-  echo " Dossiers proposés :"
+  echo " Ajouter des dossiers :"
   i=0
   for d in "${cands[@]}"; do
     i=$((i+1))
@@ -130,39 +214,79 @@ if [ $shown -gt 0 ]; then
 else
   echo " (aucun dossier détecté — saisis des chemins avec A)"
 fi
-echo " Choix : numéros des dossiers à retenir, séparés par espaces ou virgules — A = ajouter un chemin — V = passer"
-read -r -p "  Racines (ex : 1, A, V) : " rsel
-rsel="${rsel%$'\r'}"
+echo " Choix : numéros des dossiers à retenir, séparés par espaces ou virgules"
+echo "         A = ajouter un chemin  0 = tout retirer  V ou Entrée = garder la sélection"
+show_sel() {
+  if [ ${#roots[@]} -eq 0 ]; then echo "  Sélection : (vide)"; return; fi
+  local s="" x
+  for x in "${roots[@]}"; do s="${s}${x} ; "; done
+  echo "  Sélection : ${s% ; }"
+}
+ask_racines() { read -r -p "  Racines (ex : 1,3 / A / 0 / V) : " rsel || rsel=""; rsel="${rsel%$'\r'}"; }
+show_sel
+ask_racines
 while [ -n "$rsel" ]; do
-  s=$(printf '%s' "$rsel" | tr '[:lower:]' '[:upper:]' | tr -d ' ')
-  if [ "$s" = "V" ]; then break; fi
-  case "$s" in
-    A*)
-      read -r -p "  Chemin à ajouter: " p
-      p="${p%$'\r'}"
-      [ -z "$p" ] && { read -r -p "  Racines (ex : 1, A, V) : " rsel; rsel="${rsel%$'\r'}"; continue; }
-      p="${p%\"}"; p="${p#\"}"
+  s="$(printf '%s' "$rsel" | tr '[:lower:]' '[:upper:]' | tr -d ' ')"
+  [ "$s" = "V" ] && break
+  if [ "$s" = "0" ]; then
+    roots=()
+    echo "   -> sélection vidée : la config passera à « aucune » (aucun projet ne sera plus trouvé)."
+    show_sel; ask_racines; continue
+  fi
+  # Chemin collé directement (C:\…, /…, ~/…) : la ligne ENTIÈRE = 1 chemin
+  # (donc un chemin avec espaces passe sans guillemets).
+  case "$rsel" in
+    [A-Za-z]:[\\/]*|/*|~*)
+      p="${rsel%\"}"; p="${p#\"}"
       case " ${roots[*]:-} " in *" $p "*) ;; *) roots+=("$p");; esac
-      read -r -p "  Racines (ex : 1, A, V) : " rsel
-      rsel="${rsel%$'\r'}"
-      ;;
-    *)
-      IFS=',; ' read -ra toks <<< "$rsel"
-      for t in "${toks[@]}"; do
-        if [[ "$t" =~ ^[0-9]+$ ]]; then
-          idx=$((t-1))
-          if [ $idx -ge 0 ] && [ $idx -lt ${#cands[@]} ]; then
-            p="${cands[$idx]}"
-            case " ${roots[*]:-} " in *" $p "*) ;; *) roots+=("$p");; esac
-          fi
-        fi
-      done
-      break
-      ;;
+      show_sel; ask_racines; continue ;;
   esac
+  # Pas de « ; » dans l'IFS : un chemin peut en contenir un (on le signale au lieu de le couper).
+  IFS=', ' read -ra toks <<< "$rsel"
+  ntok=${#toks[@]}; k=0
+  while [ $k -lt $ntok ]; do
+    t="${toks[$k]}"; k=$((k+1))
+    if [[ "$t" =~ ^[0-9]+$ ]]; then
+      idx=$((t-1))
+      if [ $idx -ge 0 ] && [ $idx -lt $shown ]; then
+        p="${cands[$idx]}"
+        case " ${roots[*]:-} " in *" $p "*) ;; *) roots+=("$p");; esac
+      else
+        echo "   « $t » hors liste (1..$shown) — ignoré."
+      fi
+      continue
+    fi
+    tu="$(printf '%s' "$t" | tr '[:lower:]' '[:upper:]')"
+    if [ "$tu" = "A" ]; then
+      p=""
+      # « A <chemin> » sur la même ligne
+      if [ $k -lt $ntok ] && ! [[ "${toks[$k]}" =~ ^[0-9]+$ ]]; then
+        p="${toks[$k]}"; k=$((k+1))
+      fi
+      if [ -z "$p" ]; then
+        read -r -p "  Chemin à ajouter (Entrée pour annuler) : " p
+        p="${p%$'\r'}"
+      fi
+      p="${p%\"}"; p="${p#\"}"
+      if [ -n "$p" ]; then
+        case " ${roots[*]:-} " in *" $p "*) ;; *) roots+=("$p");; esac
+      else
+        echo "   (ajout annulé)"
+      fi
+      continue
+    fi
+    echo "   « $t » non reconnu (numéro, A, 0 ou V)."
+  done
+  show_sel
+  ask_racines
 done
 
 root_entries=()
+is_known() { # is_known <chemin> → la racine etait deja configuree ? (WP-0097)
+  local x="$1" k
+  for k in "${existing_paths[@]}"; do [ "$k" = "$x" ] && return 0; done
+  return 1
+}
 for r in "${roots[@]}"; do
   [ -z "$r" ] && continue
   if [ ! -d "$r" ]; then
@@ -181,11 +305,21 @@ for r in "${roots[@]}"; do
     root_entries+=("$r (vide)")
   else
     root_entries+=("$r (${#kids[@]} sous-dossiers — déjà rempli, rien ne sera déplacé)")
-    echo "   Contenu de '$r' :"
-    for k in "${kids[@]}"; do echo "     - $(basename "$k")"; done
+    if is_known "$r"; then
+      echo "   '$r' : déjà retenu (inchangé)"
+    else
+      echo "   Contenu de '$r' :"
+      for k in "${kids[@]}"; do echo "     - $(basename "$k")"; done
+    fi
   fi
 done
-[ ${#root_entries[@]} -eq 0 ] && echo " Aucune racine retenue : l'installation continue sans (relance le script pour en définir)."
+if [ ${#root_entries[@]} -eq 0 ]; then
+  if [ ${#existing_paths[@]} -gt 0 ]; then
+    echo " ATTENTION : la liste est vidée -> la config passera à « aucune » (les projets ne seront plus trouvés)."
+  else
+    echo " Aucune racine retenue : le setup continue sans (relance le script pour en définir)."
+  fi
+fi
 echo
 
 # ── 2/3 — opencode (le marteau) ─────────────────────────────────────────
@@ -211,13 +345,24 @@ gh_repo=""; gh_statut="non"
 glab_url=""; glab_statut="non"
 
 have op && echo " CLI OpenProject (op) détectée."
-if yn no "3/3 — Connexion OpenProject ?"; then
+# WP-0099 : l'état courant est proposé (défaut = conserver). Un « non » explicable reste
+# possible (la bascule oui → non retire les sous-clés du bloc wizard à l'écriture).
+op_cur_hint=""
+if [ "$op_oui" = "1" ]; then
+  op_cur_hint="oui"
+  if [ -n "$op_url_cur" ] && [ "$op_url_cur" != "https://<instance>" ]; then op_cur_hint="oui — $op_url_cur"; fi
+fi
+if yn no "3/3 — Connexion OpenProject ?" "$op_cur_hint"; then
   op_statut="oui"
-  op_url="$(ask "   URL de l'instance (celle qui charge ta page d'accueil OpenProject)" "https://<instance>")"
+  op_url_def="https://<instance>"
+  if [ -n "$op_url_cur" ] && [ "$op_url_cur" != "https://<instance>" ]; then op_url_def="$op_url_cur"; fi
+  op_url="$(ask "   URL de l'instance (celle qui charge ta page d'accueil OpenProject)" "$op_url_def")"
   # Page « Mes jetons d'accès » où on fabrique la clé API.
   op_key_link="$(printf '%s' "$op_url" | sed 's#/*$##')/my/access_tokens"
   echo "   -> fabriquer la clé API : $op_key_link"
-  op_token_env="$(ask "   Variable d'env du token API" "OP_API_TOKEN")"
+  op_token_env_def="OP_API_TOKEN"
+  if [ -n "$op_tokenenv_cur" ]; then op_token_env_def="$op_tokenenv_cur"; fi
+  op_token_env="$(ask "   Variable d'env du token API" "$op_token_env_def")"
   # Le token est une VALEUR DE CONFIG : il vit dans le .env dédié du kit (généré ici), jamais dans le repo.
   if [ -f "$ENV_FILE" ] && grep -qE "^[[:space:]]*${op_token_env}[[:space:]]*=[[:space:]]*[^[:space:]]" "$ENV_FILE"; then
     echo "   Variable ${op_token_env} déjà présente dans $(basename "$ENV_FILE") — je la mets à jour si tu saisis une nouvelle clé."
@@ -244,25 +389,45 @@ if yn no "3/3 — Connexion OpenProject ?"; then
   fi
 fi
 
-if yn no "   Connexion SuperProductivity (tâches locales) ?"; then
+if yn no "   Connexion SuperProductivity (tâches locales) ?" "$([ "$sp_oui" = "1" ] && echo oui)"; then
   sp_statut="oui"
 fi
 
 have gh && echo " CLI GitHub (gh) détectée."
-if yn no "   Connexion GitHub Issue ?"; then
+gh_cur_hint=""
+if [ "$gh_oui" = "1" ]; then
+  gh_cur_hint="oui"
+  if [ -n "$gh_repo_cur" ] && [ "$gh_repo_cur" != "?" ]; then gh_cur_hint="oui — $gh_repo_cur"; fi
+fi
+if yn no "   Connexion GitHub Issue ?" "$gh_cur_hint"; then
   gh_statut="oui"
   gh_default="$(git -C "$ROOT" remote get-url origin 2>/dev/null | sed -nE 's#^.*/github.com[:/]([^/]+/[^/.]+).*#\1#p')"
+  # Le repo courant de la config prime ; à défaut, il est dérivé du remote git d'ici.
+  if [ -n "$gh_repo_cur" ] && [ "$gh_repo_cur" != "?" ]; then gh_default="$gh_repo_cur"; fi
   gh_repo="$(ask "   Repo (owner/name)" "$gh_default")"
 fi
 
 have glab && echo " CLI GitLab (glab) détectée."
-if yn no "   Connexion GitLab Issue ?"; then
+glab_cur_hint=""
+if [ "$gl_oui" = "1" ]; then
+  glab_cur_hint="oui"
+  if [ -n "$gl_url_cur" ]; then glab_cur_hint="oui — $gl_url_cur"; fi
+fi
+if yn no "   Connexion GitLab Issue ?" "$glab_cur_hint"; then
   glab_statut="oui"
-  glab_url="$(ask "   URL de l'instance GitLab" "https://gitlab.com")"
+  glab_url_def="https://gitlab.com"
+  if [ -n "$gl_url_cur" ]; then glab_url_def="$gl_url_cur"; fi
+  glab_url="$(ask "   URL de l'instance GitLab" "$glab_url_def")"
 fi
 
 # ── Persistance : config machine à la racine du kit (idempotent) ───────────
-roots_str="${root_entries[*]:-aucune}"
+# Séparateur « ; » (et non l'espace) : c'est ce que lisent assistant.sh / assistant.ps1 (WP-0097).
+if [ ${#root_entries[@]} -gt 0 ]; then
+  roots_str="$(printf '%s ; ' "${root_entries[@]}")"
+  roots_str="${roots_str% ; }"
+else
+  roots_str="aucune"
+fi
 
 # Lignes conditionnelles (une connexion « oui » dépliée en sous-clés)
 op_line="openproject = $op_statut"
@@ -282,7 +447,7 @@ gitlab_url = $glab_url"
 # Header statique (explique les 3 noms possibles + meta_folder + env_file)
 cfg_name="$(basename "$CONFIG")"
 cfg_header="# $cfg_name — Config machine de l'espace assistant-projet (WP-0017)
-# Généré par install.sh / install.ps1 — le bloc wizard est régénéré à chaque installation.
+# Généré par le wizard de setup — le bloc wizard est régénéré à chaque relance.
 # Fichier local à la MACHINE : chemins/instances de l'utilisateur (jamais de données entreprise).
 # Gitignored : ne part jamais sur la forge.
 #
@@ -329,7 +494,7 @@ fi
 # ── Récapitulatif ───────────────────────────────────────────────────────
 echo
 echo "================================================"
-echo " Installation terminée : la config transversale est en place"
+echo " Setup terminé : la config transversale est en place"
 echo "================================================"
 echo " Racines       : $roots_str"
 echo " opencode      : $opencode_statut"
@@ -359,5 +524,5 @@ if [ "$roots_str" != "aucune" ]; then
 else
   echo " Conseil : aucun projet scanné pour l'instant → crée ton premier projet :"
   echo "   ./assistant.sh new <Nom>   (ou, dans l'agent : « crée un projet <Nom> »)"
-  echo " ...ou relance l'install pour définir des racines."
+  echo " ...ou relance le setup pour définir des racines."
 fi
