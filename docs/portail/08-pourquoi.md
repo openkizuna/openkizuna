@@ -8,5 +8,5 @@ versions).
 Un chantier n'est **pas forcément du code** — c'est même la norme d'en avoir
 un qui ne contient que des documents (projet sans code).
 
-Après la création : l'auxiliaire prend le relais à la Lancement (PM², la
+Après la création : l'openkizuna prend le relais à la Lancement (PM², la
 phase d'abord).

@@ -32,7 +32,7 @@ imposée — avec une doc de choix informée.
 ## Critères de réalisation
 
 - [ ] Nouveau fichier de doc dans le repo : **« Avantages et inconvénients de l'utilisation d'opencode »** (affiché tel quel au moment du choix)
-- [ ] Démarrage standalone (`assistant.ps1` / `assistant.sh` à la racine) : proposer opencode (optionnel) → **afficher le contenu de la doc** → choisir **installer** / **ne pas installer**
+- [ ] Démarrage standalone (`kizuna.ps1` / `kizuna.sh` à la racine) : proposer opencode (optionnel) → **afficher le contenu de la doc** → choisir **installer** / **ne pas installer**
 - [ ] « installer » → lancer l'installation (réutiliser le mécanisme existant du wizard)
 - [ ] « ne pas installer » → **rappel : il existe une option dans le menu** pour changer d'avis plus tard (+ l'option `opencode` dans le menu natif)
 - [ ] Parité PS + bash, fichiers en LF, tests sandbox

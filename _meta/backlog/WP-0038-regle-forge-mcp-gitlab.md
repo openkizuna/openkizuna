@@ -35,12 +35,12 @@ override d'ancêtre par arbre, 17/11).
   entrée `build/index.js`), configuré dans l'ancêtre `code\gitlab\opencode.json`
   (`GITLAB_PERSONAL_ACCESS_TOKEN_FILE=C:/Users/<user>/.gl-token`,
   `GITLAB_API_URL=https://gitlab.example.org/api/v4`), PAT scope `api`. **Testé E2E**
-  (session réelle dans `assistant-projet-pm2-organisation` : 20 projets listés sur
+  (session réelle dans `openkizuna-organisation` : 20 projets listés sur
   gitlab.example.org). Le MCP **officiel** de l'instance (`/api/v4/mcp`, GA depuis 19.5)
   **existe** (401 sans auth) mais est **bloqué** (403 avec token) — l'admin de
   l'instance doit l'activer ; une fois actif, basculer la config en 1 ligne
   (zéro maintenance locale).
-- Espace concerné aujourd'hui : `code\gitlab\assistant-projet-pm2-organisation` (git local,
+- Espace concerné aujourd'hui : `code\gitlab\openkizuna-organisation` (git local,
   **pas de remote origin** — le fork de votre organisation privé n'est pas poussé/cloné d'un remote ici).
 
 ## Ouvert (à trancher avant implémentation)
@@ -55,10 +55,10 @@ override d'ancêtre par arbre, 17/11).
 - [x] **« MCP git » générique : NON** (OK utilisateur 17/11, « pas compris pourquoi contre
       mais ok ») — les forges (github/gitlab) + le git natif via shell suffisent ; un 3ᵉ MCP
       « git » dupliquerait l'un ou l'autre sans rien ajouter.
-- [ ] **Remote du fork de votre organisation** : `assistant-projet-pm2-organisation` (git local, sans remote) doit
+- [ ] **Remote du fork de votre organisation** : `openkizuna-organisation` (git local, sans remote) doit
       pointer sur **gitlab.example.org en privé** (politique unidirectionnelle — voir
       `decisions.md` 17/11). Constat 17/11 : **aucun projet d'accueil n'existe** sur
-      l'instance (20+ projets listés via MCP, aucun `assistant-projet*`/`pm2`). **GO donné
+      l'instance (20+ projets listés via MCP, aucun `openkizuna-projet*`/`pm2`). **GO donné
       le 17/11** (créer privé + remote + push). Constat : `POST /api/v4/projects` = **403**
       (corps vide ; `/api/v4/user` et `/version` aussi 403, mais `GET /api/v4/projects` =
       200) → blocage **côté instance** (proxy/admin), pas le token (lecture OK). → **création

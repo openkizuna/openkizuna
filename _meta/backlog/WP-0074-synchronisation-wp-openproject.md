@@ -43,7 +43,7 @@ prend de l'ampleur.
       doublons flaggés, canonique proposé, orphelins — le diagnostic de
       l'incident 3×72)
 - [x] **Mode d'emploi** `tools/op_sync/README.md` — connexion **manuelle** pas à pas
-      (créer le token → `.assistant-projet.env` → `.assistant.config` ou env directes
+      (créer le token → `.openkizuna-projet.env` → `.openkizuna.config` ou env directes
       → `op_id` dans la fiche) + dépannage + règles d'or
 - [x] **Skill opencode** `ap-op-sync` (`.opencode/skills/`) — protocole : `verify`
       d'abord, `plan` + **GO** avant `sync`, l'action humaine (token/cookie) est
@@ -151,7 +151,7 @@ prend de l'ampleur.
 - **Isolation (plugin)** : `tools/op_sync/` = 1 dossier autonome ; les 3 surfaces
   d'écriture sont bornées (frontmatter `op_id`/`mis_a_jour` + 1 ligne dans
   `connexions.md`) ; le découpe futur ne touche que les 3 sources de config
-  (`.assistant.config` / `.assistant-projet.env` / `_meta/`).
+  (`.openkizuna.config` / `.openkizuna-projet.env` / `_meta/`).
 - **Décisions v0** : (1) le **statut/priorité/phase ne sont PAS pushés à la
   création** (mapping des ids de statut/priorité **par instance** — l'outil ne
   devine pas) ; la reprise des statuts côté OP n'existe pas (direction unique) ;

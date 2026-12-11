@@ -25,7 +25,7 @@ op_id_num: "487932"
 
 ## Objectif
 
-Comparer **ce kit** (assistant-projet-pm2) avec l'**agent d'initialisation de projets**
+Comparer **ce kit** (openkizuna) avec l'**agent d'initialisation de projets**
 développé par les **2 stagiaires** (outillage **Copilot**), **en se basant sur PM2 et PfM2**.
 
 **Forme retenue (position assistant, 23/11, à confirmer)** : une **DOC-COMPA.P**
@@ -39,7 +39,7 @@ des stagiaires gère PfM2, c'est un point pour eux ; sinon, à égalité.
 
 ## Périmètre
 
-- **Camp « ce kit »** — baseline de `assistant new` (vérifiée 23/11, lecture du moteur) :
+- **Camp « ce kit »** — baseline de `kizuna new` (vérifiée 23/11, lecture du moteur) :
   - `projet.md` pré-rempli (nom + date, frontmatter `phase: Lancement` / `gate_suivant: RfP`,
     4 rôles, état de phase)
   - `01…05` : dossiers de phases vides (noms dérivés de `methode/PM2/fr`)

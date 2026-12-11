@@ -138,7 +138,7 @@ reste. **Le corps n'est lu que si tout passe.**
 ## Automation vs IA (règle N-002)
 
 Ce qui est **déterministe** (découpe des points, création du fichier, frontmatter,
-lien retour, compteurs, `NN`/`N-NNN`) = **commande native** (`assistant.ps1`/`.sh` —
+lien retour, compteurs, `NN`/`N-NNN`) = **commande native** (`kizuna.ps1`/`.sh` —
 le skill documente le protocole, le moteur fait le mécanique). Ce qui demande du
 **jugement** (catégorisation, analyse, pertinence du routage WP, proposition de
 catégorie) = **l'IA**. Si le moteur n'a pas encore la commande : l'IA fait le

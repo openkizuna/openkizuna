@@ -43,8 +43,8 @@ Il faut que l'outillage soit **rétabli proprement** par le projet lui-même.
 - La **config de connexion** à l'assistant : évolue du `connexions.md` / `kit_source`
   (WP-0020) — **chemin local de l'assistant + URL git** (les deux, fallback local → distant).
 - Le **bootstrap** (natif, sans IA) : le script qui rétablit l'assistant (voir 3).
-- Le **lanceur mince** : le `assistant.ps1`/`.sh` du projet devient un **délégateur** —
-  il trouve l'assistant central via la config et délègue. `.\assistant.ps1 statut`
+- Le **lanceur mince** : le `kizuna.ps1`/`.sh` du projet devient un **délégateur** —
+  il trouve l'assistant central via la config et délègue. `.\kizuna.ps1 statut`
   continue de marcher depuis le projet (comportement identique pour l'utilisateur).
 
 **Ce qui sort du projet** (ne vit que dans le repo assistant) : `AGENT-projet.md`,
@@ -116,11 +116,11 @@ Chemin **local** + **URL git**. Dans **les deux cas** (local et distant) le boot
   change + bundle cumulatif (toutes les versions, les anciennes = add-ons de rétro-compat)
   → un projet mince fonctionne toujours ; migration « quand le projet le sent ».
 - ~~Le lanceur mince : 1 fichier ou les 2 (PS + bash) ?~~ → **tranché** : les 2, un par OS
-  — `lanceur-assistant.ps1` / `lanceur-assistant.sh` (53 / 52 lignes), déposés dans le
+  — `lanceur-openkizuna.ps1` / `lanceur-openkizuna.sh` (53 / 52 lignes), déposés dans le
   projet par `new`/`add`/`sync` (absents seulement, zéro écrasement).
 - ~~La recherche sur disque : racines candidates ?~~ → **tranché** : l'utilisateur indique
   les dossiers à chercher (`bootstrap chercher <dossier...>`) ; la recherche = le marqueur
-  `.assistant.version` dans ces dossiers — **pas de scan de tout le disque**.
+  `.openkizuna.version` dans ces dossiers — **pas de scan de tout le disque**.
 
 ## Livraison (05/11/2026)
 
@@ -129,7 +129,7 @@ Implémenté dans le worktree `wp-0025` (master stable — RfP du méta-projet e
 ### Le layout mince (13 éléments, `new`/`add`)
 
 `projet.md` (pré-rempli nom + date) · `01 Lancement/` → `05 Cloture/` (vides) · `_meta/`
-(fiche, backlog, registry) · `assistant.ps1`/`assistant.sh` (**lanceur mince** — délègue
+(fiche, backlog, registry) · `kizuna.ps1`/`kizuna.sh` (**lanceur mince** — délègue
 au bundle, sinon lance le bootstrap) · `bootstrap.ps1`/`bootstrap.sh` · `opencode.json`
 (instructions → `AGENT-projet.md` **du bundle** par chemin absolu + `projet.md`) ·
 `.gitignore` (lignes machine). **Absents** : `AGENT-projet.md`, `referentiel`,
@@ -150,7 +150,7 @@ par `sync` — zéro écrasement).
 ### Les commandes
 
 - `sync` (**remplace `update`**, alias conservé avec message) : depuis le projet, vérifie
-  le bundle (présence + version `.assistant.version` + `assistant_ref`) et déploie le
+  le bundle (présence + version `.openkizuna.version` + `assistant_ref`) et déploie le
   harness opencode (`.opencode/agent|command` en copie machine + `opencode.json` du projet)
   — **zéro écrasement, idempotent**, `--force-harness` pour redéployer.
 - `bootstrap` : (ré)installe le bundle sur cette machine — **détecter** (lecture seule :
@@ -163,15 +163,15 @@ par `sync` — zéro écrasement).
 
 ### Versionnage
 
-`.assistant.version` (1.0.0) à la racine du bundle + `versions/README.md` (la politique :
+`.openkizuna.version` (1.0.0) à la racine du bundle + `versions/README.md` (la politique :
 routage `assistant_ref: <version>` → `versions/<version>/`, add-ons de rétro-compat).
 Testé : `assistant_ref: 1.0.0` → le bundle est résolu dans `versions/1.0.0/`.
 
 ### Docs à jour
 
 README (.fr/.en/md) · `docs/install.md` · `docs/prise-en-main.md` · `AGENT-projet.md`
-(note « projet mince » + table de routage bundle) · `.opencode/agent/assistant-projet.md`
-(règle 8 = `assistant new` mince + bootstrap) · `referentiel-templates-PM2.md`
+(note « projet mince » + table de routage bundle) · `.opencode/agent/openkizuna-projet.md`
+(règle 8 = `kizuna new` mince + bootstrap) · `referentiel-templates-PM2.md`
 (terminologie kit → bundle).
 
 ### Tests sandbox (PS + bash, tous verts — T1 → T7)
@@ -185,7 +185,7 @@ inversement) la config `C:/...`.
 
 ### Incidents
 
-- **Hotfix NUL** : `assistant.sh` de master contenait 453 NUL en fin de fichier (28683
+- **Hotfix NUL** : `kizuna.sh` de master contenait 453 NUL en fin de fichier (28683
   octets) — tronqué à 28230, `bash -n` OK. Le fix part avec le merge.
 - **Bug inter-moteurs** : le moteur bash écrivait des chemins MSYS (`/tmp/...`) dans la
   config → illisibles par PS/opencode. Corrigé (`conf_path()` + normalisation PS).

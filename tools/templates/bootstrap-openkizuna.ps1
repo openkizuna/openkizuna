@@ -64,11 +64,12 @@ $ref = Read-ConfLine $shared "assistant_ref"
 if ($ref -eq "") { $ref = "latest" }
 $localPath = Read-ConfLine $localf "assistant_local"
 
-# Un bundle valide = un dossier avec assistant.ps1 (ou .sh) + le marqueur .assistant.version.
+# Un bundle valide = un dossier avec kizuna.ps1 (ou .sh) + le marqueur .openkizuna.version.
 function Test-BundleRaw([string]$b) {
   if ([string]::IsNullOrWhiteSpace($b)) { return $false }
-  $hasEngine = (Test-Path (Join-Path $b "assistant.ps1")) -or (Test-Path (Join-Path $b "assistant.sh"))
-  return ($hasEngine -and (Test-Path (Join-Path $b ".assistant.version")))
+  $hasEngine = (Test-Path (Join-Path $b "kizuna.ps1")) -or (Test-Path (Join-Path $b "kizuna.sh")) -or (Test-Path (Join-Path $b "assistant.ps1")) -or (Test-Path (Join-Path $b "assistant.sh"))
+  $hasMarker = (Test-Path (Join-Path $b ".openkizuna.version")) -or (Test-Path (Join-Path $b ".assistant.version"))
+  return ($hasEngine -and $hasMarker)
 }
 
 # Resout le moteur effectif (racine du bundle, ou versions/<ref> si assistant_ref != latest).
@@ -80,7 +81,8 @@ function Resolve-Engine([string]$b) {
 }
 
 function Get-BundleVersion([string]$b) {
-  $v = (Get-Content (Join-Path $b ".assistant.version") -TotalCount 1).Trim()
+  if (Test-Path (Join-Path $b ".openkizuna.version")) { $v = (Get-Content (Join-Path $b ".openkizuna.version") -TotalCount 1).Trim() }
+  else { $v = (Get-Content (Join-Path $b ".assistant.version") -TotalCount 1).Trim() }
   return $v
 }
 
@@ -99,7 +101,7 @@ function Show-State {
   }
   if (Get-Command opencode -ErrorAction SilentlyContinue) { Write-Host "  - opencode      : present" }
   else { Write-Host "  - opencode      : NON detecte" }
-  if (Test-Path (Join-Path $proj ".opencode/agent/assistant-projet.md")) { Write-Host "  - harness       : deploye (.opencode/)" }
+  if (Test-Path (Join-Path $proj ".opencode/agent/openkizuna-projet.md")) { Write-Host "  - harness       : deploye (.opencode/)" }
   else { Write-Host "  - harness       : absent (.opencode/)" }
 }
 
@@ -111,7 +113,7 @@ function Act-Pointer([string]$chemin) {
   if (-not (Test-Path $chemin)) { Write-Host "Chemin inexistant : $chemin"; return }
   if (-not (Test-BundleRaw $chemin)) {
     Write-Host "Assistant non detecte dans : $chemin"
-    Write-Host "  (le dossier doit contenir assistant.ps1 ou assistant.sh + le marqueur .assistant.version)"
+    Write-Host "  (le dossier doit contenir kizuna.ps1 ou kizuna.sh + le marqueur .openkizuna.version)"
     return
   }
   if (Confirm-Action "Definir l'emplacement de l'assistant : $chemin`n  (ecrit dans $localf - config machine, gitignoree)") {
@@ -121,21 +123,21 @@ function Act-Pointer([string]$chemin) {
   } else { Write-Host "Annule." }
 }
 
-# 2) CHERCHER - recherche du marqueur .assistant.version dans les dossiers indiques (pas de scan de disque entier).
+# 2) CHERCHER - recherche du marqueur .openkizuna.version (ou .assistant.version, legacy) dans les dossiers indiques (pas de scan de disque entier).
 function Act-Chercher([string[]]$dirs) {
   if ($null -eq $dirs -or $dirs.Count -eq 0) { Write-Host "Usage : bootstrap.ps1 chercher <dossier...>"; return }
   $cands = @()
   foreach ($d in $dirs) {
     if ([string]::IsNullOrWhiteSpace($d)) { continue }
     if (-not (Test-Path $d)) { Write-Host "(dossier inexistant : $d)"; continue }
-    $m = @(Get-ChildItem -Path $d -Recurse -Depth 3 -Filter ".assistant.version" -Force -ErrorAction SilentlyContinue)
+    $m = @(Get-ChildItem -Path $d -Recurse -Depth 3 -Include ".openkizuna.version", ".assistant.version" -Force -ErrorAction SilentlyContinue)
     foreach ($x in $m) {
       $root = $x.Directory.FullName
       if ((Test-BundleRaw $root) -and -not ($cands -contains $root)) { $cands += $root }
     }
   }
   if ($cands.Count -eq 0) {
-    Write-Host "Rien trouve (aucun marqueur .assistant.version dans les dossiers indiques)."
+    Write-Host "Rien trouve (aucun marqueur .openkizuna.version dans les dossiers indiques)."
     return
   }
   if ($cands.Count -eq 1) { Act-Pointer $cands[0]; return }
@@ -175,7 +177,7 @@ function Act-Installer([string]$dossier) {
       Write-Host "Fait : assistant installe -> $dossier"
       Propose-Opencode
     } else {
-      Write-Host "Le dossier $dossier ne ressemble pas a un assistant (assistant.ps1/.sh + .assistant.version manquants)."
+      Write-Host "Le dossier $dossier ne ressemble pas a un assistant (kizuna.ps1/.sh + .openkizuna.version manquants)."
     }
   } else { Write-Host "Annule." }
 }
@@ -204,13 +206,13 @@ function Deploy-Harness([string]$bundle) {
   $ocJson = Join-Path $proj "opencode.json"
   if (-not (Test-Path $ocJson)) {
     $bs = $bundle -replace '\\','/'
-    # Idem assistant.ps1 : les 2 lignes a concat se pre-computent en etats 1-ligne
+    # Idem kizuna.ps1 : les 2 lignes a concat se pre-computent en etats 1-ligne
     # (sur cette machine, le parser PS casse un "+" a l'interieur d'un array multi-elements).
     $li = '  "instructions": ["' + $bs + '/AGENT-projet.md", "projet.md"],'
     $ls = '  "skills": ["' + $bs + '/.opencode/skills"]'
     $jl = @('{',
       '  "$schema": "https://opencode.ai/config.json",',
-      '  "default_agent": "assistant-projet",',
+      '  "default_agent": "openkizuna-projet",',
       $li,
       $ls,
       '}')
@@ -260,7 +262,7 @@ function Act-Opencode {
     return
   }
   # c) le harness
-  $ha = Test-Path (Join-Path $proj ".opencode/agent/assistant-projet.md")
+  $ha = Test-Path (Join-Path $proj ".opencode/agent/openkizuna-projet.md")
   $hj = Test-Path (Join-Path $proj "opencode.json")
   if ($ha -and $hj) {
     Write-Host "  Harness : deja deploye (.opencode/ + opencode.json) - rien a ajouter."

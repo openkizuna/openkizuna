@@ -1,4 +1,4 @@
-# Guide — assistant-projet-pm2
+# Guide — openkizuna
 
 > Le `README` est la **porte d'entrée** (ce que c'est, démarrage rapide, principes). Cette doc est le
 > **guide détaillé** en 6 chapitres :
@@ -9,7 +9,7 @@
 > 5. [Connexions](#5-connexions)
 > 6. [Méthodes](#6-méthodes)
 >
-> **Sources de vérité** : le code du moteur (`assistant.ps1` / `assistant.sh`), le protocole
+> **Sources de vérité** : le code du moteur (`kizuna.ps1` / `kizuna.sh`), le protocole
 > (`AGENT-projet.md`) et la config machine — cette doc les résume, elle ne les remplace pas.
 
 ## 1. Exemples d'utilisation
@@ -18,18 +18,18 @@
 
 Depuis le bundle ou l'une des racines de projets :
 
-- `.\assistant.ps1 scan` (Windows) · `./assistant.sh scan` (macOS/Linux)
+- `.\kizuna.ps1 scan` (Windows) · `./kizuna.sh scan` (macOS/Linux)
   → les projets des racines, classés en 3 buckets : **assistés** (mince / copie complète) ·
   **pourraient** (signal PM²) · **sans signal**.
-- `assistant menu` **hors projet** → la **vue portefeuille** : tous les projets + l'état du gate
+- `kizuna menu` **hors projet** → la **vue portefeuille** : tous les projets + l'état du gate
   de chacun + les projets « à pousser » (gate non vert).
-- `assistant statut <projet>` → où en est un projet par son nom (phase + gate + avancement).
+- `kizuna statut <projet>` → où en est un projet par son nom (phase + gate + avancement).
 
 ### 1.2 Créer un projet et le mener
 
-1. `assistant new Mon-Projet` → crée un projet **MINCE** : la doc (`projet.md` + `01..05` + `_meta/`
+1. `kizuna new Mon-Projet` → crée un projet **MINCE** : la doc (`projet.md` + `01..05` + `_meta/`
    neuf), la config de connexion, le lanceur mince, le bootstrap. L'outillage reste dans le bundle.
-2. `assistant commence Mon-Projet` (ou ouvrir opencode dans le dossier) → l'agent annonce la
+2. `kizuna commence Mon-Projet` (ou ouvrir opencode dans le dossier) → l'agent annonce la
    **phase Lancement** + le **gate RfP** et propose le premier artefact dû (PM2-01).
 3. **Entretien (mode B)** : l'agent pose les questions du template **au fil de l'eau** (pas un
    interrogatoire en bloc) — chaque réponse remplit un champ. Toute donnée non validée est marquée
@@ -37,7 +37,7 @@ Depuis le bundle ou l'une des racines de projets :
 4. **Écoute passive (mode C)** : au fil des échanges (mails, réunions, conversations), l'agent
    **repère** ce qui peut remplir un artefact et **propose** l'inscription (validation sauf si évident).
 5. **Gate** : la checklist de sortie (PM2-27) doit être verte pour passer de phase.
-   `assistant menu` **dans le projet** → l'état + les actions à envisager au vu de l'état.
+   `kizuna menu` **dans le projet** → l'état + les actions à envisager au vu de l'état.
 
 ### 1.3 Les 3 modes d'utilisation (dégradation résiliente)
 
@@ -68,15 +68,15 @@ vers le bas, **jamais les données** :
 
 | | C'est quoi | Exemple |
 |---|---|---|
-| **agent** | **qui parle** : l'identité et le rôle de l'IA — le protocole `AGENT-projet.md` est chargé comme primary | `assistant-projet` |
-| **command** | **ce qu'on déclenche** par nom (slash-commande) — pont vers le moteur natif quand c'est faisable sans IA | `/ap-scan-projets`, `/ap-statut-projet`, `/assistant-menu` |
+| **agent** | **qui parle** : l'identité et le rôle de l'IA — le protocole `AGENT-projet.md` est chargé comme primary | `openkizuna-projet` |
+| **command** | **ce qu'on déclenche** par nom (slash-commande) — pont vers le moteur natif quand c'est faisable sans IA | `/ap-scan-projets`, `/ap-statut-projet`, `/openkizuna-menu` |
 | **skill** | **comment faire X bien** : un module de procédure chargé à la demande quand la tâche y correspond | (à venir) |
 
 ### 1.6 Au fil de l'eau, sans ouvrir de session
 
-- `assistant remark '<texte>'` (depuis un projet) → journal des remarques au vol
+- `kizuna remark '<texte>'` (depuis un projet) → journal des remarques au vol
   (`_meta/registry/remarques.md`) — à remonter au projet assistant si marqué `[pour l'assistant]`.
-- `assistant sync` (depuis un projet) → vérifie le bundle (version) + le harness opencode.
+- `kizuna sync` (depuis un projet) → vérifie le bundle (version) + le harness opencode.
 
 ## 2. Installation et mise en place
 
@@ -113,9 +113,9 @@ interchangeables : n'importe quel **agent qui lit un dossier Markdown** + n'impo
    → **config transversale** : environnement, opencode, **racines de projets** (1..N dossiers),
    connexions optionnelles. Il **ne réorganise JAMAIS** les dossiers existants ; à la fin :
    menu natif + un conseil.
-2. **Config machine** : `.assistant.config` à la racine du kit (gitignorée) — `meta_folder`
+2. **Config machine** : `.openkizuna.config` à la racine du kit (gitignorée) — `meta_folder`
    (défaut `_meta`), les racines, les connexions.
-3. **Dans chaque projet** (créé par `new`/`add`) : lanceur mince (`assistant.ps1`/`.sh`),
+3. **Dans chaque projet** (créé par `new`/`add`) : lanceur mince (`kizuna.ps1`/`.sh`),
    bootstrap, `opencode.json` pointant sur l'`AGENT-projet.md` **du bundle** + les **skills**
    du bundle (`.opencode/skills`, chemin absolu — **pointées, jamais copiées** : WP-0050)
    + copie machine du harness (`.opencode/agent` + `.opencode/command`, créée par `sync` /
@@ -170,7 +170,7 @@ votre organisation. Politique **one-way** : les customisations votre organisatio
 
 ## 4. Personnalisation
 
-### 4.1 La config machine (`.assistant.config`)
+### 4.1 La config machine (`.openkizuna.config`)
 
 À la racine du kit (gitignorée, wizard-générée) : les **racines de projets** (1..N dossiers),
 `meta_folder` (défaut `_meta`), les **connexions**. Réinitialisable : `install.ps1` / `install.sh`.
@@ -180,7 +180,7 @@ votre organisation. Politique **one-way** : les customisations votre organisatio
 - **`AGENT-projet.md`** (racine du bundle) : la note de routage IA. Délibérément **jamais
   `AGENTS.md`** — dans les écosystèmes d'outils agent, un `AGENTS.md` est auto-chargé et
   capturerait tout le contexte global ; ici c'est le protocole qui la lit explicitement.
-- **Harness par projet** : `.opencode/` (agent `assistant-projet` + slash-commandes) — déployé
+- **Harness par projet** : `.opencode/` (agent `openkizuna-projet` + slash-commandes) — déployé
   par `sync` / `bootstrap`, pointé par l'`opencode.json` du projet. Les **skills** (`ap-pm2-*`)
   ne se copient pas : l'`opencode.json` du projet les **pointe** dans le bundle
   (`"skills": ["<bundle>/.opencode/skills"]`) — une copie deviendrait stale à chaque
@@ -227,7 +227,7 @@ binaire + token à prévoir). HA (Home Assistant) : jamais dans un espace projet
 - **CSV / Excel** : export du tableau d'avancement (section 3 de `projet.md`) pour un reporting managé
 - **API Obsidian Local REST** : requêtes directes sur le vault depuis l'agent
 
-> 📬 **Une idée de connexion ? Propose-la** : [issue de suggestions →](https://github.com/Moosh-be/assistant-projet-pm2/issues/1)
+> 📬 **Une idée de connexion ? Propose-la** : [issue de suggestions →](https://github.com/Moosh-be/openkizuna/issues/1)
 > (outil, usage PM², direction import/export/bidirectionnel, lien API/SDK).
 
 ## 6. Méthodes

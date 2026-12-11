@@ -1,4 +1,4 @@
-# configure.ps1 - L'installeur/configurateur de l'auxiliaire (WP-0101, tranchage 10/12)
+# configure.ps1 - L'installeur/configurateur de l'openkizuna (WP-0101, tranchage 10/12)
 # Point unique d'ENTREE : un MENU (affichage type wizard). Chaque panneau s'ouvre sur un
 # texte « pourquoi » (docs/portail/*.md) puis DELEGUE à l'outil existant : le portail
 # ne reimplemente RIEN, il oriente.
@@ -33,7 +33,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
-$Assistant = Join-Path $Root "assistant.ps1"
+$Assistant = Join-Path $Root "kizuna.ps1"
 $Install = Join-Path $Root "install.ps1"
 $PortailDir = Join-Path $Root "docs/portail"
 
@@ -45,9 +45,9 @@ if ($Chantiers) { $Option = 7 }
 if ($Participer) { $Option = 11 }
 
 # --- Config machine (lecture seule) --------------------------------------------
-# Meme format que install.ps1 / assistant.ps1 (le 1er fichier trouve fait foi).
+# Meme format que install.ps1 / kizuna.ps1 (le 1er fichier trouve fait foi).
 function Get-ConfigPath {
-  foreach ($cn in @(".assistant.config", "assistant.config", "assistant.config.md")) {
+  foreach ($cn in @(".openkizuna.config", "openkizuna.config", "openkizuna.config.md", ".assistant.config", "assistant.config", "assistant.config.md")) {
     $p = Join-Path $Root $cn
     if (Test-Path $p) { return $p }
   }
@@ -118,11 +118,11 @@ function Yn([string]$defaut, [string]$q) {
 }
 
 # --- Delegations ----------------------------------------------------------------
-# Le portail DELEGUE : le travail est fait par l'outil existant (assistant.ps1 /
+# Le portail DELEGUE : le travail est fait par l'outil existant (kizuna.ps1 /
 # install.ps1), jamais reimplmente ici.
 function Run-Assistant([string[]]$cmd) {
   Write-Host ""
-  Write-Host ("  -> assistant.ps1 " + ($cmd -join " "))
+  Write-Host ("  -> kizuna.ps1 " + ($cmd -join " "))
   & $Assistant @cmd
 }
 function Run-Install {
@@ -164,8 +164,8 @@ function Get-Chantiers {
   return $res
 }
 function Get-Candidats {
-  # Un candidat = un sous-dossier d'une racine SANS marqueur (l'auxiliaire n'y est pas).
-  # Meme logique que les candidats de `assistant.ps1 add` (sans argument) - batch.
+  # Un candidat = un sous-dossier d'une racine SANS marqueur (l'openkizuna n'y est pas).
+  # Meme logique que les candidats de `kizuna.ps1 add` (sans argument) - batch.
   $res = @(); $seen = @{}
   $mf = Get-MetaFolderCfg $ConfigPath
   foreach ($r in (Get-RacinesCfg $ConfigPath)) {
@@ -187,21 +187,21 @@ $ConfigPath = Get-ConfigPath
 
 # --- Les panneaux ----------------------------------------------------------------
 function Panel-Installation {
-  Show-Pourquoi 1 "Gerer l'installation de l'auxiliaire"
+  Show-Pourquoi 1 "Gerer l'installation de l'openkizuna"
   if (-not (Test-Wizard)) { Write-Host "  (pas de saisie possible ici - relancer en mode interactif ou passer CONFIGURE_WIZARD=oui)"; return }
   Run-Install
 }
 
 function Panel-Portefeuille {
-  Show-Pourquoi 2 "Gerer le portefeuille (connaitre les chantiers + y placer l'auxiliaire)"
+  Show-Pourquoi 2 "Gerer le portefeuille (connaitre les chantiers + y placer l'openkizuna)"
   if (-not (Test-Wizard)) {
     Write-Host "  (le portefeuille en sens PfM2 = aller dans le dossier du portefeuille et lancer opencode - configure ne le fait pas)"
     return
   }
   while ($true) {
     Write-Host ""
-    Write-Host "  1. Voir les chantiers des racines (assistant.ps1 scan)"
-    Write-Host "  2. Placer l'auxiliaire dans des chantiers (batch, zero ecrasement)"
+    Write-Host "  1. Voir les chantiers des racines (kizuna.ps1 scan)"
+    Write-Host "  2. Placer l'openkizuna dans des chantiers (batch, zero ecrasement)"
     Write-Host "  3. Revenir au menu"
     $r = Ask-Texte "Choix" "3"
     if ($null -eq $r) { return }
@@ -212,7 +212,7 @@ function Panel-Portefeuille {
       $cands = @(Get-Candidats)
       if ($cands.Count -eq 0) { Write-Host "  Aucun candidat (tous les sous-dossiers des racines sont deja assistes, ou aucune racine definie)."; continue }
       Write-Host ""
-      Write-Host ("  Chantiers sans auxiliaire ({0}) :" -f $cands.Count)
+      Write-Host ("  Chantiers sans openkizuna ({0}) :" -f $cands.Count)
       for ($i = 0; $i -lt $cands.Count; $i++) { Write-Host ("    {0,2}. {1}   [{2}]" -f ($i + 1), $cands[$i].Nom, $cands[$i].Chemin) }
       Write-Host "  Selection : tous / numeros separes par espace / chemin colle / aucun"
       $sel = @()
@@ -236,7 +236,7 @@ function Panel-Portefeuille {
         if ($ok -and $tmp.Count -gt 0) { $sel = $tmp; break }
       }
       if ($sel.Count -eq 0) { Write-Host "  (rien a placer)"; continue }
-      if (-not (Yn "o" ("Activer l'auxiliaire dans {0} chantier(s) ?" -f $sel.Count))) { continue }
+      if (-not (Yn "o" ("Activer l'openkizuna dans {0} chantier(s) ?" -f $sel.Count))) { continue }
       $done = 0; $ko = 0
       foreach ($p in $sel) {
         try {
@@ -273,7 +273,7 @@ function Panel-Plugins {
     if ($v -eq "") { $v = "-" }
     Write-Host ("    {0,-18} {1}" -f $k, $v)
   }
-  Write-Host "  -> la synchronisation se fait depuis un chantier :  assistant.ps1 sync"
+  Write-Host "  -> la synchronisation se fait depuis un chantier :  kizuna.ps1 sync"
   Write-Host "  -> le contrat de connecteur (verify/plan/audit/sync) : WP-0077 (a venir)"
 }
 
@@ -294,7 +294,7 @@ function Panel-Skills {
     Write-Host ""
     Write-Host ("  Slash-commands du bundle ({0}) : .opencode/commands/" -f $c.Count)
   }
-  Write-Host "  -> les skills vivent dans le bundle et sont deployees dans un projet par :  assistant.ps1 sync"
+  Write-Host "  -> les skills vivent dans le bundle et sont deployees dans un projet par :  kizuna.ps1 sync"
 }
 
 function Panel-Methodes {
@@ -330,7 +330,7 @@ function Panel-Chantier([string]$nom) {
   Show-Pourquoi 7 "Un chantier en particulier"
   if ($nom -eq "") {
     if (-not (Test-Wizard)) {
-      Write-Host "  (usage : configure.ps1 -Projet <nom>   -  les noms : assistant.ps1 liste)"
+      Write-Host "  (usage : configure.ps1 -Projet <nom>   -  les noms : kizuna.ps1 liste)"
       return
     }
     $nom = Ask-Texte "Chantier (nom du dossier)" ""
@@ -339,7 +339,7 @@ function Panel-Chantier([string]$nom) {
   }
   Run-Assistant @("statut", $nom)
   if (Test-Wizard) {
-    if (Yn "n" "L'ouvrir avec l'agent (assistant.ps1 commence) ?") { Run-Assistant @("commence", $nom) }
+    if (Yn "n" "L'ouvrir avec l'agent (kizuna.ps1 commence) ?") { Run-Assistant @("commence", $nom) }
   }
 }
 
@@ -348,7 +348,7 @@ function Panel-Creer([string]$nom) {
   $n = $nom
   if ($n -eq "") {
     if (-not (Test-Wizard)) {
-      Write-Host "  (usage : configure.ps1 -Nom <nom>   -  delegation : assistant.ps1 new <nom>)"
+      Write-Host "  (usage : configure.ps1 -Nom <nom>   -  delegation : kizuna.ps1 new <nom>)"
       return
     }
     $n = Ask-Texte "Nom du chantier a creer" ""
@@ -359,11 +359,11 @@ function Panel-Creer([string]$nom) {
 }
 
 function Panel-Activer([string]$dossier) {
-  Show-Pourquoi 9 "Activer l'auxiliaire dans un dossier"
+  Show-Pourquoi 9 "Activer l'openkizuna dans un dossier"
   $d = $dossier
   if ($d -eq "") {
     if (-not (Test-Wizard)) {
-      Write-Host "  (usage : configure.ps1 -Dossier <chemin>   -  delegation : assistant.ps1 add <chemin>)"
+      Write-Host "  (usage : configure.ps1 -Dossier <chemin>   -  delegation : kizuna.ps1 add <chemin>)"
       return
     }
     $d = Ask-Texte "Dossier a activer (chemin)" ""
@@ -399,10 +399,10 @@ function Panel-Doc([string]$doc) {
 }
 
 function Panel-Participer {
-  Show-Pourquoi 11 "Participer au projet « auxiliaire »"
+  Show-Pourquoi 11 "Participer au projet « openkizuna »"
   if (-not (Test-Wizard)) { return }
   Write-Host ""
-  Write-Host "  1. Noter une remarque au vol (assistant.ps1 remark)"
+  Write-Host "  1. Noter une remarque au vol (kizuna.ps1 remark)"
   Write-Host "  2. Voir les issues GitHub (gh / le repo)"
   Write-Host "  3. Revenir au menu"
   $r = Ask-Texte "Choix" "3"
@@ -425,17 +425,17 @@ function Panel-Participer {
 
 # --- Le menu --------------------------------------------------------------------
 $Titres = @(
-  "Gerer l'installation de l'auxiliaire",
-  "Gerer le portefeuille (connaitre les chantiers + y placer l'auxiliaire)",
+  "Gerer l'installation de l'openkizuna",
+  "Gerer le portefeuille (connaitre les chantiers + y placer l'openkizuna)",
   "Gerer les plugins (connecteurs)",
   "Gerer les skills",
   "Gerer les methodes",
   "Gerer les pratiques",
   "Un chantier en particulier",
   "Creer un chantier (projet) neuf",
-  "Activer l'auxiliaire dans un dossier",
+  "Activer l'openkizuna dans un dossier",
   "Consulter la documentation",
-  "Participer au projet auxiliaire"
+  "Participer au projet openkizuna"
 )
 function Invoke-Panel([int]$n) {
   switch ($n) {
@@ -455,7 +455,7 @@ function Invoke-Panel([int]$n) {
 function Show-Menu {
   Write-Host ""
   Write-Host "================================================"
-  Write-Host " CONFIGURE - installeur/configurateur de l'auxiliaire"
+  Write-Host " CONFIGURE - installeur/configurateur de l'openkizuna"
   Write-Host "================================================"
   Write-Host " Le menu est l'interface : chaque panneau s'ouvre sur le « pourquoi »"
   Write-Host " puis delegue a l'outil existant (le portail ne reimplemente rien)."

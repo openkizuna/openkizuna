@@ -31,7 +31,7 @@ ASCII-art / Markdown dans le terminal**, la **progression du chantier** sous **3
 sans exécution lourde : on lit l'état du chantier en un coup d'œil.
 
 > **Positionnement** (3 vues du même état, du plus léger au plus riche) :
-> - **`/assistant-menu` (WP-0039)** = l'état **d'abord** + les **actions** à envisager
+> - **`/openkizuna-menu` (WP-0039)** = l'état **d'abord** + les **actions** à envisager
 > - **`/chantier-statut` (WP-0073, CE WP)** = l'état **seul**, sous 3 volets, **compact**
 > - **site statique (WP-0072)** = le même état en **galerie web** riche (bonus)
 > Les 3 lisent **la même source de vérité** (le Markdown du chantier) — pas de 3ᵉ vérité.
@@ -53,7 +53,7 @@ sans exécution lourde : on lit l'état du chantier en un coup d'œil.
 Compact, lisible en terminal, **barres de progression** + compteurs. Esquisse (à trancher) :
 
 ```
-┌─ CHANTIER : assistant-projet-pm2 ──────────────────────┐
+┌─ CHANTIER : openkizuna ──────────────────────┐
 │ phase: Lancement · gate: RfP (non vert) · méthode: PM² │
 ├─ DOC ──────────────────────────────────────────────────┤
 │ PM2-01 demande   [██████████] 100%  0⚠   fait         │
@@ -76,7 +76,7 @@ Compact, lisible en terminal, **barres de progression** + compteurs. Esquisse (�
 
 - [ ] **Commande native** `assistant chantier-statut` (PS + bash, parité) : lit le Markdown
       du chantier → affiche les 3 volets — **déterministe** (même état = même sortie, testable)
-- [ ] **Slash-commande** `/chantier-statut` (pont mince, comme `/assistant-menu` WP-0039) —
+- [ ] **Slash-commande** `/chantier-statut` (pont mince, comme `/openkizuna-menu` WP-0039) —
       nom à trancher (`/chantier-statut` vs `/ap-chantier-statut` — le schéma WP-0023)
 - [ ] **Volet Documentation** : les artefacts de la **méthode active** (catalogue lu du
       référentiel — règle 27/11, pas codé) + remplissage (sections / `[À confirmer]` /

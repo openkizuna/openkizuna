@@ -44,7 +44,7 @@ détectable, pas un mode.
 
 | Agent | Contexte | Particularité |
 |---|---|---|
-| (nom à trancher) | **un chantier** (projet, programme, produit… — et le kit lui-même) | l'actuel `assistant-projet` ; protocole de la **méthode active** du chantier ; quand le chantier = le kit, le protocole méta (WPs, fiche) s'applique |
+| (nom à trancher) | **un chantier** (projet, programme, produit… — et le kit lui-même) | l'actuel `openkizuna-projet` ; protocole de la **méthode active** du chantier ; quand le chantier = le kit, le protocole méta (WPs, fiche) s'applique |
 | (nom à trancher, ex. `pfm2`) | **le portefeuille** | vue PfM² : tous les chantiers, gates, attributs — **hors** d'un chantier ; le portefeuille **est créé à la mise en service** (décision 27/11 → WP-0029) |
 | (à confirmer) | **feedback** | est-ce un agent dédié (**lecture seule** + écriture restreinte à `remarques.md` / `_meta/backlog/`) ou une **action qui traverse les contextes** (la commande `remark` WP-0021 étant l'entrée déterministe) ? — **question de conception (WP-0062)** |
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# install.sh — SETUP de l'espace de travail assistant-projet-pm2
+# install.sh — SETUP de l'espace de travail openkizuna
 # Sans dépendance externe : bash natif (macOS / Linux / Git-Bash).
 # Idempotent : relançable, re-écrit son bloc de config sans écraser le reste.
 # Windows : lancer .\install.ps1 (logique identique).
@@ -16,18 +16,19 @@ os="$(uname -s)"
 # ── Config machine (WP-0017) ─────────────────────────────────────────────
 # Fichier de config à la RACINE du kit (gitignored) — entièrement wizard-généré
 # (régénéré à chaque relance, ne pas éditer à la main). 3 noms possibles,
-# le code lit/écrit le 1er qui existe (défaut : .assistant.config) :
-#   .assistant.config  (défaut, caché)  |  assistant.config  |  assistant.config.md
-for c in .assistant.config assistant.config assistant.config.md; do
+# le code lit/écrit le 1er qui existe (défaut : .openkizuna.config) ;
+# les 3 noms legacy 11/12 (assistant.config...) restent LUS (zéro breaking) mais JAMAIS écrits :
+#   .openkizuna.config  (défaut, caché)  |  openkizuna.config  |  openkizuna.config.md
+for c in .openkizuna.config openkizuna.config openkizuna.config.md .assistant.config assistant.config assistant.config.md; do
   [ -f "$ROOT/$c" ] && { CONFIG="$ROOT/$c"; break; }
 done
-[ -z "${CONFIG:-}" ] && CONFIG="$ROOT/.assistant.config"
-ENV_FILE="$ROOT/.assistant-projet.env"   # secrets (gitignored) — par défaut
+[ -z "${CONFIG:-}" ] && CONFIG="$ROOT/.openkizuna.config"
+ENV_FILE="$ROOT/.openkizuna-projet.env"   # secrets (gitignored) — par défaut
 
 env_upsert() { # env_upsert <fichier-env> <VARIABLE> <valeur> — sans jamais afficher la valeur
   local file="$1" var="$2" val="$3"
   if [ ! -f "$file" ]; then
-    printf '# Assistant-projet — secrets (généré par install — gitignored, ne JAMAIS commit)\n' > "$file"
+    printf '# openkizuna — secrets (généré par install — gitignored, ne JAMAIS commit)\n' > "$file"
   fi
   # Réécriture ligne à ligne (robuste : aucune valeur n'a de caractère « spécial » à échapper)
   local found=0 out="" line
@@ -48,7 +49,7 @@ if [ -f "$OLD_CONN" ] && grep -q 'wizard:start' "$OLD_CONN"; then
   old_tok="$(sed -nE 's/.*token_env:[[:space:]]*([A-Za-z0-9_-]+).*/\1/p' "$OLD_CONN" | head -n1)"
   if [ -n "$old_tok" ] && printf '%s' "$old_tok" | grep -qE '^[A-Za-z0-9_-]{32,}$'; then
     env_upsert "$ENV_FILE" "OP_API_TOKEN" "$old_tok"
-    echo " Migration : le token de l'ancien registre est déplacé dans .assistant-projet.env (variable OP_API_TOKEN)."
+    echo " Migration : le token de l'ancien registre est déplacé dans .openkizuna-projet.env (variable OP_API_TOKEN)."
   fi
   # 2) le registre ne garde que le registre de projet (le bloc wizard → config à la racine,
   #    régénérée plus bas dans cette même installation à partir des réponses)
@@ -110,7 +111,7 @@ set_submit() {
 }
 
 echo "================================================"
-echo " SETUP — assistant-projet-pm2"
+echo " SETUP — openkizuna"
 echo "================================================"
 echo " À relancer à tout moment : chaque valeur déjà posée est re-proposée"
 echo " (Entrée = conserver). Ce n'est PAS une installation à faire une seule fois."
@@ -366,7 +367,7 @@ if [ ${#root_entries[@]} -eq 0 ]; then
   fi
 fi
 echo
-# Chaîne racines (Séparateur « ; » : c'est ce que lisent assistant.sh / assistant.ps1, WP-0097) :
+# Chaîne racines (Séparateur « ; » : c'est ce que lisent kizuna.sh / kizuna.ps1, WP-0097) :
 # calculée ici, avant le récap + submit de fin.
 if [ ${#root_entries[@]} -gt 0 ]; then
   roots_str="$(printf '%s ; ' "${root_entries[@]}")"
@@ -522,22 +523,22 @@ gitlab_url = $glab_url"
 
 # Header statique (explique les 3 noms possibles + meta_folder + env_file)
 cfg_name="$(basename "$CONFIG")"
-cfg_header="# $cfg_name — Config machine de l'espace assistant-projet (WP-0017)
+cfg_header="# $cfg_name — Config machine de l'espace openkizuna-projet (WP-0017)
 # Généré par le wizard de setup — le bloc wizard est régénéré à chaque relance.
 # Fichier local à la MACHINE : chemins/instances de l'utilisateur (jamais de données entreprise).
 # Gitignored : ne part jamais sur la forge.
 #
 # 3 noms possibles (le wizard utilise le 1er trouvé, défaut = le 1er) :
-#   .assistant.config      (défaut, caché)
-#   assistant.config       (visible)
-#   assistant.config.md    (lisible dans Obsidian)
+#   .openkizuna.config      (défaut, caché)
+#   openkizuna.config       (visible)
+#   openkizuna.config.md    (lisible dans Obsidian)
 #
 # Les secrets (tokens) ne vivent PAS ici : ils vivent dans le fichier pointé par env_file.
 
 # Dossier de documentation du projet (défaut _meta)
 meta_folder = _meta
 # Fichier des secrets (tokens, etc.)
-env_file = .assistant-projet.env
+env_file = .openkizuna-projet.env
 "
 
 wizard_block="<!-- wizard:start (généré par install.sh / install.ps1 — ne pas éditer) -->
@@ -575,7 +576,7 @@ echo "================================================"
 echo " Config        : $CONFIG"
 echo " Secrets       : $ENV_FILE"
 echo
-echo " Menu natif (sans IA : rapide, gratuit) :  ./assistant.sh"
+echo " Menu natif (sans IA : rapide, gratuit) :  ./kizuna.sh"
 echo "   -- Gérer les projets (depuis le kit ou les racines) --"
 echo "   scan                 tes projets existants : 3 buckets (assistés / pourraient / sans signal) + phase"
 echo "   liste                les projets (nom + phase + gate)"
@@ -589,10 +590,10 @@ echo "   remark <texte>       journal des remarques au vol (remontée au projet 
 echo "   commence <nom>       → l'AGENT : ouvre opencode dans le projet"
 echo
 if [ "$roots_str" != "aucune" ]; then
-  echo " Conseil : tu as des projets existants ? Commence par :  ./assistant.sh scan"
-  echo " Puis, pour travailler sur un projet :  ./assistant.sh commence <Nom>   (l'agent prend le relais)."
+  echo " Conseil : tu as des projets existants ? Commence par :  ./kizuna.sh scan"
+  echo " Puis, pour travailler sur un projet :  ./kizuna.sh commence <Nom>   (l'agent prend le relais)."
 else
   echo " Conseil : aucun projet scanné pour l'instant → crée ton premier projet :"
-  echo "   ./assistant.sh new <Nom>   (ou, dans l'agent : « crée un projet <Nom> »)"
+  echo "   ./kizuna.sh new <Nom>   (ou, dans l'agent : « crée un projet <Nom> »)"
   echo " ...ou relance le setup pour définir des racines."
 fi

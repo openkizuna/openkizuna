@@ -22,7 +22,7 @@ description: "Compare l'espace perso de contribution aux projets (config machine
 - **Vocabulaire** : côté perso on parle « **projet** » (leur vocabulaire) ; côté assistant
   c'est un « **chantier** ». La note `_portefeuille.md` fait le pont entre les deux mondes.
 
-## La config machine (`.assistant.config` — l'instance, liée à la PERSONNE, pas au repo partagé)
+## La config machine (`.openkizuna.config` — l'instance, liée à la PERSONNE, pas au repo partagé)
 
 | Clé | Défaut | Rôle |
 |---|---|---|
@@ -78,7 +78,7 @@ partagé/partagable** (pour tous les participants aux projets) ; côté `01 PROJ
 second cerveau, sa **vision de personne** (ses pensées, son jardin secret, ses visions).
 Les doubles code ↔ 01 PROJETS sont donc **volontaires**. 29/11 : `espace_perso` =
 `<second-cerveau>/01 PROJETS` ; convergences trouvées : `projet-personnel-1` · `projet-personnel-13` ·
-`Assistant-projet-PM2` (3 notes `_portefeuille.md` créées) ; rapport dans
+`projet-personnel-15` (3 notes `_portefeuille.md` créées) ; rapport dans
 `01 PROJETS/rapport-convergence.md`. **Le cas second-cerveau est l'exemple, pas la règle** — le
 skill est généraliste : « espace perso de contribution aux projets ».
 

@@ -62,7 +62,7 @@ Le pattern demandé = **celui des questions multi-étapes de l'agent opencode** 
 
 ## Notes de test (10/12)
 
-- Temp `wiztest2` (bash) + `wiztest3` (PS) : seed `.assistant.config` avec 3 racines dont le
+- Temp `wiztest2` (bash) + `wiztest3` (PS) : seed `.openkizuna.config` avec 3 racines dont le
   **parent du kit** → le parent **ne figure plus** parmi les candidats (il est `Dn)`). `Dn`
   retire bien ; `T` vide la sélection ; `annuler` au submit laisse la config **intacte** ;
   `submit` réécrit le bloc wizard (racines filtrées). Vraie config du kit non touchée.

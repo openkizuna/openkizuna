@@ -15,7 +15,7 @@ Le jour où tout disparaît — l'IA indisponible, le bundle introuvable, l'inte
 **Des fichiers Markdown sur un disque.** Tu ouvres `projet.md` avec `nano`, tu changes la phase, tu remplis un artefact. **Et tout fonctionne.**
 
 - Les **artefacts sont du Markdown, lisibles n'importe où** : la phase, le gate, la data sont *dans le fichier* — pas dans un serveur, une base, ou une interface qui disparaîtrait.
-- Les **commandes natives** (`assistant.ps1` / `assistant.sh` : `scan`, `statut`, `new`, `sync`, `liste`) tournent **sans IA ni interface**, sur un simple drive — le principe du kit : *tout ce qui est faisable sans IA se fait sans IA*.
+- Les **commandes natives** (`kizuna.ps1` / `kizuna.sh` : `scan`, `statut`, `new`, `sync`, `liste`) tournent **sans IA ni interface**, sur un simple drive — le principe du kit : *tout ce qui est faisable sans IA se fait sans IA*.
 - **Le pire est une version, pas un accident.** C'est simplement le cran le plus bas de l'échelle **fichier / natif / IA** (guide §1.3) : on y *est* — volontairement, si l'environnement l'impose — on n'y *tombe* pas. On perd des capacités à chaque cran, **jamais les données**.
 
 Le « résilient rudimentaire », c'est ça : le socle est si bas qu'**aucune panne ne peut être pire que lui**.

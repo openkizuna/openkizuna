@@ -1,4 +1,4 @@
-# install.ps1 - SETUP de l'espace de travail assistant-projet-pm2
+# install.ps1 - SETUP de l'espace de travail openkizuna
 # Pure ASCII (Windows PowerShell 5.1 lit les .ps1 en ANSI sans BOM UTF-8).
 # Sans dependance externe : PowerShell natif (Windows PowerShell 5.1+ / pwsh).
 # Idempotent : relanchable, re-ecrit son bloc de config sans ecraser le reste.
@@ -17,14 +17,15 @@ $OldConn = Join-Path $RegDir "connexions.md"   # bloc wizard ANCIEN (migration W
 
 # --- Config machine (WP-0017) ---------------------------------------------------
 # Fichier de config a la RACINE du kit (gitignored), entierement genere par le wizard.
-# 3 noms possibles, le code lit/ecrit le 1er qui existe (defaut : .assistant.config) :
-#   .assistant.config  (defaut, cache)  |  assistant.config  |  assistant.config.md
+# 3 noms possibles, le code lit/ecrit le 1er qui existe (defaut : .openkizuna.config) ;
+# les 3 noms legacy 11/12 (assistant.config...) restent LUS (zero breaking) mais JAMAIS ecrits :
+#   .openkizuna.config  (defaut, cache)  |  openkizuna.config  |  openkizuna.config.md
 $Config = $null
-foreach ($c in @(".assistant.config", "assistant.config", "assistant.config.md")) {
+foreach ($c in @(".openkizuna.config", "openkizuna.config", "openkizuna.config.md", ".assistant.config", "assistant.config", "assistant.config.md")) {
   if (Test-Path (Join-Path $Root $c)) { $Config = Join-Path $Root $c; break }
 }
-if ($null -eq $Config) { $Config = Join-Path $Root ".assistant.config" }
-$EnvFile = Join-Path $Root ".assistant-projet.env"   # secrets (gitignored)
+if ($null -eq $Config) { $Config = Join-Path $Root ".openkizuna.config" }
+$EnvFile = Join-Path $Root ".openkizuna-projet.env"   # secrets (gitignored)
 
 # --- Reprise de la config existante (WP-0097) ----------------------------------
 # "chemin (qualificatif) ; chemin2 (qualificatif2)" -> objets { Path ; Note }.
@@ -47,7 +48,7 @@ function Split-RootEntries([string]$line) {
 # Upsert d'une variable dans le .env SANS jamais afficher la valeur.
 function Upsert-Env([string]$file, [string]$var, [string]$val) {
   if (-not (Test-Path $file)) {
-    [System.IO.File]::WriteAllText($file, "# Assistant-projet - secrets (genere par le setup - gitignored, ne JAMAIS commit)`n", (New-Object System.Text.UTF8Encoding($false)))
+    [System.IO.File]::WriteAllText($file, "# openkizuna - secrets (genere par le setup - gitignored, ne JAMAIS commit)`n", (New-Object System.Text.UTF8Encoding($false)))
   }
   $pattern = "^(\s*)${var}(\s*)=.*$"
   if (Select-String -Path $file -Pattern "^\s*${var}\s*=" -Quiet) {
@@ -67,7 +68,7 @@ if ((Test-Path $OldConn) -and (Select-String -Path $OldConn -Pattern "wizard:sta
   if ($m) { $oldTok = $m.Matches[0].Groups[1].Value }
   if ($oldTok -and $oldTok -match '^[A-Za-z0-9_-]{32,}$') {
     Upsert-Env $EnvFile "OP_API_TOKEN" $oldTok
-    Write-Host " Migration : le token de l'ancien registre est deplace dans .assistant-projet.env (variable OP_API_TOKEN)."
+    Write-Host " Migration : le token de l'ancien registre est deplace dans .openkizuna-projet.env (variable OP_API_TOKEN)."
   }
   # 2) le registre ne garde que le registre de projet (la config machine -> fichier a la racine)
   Set-Content -Path $OldConn -Encoding UTF8 -Value @(
@@ -153,7 +154,7 @@ function Set-Submit([string]$file) {
 }
 
 Write-Host "================================================"
-Write-Host " SETUP - assistant-projet-pm2"
+Write-Host " SETUP - openkizuna"
 Write-Host "================================================"
 Write-Host " A relancer a tout moment : chaque valeur deja posee est re-proposee"
 Write-Host " (Entree = conserver). Ce n'est PAS une installation a faire une seule fois."
@@ -578,22 +579,22 @@ if ($glabStatut -eq "oui") { $glLines = @("gitlab_issue = oui", "gitlab_url = $g
 # Header statique (explique les 3 noms possibles + meta_folder + env_file)
 $cfgName = Split-Path $Config -Leaf
 $cfgHeader = @(
-  "# $cfgName - Config machine de l'espace assistant-projet (WP-0017)",
+  "# $cfgName - Config machine de l'espace openkizuna-projet (WP-0017)",
   "# Genere par le wizard de setup - le bloc wizard est regene a chaque re-lancement.",
   "# Fichier local a la MACHINE : chemins/instances de l'utilisateur (jamais de donnees entreprise).",
   "# Gitignored : ne part jamais sur la forge.",
   "#",
   "# 3 noms possibles (le wizard utilise le 1er trouve, defaut = le 1er) :",
-  "#   .assistant.config      (defaut, cache)",
-  "#   assistant.config       (visible)",
-  "#   assistant.config.md    (lisible dans Obsidian)",
+  "#   .openkizuna.config      (defaut, cache)",
+  "#   openkizuna.config       (visible)",
+  "#   openkizuna.config.md    (lisible dans Obsidian)",
   "#",
   "# Les secrets (tokens) ne vivent PAS ici : ils vivent dans le fichier pointe par env_file.",
   "",
   "# Dossier de documentation du projet (defaut _meta)",
   "meta_folder = _meta",
   "# Fichier des secrets (tokens, etc.)",
-  "env_file = .assistant-projet.env",
+  "env_file = .openkizuna-projet.env",
   ""
 )
 
@@ -633,7 +634,7 @@ Write-Host "================================================"
 Write-Host " Config        : $Config"
 Write-Host " Secrets       : $EnvFile"
 Write-Host ""
-Write-Host " Menu natif (sans IA : rapide, gratuit) :  .\assistant.ps1"
+Write-Host " Menu natif (sans IA : rapide, gratuit) :  .\kizuna.ps1"
 Write-Host "   -- Gerer les projets (depuis le kit ou les racines) --"
 Write-Host "   scan                 tes projets existants : 3 buckets (assistes / pourraient / sans signal) + phase"
 Write-Host "   liste                les projets (nom + phase + gate)"
@@ -647,10 +648,10 @@ Write-Host "   remark <texte>       journal des remarques au vol (remontee au pr
 Write-Host "   commence <nom>       -> l'AGENT : ouvre opencode dans le projet"
 Write-Host ""
 if ($rootsStr -ne "") {
-  Write-Host " Conseil : tu as des projets existants ? Commence par :  .\assistant.ps1 scan"
-  Write-Host " Puis, pour travailler sur un projet :  .\assistant.ps1 commence <Nom>   (l'agent prend le relais)."
+  Write-Host " Conseil : tu as des projets existants ? Commence par :  .\kizuna.ps1 scan"
+  Write-Host " Puis, pour travailler sur un projet :  .\kizuna.ps1 commence <Nom>   (l'agent prend le relais)."
 } else {
   Write-Host " Conseil : aucun projet scanne pour l'instant -> cree ton premier projet :"
-  Write-Host "   .\assistant.ps1 new <Nom>   (ou, dans l'agent : 'cree un projet <Nom>')"
+  Write-Host "   .\kizuna.ps1 new <Nom>   (ou, dans l'agent : 'cree un projet <Nom>')"
   Write-Host " ...ou relance le setup pour definir des racines."
 }

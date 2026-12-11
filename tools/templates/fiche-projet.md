@@ -16,8 +16,8 @@ mis_a_jour: "{{DATE}} (créé via assistant)"
 # {{NOM}} — fiche du projet
 
 > **Méthode** : PM² · **Phase** : Lancement · **Gate suivant** : RfP
-> Créé le {{DATE}} via `assistant`. La conduite (remplissage des artefacts, gates) se fait
-> avec l'agent : `assistant commence {{NOM}}` — ou, dans opencode, « commence le projet {{NOM}} ».
+> Créé le {{DATE}} via `kizuna`. La conduite (remplissage des artefacts, gates) se fait
+> avec l'agent : `kizuna commence {{NOM}}` — ou, dans opencode, « commence le projet {{NOM}} ».
 
 ## 1. Résumé
 - **Pourquoi** (le besoin / le cas d'usage) : [À remplir]

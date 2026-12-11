@@ -11,7 +11,7 @@
 
 - **Bug rapporté** (test utilisateur) : à l'étape « liste des dossiers détectés » du wizard, tout est **à la queue leu leu, sans retour à la ligne** → illisible.
 - **WP-0007** créé → `fait` (code) : cause = `Write-Host $lines -NoNewline` joint un tableau par **espaces** (PS 5.1/pwsh) → corrigé en `Write-Host ($lines -join "`n") -NoNewline` ; syntaxe vérifiée (parse AST) ; `install.sh` non concernée ; pas d'autre occurrence dans le repo. **Reste : validation terrain par l'utilisateur.**
-- **Mode C — résolu** : le registre local indiquait `github_issue: oui - repo: projet-personnel-4`. Clarifié avec l'utilisateur : `Moosh-be` = son compte GitHub (owner, avec un tiret), le repo public y vit. Le champ attend le format `compte/nom-du-repo` (utilisé par `gh issue`) → corrigé en `repo: Moosh-be/assistant-projet-pm2` (01/11). Cause probable : saisie manuelle du compte seul, la valeur par défaut du wizard (extraite du remote `origin`) n'a pas été utilisée.
+- **Mode C — résolu** : le registre local indiquait `github_issue: oui - repo: projet-personnel-4`. Clarifié avec l'utilisateur : `Moosh-be` = son compte GitHub (owner, avec un tiret), le repo public y vit. Le champ attend le format `compte/nom-du-repo` (utilisé par `gh issue`) → corrigé en `repo: Moosh-be/openkizuna` (01/11). Cause probable : saisie manuelle du compte seul, la valeur par défaut du wizard (extraite du remote `origin`) n'a pas été utilisée.
 - **Observation** : le wizard propose par défaut le remote `origin` de la racine du kit pour le champ GitHub — cohérent ici, mais rien n'empêche l'utilisateur de saisir autre chose.
 
 ## Session ter — wizard 1/3 : le parent du kit doit être proposé comme racine (WP-0008)
@@ -40,8 +40,8 @@
 
 ## Session sex — clarification du champ `repo:` GitHub (mode C clos)
 
-- **Point mode C levé** : le registre local indiquait `github_issue: oui - repo: projet-personnel-4`. L'utilisateur a précisé que **`Moosh-be` est son compte GitHub** (owner, avec un tiret) où vit le repo public `assistant-projet-pm2`.
-- **Nuance portée** : le champ `repo:` attend le **chemin complet `compte/nom-du-repo`** (format `gh issue`), pas juste le compte. → corrigé en `repo: Moosh-be/assistant-projet-pm2` (01/11, registre local / gitignored).
+- **Point mode C levé** : le registre local indiquait `github_issue: oui - repo: projet-personnel-4`. L'utilisateur a précisé que **`Moosh-be` est son compte GitHub** (owner, avec un tiret) où vit le repo public `openkizuna`.
+- **Nuance portée** : le champ `repo:` attend le **chemin complet `compte/nom-du-repo`** (format `gh issue`), pas juste le compte. → corrigé en `repo: Moosh-be/openkizuna` (01/11, registre local / gitignored).
 - **Enseignement** : le wizard extrait `owner/name` du remote `origin` comme valeur par défaut — c'est exactement cette valeur qu'il aurait dû retenir, pas le compte seul saisi à la main.
 
 ## Session sept — bug oui/non : « o » (oui) non reconnu (WP-0011)
@@ -69,7 +69,7 @@
 
 ## Session dix — erreur YAML sur GitHub : frontmatter de l'agent (WP-0015)
 
-- **Signal** : sur GitHub, badge d'erreur sur `assistant-projet.md` → `Error in user YAML: mapping values are not allowed in this context at line 1 column 87`.
+- **Signal** : sur GitHub, badge d'erreur sur `openkizuna-projet.md` → `Error in user YAML: mapping values are not allowed in this context at line 1 column 87`.
 - **Cause** : la valeur `description:` du frontmatter contenait ` : ` (deux-points + espace, « dans ce projet : lit AGENT-projet.md ») **sans guillemets** → invalide en YAML.
 - **Fix (WP-0015, fait)** : `description` quotée ; + même pattern corrigé dans `_projet/fiche.md` (`mis_a_jour`, introduit par mes propres edits v2-v8 — c'est moi qui l'avais cassé).
 - **Audit complet** : script ad-hoc (parser YAML du repo, 58 fichiers MD) → 0 frontmatter en erreur après fix.

@@ -2,7 +2,7 @@
 
 ## Décision
 
-**Un projet assisté est autonome** : `assistant.ps1` / `assistant.sh` sont **copiés dans chaque projet**
+**Un projet assisté est autonome** : `kizuna.ps1` / `kizuna.sh` sont **copiés dans chaque projet**
 par `new` / `add` (comme `docs/`, `checklists/`, `.opencode/`). Résolu l'« ouvert » noté dans WP-0017
 (« si on lance `/scan` depuis un projet, le script vit dans le kit — à trancher ») : le script vit **dans le projet**.
 
@@ -21,19 +21,19 @@ Après `new` / `new -doc` / `add`, le script affiche la suite **et quoi tester**
     cd <projet>
     opencode   (l'agent lit AGENT-projet.md → annonce la phase + gate : C'EST LE TEST)
   Puis tester :  /statut   (phase + gate + avancement)  -  et dire : « commence le projet »
-  (ou, sans ouvrir opencode : assistant commence <nom>)
+  (ou, sans ouvrir opencode : kizuna commence <nom>)
 ```
 
 Variante `-doc` (pas de kit = pas d'agent) :
 ```
   Prochain pas :
-    avec l'agent : assistant add <nom>  puis  cd <projet>  +  opencode  (test : il annonce la phase)
+    avec l'agent : kizuna add <nom>  puis  cd <projet>  +  opencode  (test : il annonce la phase)
     sans l'agent : ouvrir _meta/fiche.md et travailler le markdown directement
 ```
 
 ## Implémentation
 
-- `Copy-Kit` (PS) / `copy_kit` (bash) : + `assistant.ps1` / `assistant.sh` dans la liste des fichiers racine
+- `Copy-Kit` (PS) / `copy_kit` (bash) : + `kizuna.ps1` / `kizuna.sh` dans la liste des fichiers racine
   (17 éléments copiés au lieu de 15).
 - `Cmd-Statut` / `cmd_statut` : **sans argument** = projet du dossier courant (sinon usage) — remplace le
   « demande le nom du projet » de `/statut` (`.opencode/command/statut.md` aligné).
@@ -42,7 +42,7 @@ Variante `-doc` (pas de kit = pas d'agent) :
 
 ## Tests sandbox (PS + bash)
 
-- `new` → `assistant.ps1`/`.sh` présents dans le projet ✅
+- `new` → `kizuna.ps1`/`.sh` présents dans le projet ✅
 - depuis le projet : `statut` sans argument → `(source : projet.md)` + phase/gate ✅
 - depuis le projet : `scan` → « aucune racine » (config machine non copiée, volontaire) ✅
 - syntaxe : parse PS 0 erreur, `bash -n` OK, 0 byte non-ASCII, 0 NUL.
@@ -57,7 +57,7 @@ Variante `-doc` (pas de kit = pas d'agent) :
 
 Le kit va évoluer ; un projet ne doit pas revenir au repo du kit pour se mettre à jour :
 
-- **`assistant update`** se lance **depuis le projet** (dossier courant).
+- **`kizuna update`** se lance **depuis le projet** (dossier courant).
 - Origine du kit = ligne `kit_source: <chemin>` dans `_meta/registry/connexions.md`, **écrite
   automatiquement** par `new`/`add` au copy.
 - **Resync zéro écrasement** : seuls les fichiers du kit **manquants** sont ajoutés (racine générique —
@@ -76,8 +76,8 @@ par `'` dans les 2 notes « Prochain pas »), `bash -n` OK.
 
 ### Incident (troncation n°3)
 
-L'insertion de `update_kit`/`cmd_update` par l'edit tool a **tronqué** `assistant.sh` à la ligne 439
-(milieu de `cmd_add`). Reconstruction byte-level : `git checkout HEAD -- assistant.sh` + script `.ps1` en
+L'insertion de `update_kit`/`cmd_update` par l'edit tool a **tronqué** `kizuna.sh` à la ligne 439
+(milieu de `cmd_add`). Reconstruction byte-level : `git checkout HEAD -- kizuna.sh` + script `.ps1` en
 Temp (4 insertions par ancres, échappement apostrophe PS = `''`). Leçon : pour les grosses modifs de
 script, préférer `git checkout HEAD --` + reconstruction scriptée plutôt que l'edit tool.
 

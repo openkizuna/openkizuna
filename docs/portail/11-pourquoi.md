@@ -1,5 +1,5 @@
-L'auxiliaire est **un chantier comme les autres** : on le gère avec
-l'auxiliaire, et on le développe avec opencode (2 agents, 1 dossier — la
+L'openkizuna est **un chantier comme les autres** : on le gère avec
+l'openkizuna, et on le développe avec opencode (2 agents, 1 dossier — la
 casquette change, pas le chantier).
 
 Ce que tu constates au vol (un bug, une option manquante, une idée) remonte en

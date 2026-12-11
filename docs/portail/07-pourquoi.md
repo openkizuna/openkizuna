@@ -1,7 +1,7 @@
 Un chantier à la fois : son **état** (phase, gate, avancement) et **ce qui
 s'y fait ensuite**.
 
-L'auxiliaire est **coach, pas contrôleur** : il montre l'état et les champs
+L'openkizuna est **coach, pas contrôleur** : il montre l'état et les champs
 vides, il **demande** pour remplir — il ne présume jamais. Chaque question
 posée a une raison (un champ PM² qu'elle remplit).
 

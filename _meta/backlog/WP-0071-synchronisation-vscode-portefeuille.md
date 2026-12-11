@@ -33,7 +33,7 @@ ouverts dans VS Code**, **compare** à la liste des chantiers du
 
 ## Les 3 conditions (position 30/11 — à respecter)
 
-1. **Commande native déterministe** (`assistant sync-vscode`, PS + bash, parité) :
+1. **Commande native déterministe** (`kizuna sync-vscode`, PS + bash, parité) :
    détection + comparaison de chemins normalisés — reproductible à 100 %, **pas** une
    skill IA (règle machine : IA vs automatisation).
 2. **Surface d'écriture unique = le fichier `.code-workspace`** : la « liste des projets
@@ -59,13 +59,13 @@ Clé = **chemin normalisé** (URI `file:///c%3A/...` ↔ champ `source:` des fic
 
 | Bucket | Contenu | Proposition (toujours **proposée**) |
 |---|---|---|
-| **VS Code ∉ portefeuille** | ouvert dans VS Code, pas de fiche | « placer dans le portefeuille » → si le projet n'a pas l'assistant : **`assistant new`** (projet mince) puis la fiche — **le mode rattrapage de WP-0066**, pas un nouveau mécanisme |
+| **VS Code ∉ portefeuille** | ouvert dans VS Code, pas de fiche | « placer dans le portefeuille » → si le projet n'a pas l'assistant : **`kizuna new`** (projet mince) puis la fiche — **le mode rattrapage de WP-0066**, pas un nouveau mécanisme |
 | **portefeuille ∉ VS Code** | fiche présente, jamais ouvert | « ajouter dans VS Code » → créer/mettre à jour le `portefeuille-assistant.code-workspace` (`folders[]` = les chantiers) |
 | **intersection** | dans les deux | OK — rien à faire (confirmé dans le rapport) |
 
 ## Critères de réalisation
 
-- [ ] `assistant sync-vscode` (PS + bash) : scan des 2 sources (lecture seule) + lecture
+- [ ] `kizuna sync-vscode` (PS + bash) : scan des 2 sources (lecture seule) + lecture
       des 29 fiches + affichage des 3 buckets (comme le `menu` hors projet — WP-0039)
 - [ ] **Écriture unique** : `portefeuille-assistant/portefeuille-assistant.code-workspace`
       (création + mise à jour des `folders[]`, zéro écrasement d'un fichier existant

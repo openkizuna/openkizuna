@@ -1,4 +1,4 @@
-﻿---
+﻿﻿---
 wp_id: WP-0008
 titre: "Wizard 1/3 : proposer le dossier parent (et ancÃªtres) du kit comme racines, pas seulement les dossiers Ã  cÃ´tÃ©"
 statut: fait
@@ -16,7 +16,7 @@ mis_a_jour: 2026-11-01
 
 ## Objectif
 
-Le wizard proposait comme racines uniquement les **dossiers Ã  cÃ´tÃ© du kit**. Quand le kit est clonÃ© *dans* le dossier de projets (cas frÃ©quent : `code/github/assistant-projet-pm2`), les candidats proposÃ©s sont **les projets eux-mÃªmes** â€” pas le dossier qui les contient. L'utilisateur doit pouvoir dÃ©signer **le parent** (ex. `code/github`) par numÃ©ro.
+Le wizard proposait comme racines uniquement les **dossiers Ã  cÃ´tÃ© du kit**. Quand le kit est clonÃ© *dans* le dossier de projets (cas frÃ©quent : `code/github/openkizuna`), les candidats proposÃ©s sont **les projets eux-mÃªmes** â€” pas le dossier qui les contient. L'utilisateur doit pouvoir dÃ©signer **le parent** (ex. `code/github`) par numÃ©ro.
 
 ## CritÃ¨res de rÃ©alisation
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# assistant.sh — LANCEUR MINCE (WP-0025)
+# kizuna.sh — LANCEUR MINCE (WP-0025)
 # Le projet = la data (projet.md, 01..05, _meta). L'outillage = le bundle
 # (le repo assistant, pointé par la config). Ce script ne fait rien lui-même :
 # il localise le bundle et délègue TOUTES les commandes au moteur du bundle.
@@ -31,7 +31,8 @@ resolve_engine() {
   b="$(read_conf "$localf" "assistant_local")"
   [ -z "$b" ] && return 1
   if [ "$ref" != "latest" ] && [ -d "$b/versions" ]; then b="$b/versions/$ref"; fi
-  { [ -f "$b/assistant.sh" ] && [ -f "$b/.assistant.version" ]; } || return 1
+  # Moteur + marqueur : nouveau OU ancien nom (bundle ancien encore valide - zéro breaking 11/12).
+  { [ -f "$b/kizuna.sh" ] || [ -f "$b/assistant.sh" ]; } && { [ -f "$b/.openkizuna.version" ] || [ -f "$b/.assistant.version" ]; } || return 1
   printf '%s' "$b"
 }
 
@@ -49,4 +50,4 @@ if [ -z "$bundle" ]; then
   echo "Pas de bundle valide. Relancer :  ./bootstrap.sh"
   exit 1
 fi
-bash "$bundle/assistant.sh" "$@"
+if [ -f "$bundle/kizuna.sh" ]; then bash "$bundle/kizuna.sh" "$@"; else bash "$bundle/assistant.sh" "$@"; fi

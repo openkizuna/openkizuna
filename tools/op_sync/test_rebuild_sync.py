@@ -71,7 +71,7 @@ def build_sandbox(tmp: Path):
     for wp, (oid, onum, _d) in files.items():
         (tmp / "_meta" / "backlog" / f"{wp}-slug.md").write_text(
             WP_TPL.format(wp=wp, op_id=oid, op_num=onum), encoding="utf-8")
-    cfg = tmp / ".assistant.config"
+    cfg = tmp / ".openkizuna.config"
     cfg.write_text("openproject_url = __URL__\n"
                    "openproject_token_env = OP_API_TOKEN\n"
                    "openproject_token_file = .env\n", encoding="utf-8")
@@ -222,7 +222,7 @@ def check(name, cond, detail=""):
 
 def run(tmp, *extra):
     env = dict(os.environ)
-    env.update({"ASSISTANT_ROOT": str(tmp), "ASSISTANT_CONFIG": str(tmp / ".assistant.config"),
+    env.update({"ASSISTANT_ROOT": str(tmp), "ASSISTANT_CONFIG": str(tmp / ".openkizuna.config"),
                 "OP_URL": "http://127.0.0.1:8765", "OP_API_TOKEN": "tok-sandbox",
                 "OP_SSO_COOKIE": "c"})
     r = subprocess.run([sys.executable, str(SCRIPT), *extra], capture_output=True,

@@ -1,16 +1,16 @@
 ---
 description: Les actions à envisager AU VU DE L'ÉTAT du projet (ou du portefeuille si hors projet) — WP-0039.
-agent: assistant-projet
+agent: openkizuna-projet
 ---
 
 Donne les **actions à envisager au vu de l'état** (WP-0039) : le script natif lit l'état, l'agent l'interprète en PM² et propose LA suite.
 
-> **Source unique (WP-0016)** : la lecture d'état est déterministe → elle vit **dans le script natif** `assistant.ps1` / `assistant.sh` (commande `menu`). Cette commande l'**appelle** : l'IA ne relit pas les fichiers en parallèle, elle s'appuie sur le résultat et ajoute le raisonnement PM².
+> **Source unique (WP-0016)** : la lecture d'état est déterministe → elle vit **dans le script natif** `kizuna.ps1` / `kizuna.sh` (commande `menu`). Cette commande l'**appelle** : l'IA ne relit pas les fichiers en parallèle, elle s'appuie sur le résultat et ajoute le raisonnement PM².
 
 ## 1. Exécuter le script natif
 
-- Windows : `powershell -NoProfile -ExecutionPolicy Bypass -File .\assistant.ps1 menu`
-- macOS / Linux : `./assistant.sh menu`
+- Windows : `powershell -NoProfile -ExecutionPolicy Bypass -File .\kizuna.ps1 menu`
+- macOS / Linux : `./kizuna.sh menu`
 
 → **dans un projet** : l'état (phase, gate, avancement, `[À confirmer]`, rôles, WPs, git) + les actions proposées.
 → **hors projet** : le portefeuille (projets des racines + état du gate par projet) + les projets à pousser.

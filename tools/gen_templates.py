@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """gen_templates.py — génère les squelettes Markdown des artefacts PM² (v3.0.1).
 
-Le kit « assistant-projet-pm2 » : 1 artefact = 1 fichier .md avec
+Le kit « openkizuna » : 1 artefact = 1 fichier .md avec
   - frontmatter machine (template, phase, gate, statut, projet)
   - les sections standard du template
   - les QUESTIONS DE L'ASSISTANT (une par champ, pour le mode « entretien »)

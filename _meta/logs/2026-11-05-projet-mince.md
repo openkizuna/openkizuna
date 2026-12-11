@@ -6,27 +6,27 @@ méta-projet (PM2-01/02/03 pré-remplis en mode A, non commités).
 
 ## Ce qui a été construit
 
-- **Moteur PS réécrit** (`assistant.ps1`, 766 lignes, ASCII pur, 0 erreur parse) :
+- **Moteur PS réécrit** (`kizuna.ps1`, 766 lignes, ASCII pur, 0 erreur parse) :
   `Read-ConfLine`, `Deploy-Kit` (thin), `Deploy-Harness`, `Cmd-Sync`, `Cmd-Bootstrap`,
   `Cmd-Scan` (mince/legacy), menu + dispatch (`sync`, `update` alias, `bootstrap`).
-- **Moteur bash réécrit + testé** (`assistant.sh`, CRLF, `bash -n` OK) : même surface,
+- **Moteur bash réécrit + testé** (`kizuna.sh`, CRLF, `bash -n` OK) : même surface,
   incluant le hotfix NUL (453 NUL en fin de fichier de la version master).
-- **Bootstraps** (`tools/templates/bootstrap-assistant.ps1` 342 lignes ASCII pur /
+- **Bootstraps** (`tools/templates/bootstrap-openkizuna.ps1` 342 lignes ASCII pur /
   `.sh` `bash -n` OK) : sous-commandes `pointer` / `chercher` / `installer` / `opencode`,
   menu interactif avec état détecté (lecture seule), `Propose-Opencode` après chaque
   réussite, **annonce + confirmation avant chaque action**.
-- **Lanceurs minces** (`tools/templates/lanceur-assistant.ps1` / `.sh`, ~53 lignes) :
+- **Lanceurs minces** (`tools/templates/lanceur-openkizuna.ps1` / `.sh`, ~53 lignes) :
   localisent le bundle via la config, délèguent toutes les commandes au moteur du bundle,
   sinon lancent le bootstrap.
 - **Templates projet mince** : `gitignore-projet.md` (lignes machine, append, zéro
-  écrasement), `.assistant.version` (1.0.0), `versions/README.md` (politique de
+  écrasement), `.openkizuna.version` (1.0.0), `versions/README.md` (politique de
   versionnage : `assistant_ref: <version>` → `versions/<version>/`, rétro-compat).
 - **Docs** : README (.fr/.en/md) « bundle » + note projet mince + versionnage ·
   `docs/install.md` (tableau des commandes, scénario tiers, tests de fumée) ·
-  `docs/prise-en-main.md` (principe mince, création via `assistant new`, harness,
+  `docs/prise-en-main.md` (principe mince, création via `kizuna new`, harness,
   Obsidian) · `AGENT-projet.md` (note « Projet mince » + table de routage « dans le
-  bundle » + ligne connexion) · `.opencode/agent/assistant-projet.md` (règle 8 =
-  `assistant new` mince + bootstrap) · `referentiel-templates-PM2.md` (terminologie).
+  bundle » + ligne connexion) · `.opencode/agent/openkizuna-projet.md` (règle 8 =
+  `kizuna new` mince + bootstrap) · `referentiel-templates-PM2.md` (terminologie).
 
 ## Décisions de la session
 
@@ -39,7 +39,7 @@ méta-projet (PM2-01/02/03 pré-remplis en mode A, non commités).
   `install.sh`) ; Git Bash tolère le CRLF (vérifié empiriquement : `bash -n` + exécution
   d'un script CRLF avec if/then/fi).
 - **Recherche disque du bootstrap** : l'utilisateur indique les dossiers à chercher
-  (marqueur `.assistant.version`), pas de scan de tout le disque.
+  (marqueur `.openkizuna.version`), pas de scan de tout le disque.
 
 ## Tests sandbox (PS + bash, T1 → T7, tous verts)
 

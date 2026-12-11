@@ -40,7 +40,7 @@ skill est **mince** (protocole), le template est **plein**.
 ## Critères de réalisation
 
 - [x] **22 skills PM²** : `.opencode/skills/ap-pm2-<NN>-<slug>/SKILL.md` (bundle) — 1 par
-  artefact du référentiel ; id = `ap-` (espace réservé assistant-projet, WP-0023) + numéro
+  artefact du référentiel ; id = `ap-` (espace réservé openkizuna-projet, WP-0023) + numéro
   du code + slug du fichier template (source unique, pas de décision éditoriale par skill).
 - [x] **Générateur agnostique de méthode** : `tools/gen_skills.py` — découvre
   `methode/<M>/<lang>/` (présence d'un `referentiel*.md` = méthode/langue soutenue), lit le
@@ -98,8 +98,8 @@ skill est **mince** (protocole), le template est **plein**.
   d'un array multi-éléments `@(...)`** — le fichier source est sain (vérifié en octets),
   repro sans fichier via `-Command` ; le JSON généré devenait invalide (LF aux frontières
   de concat). **Règle moteur** : pré-calculer toute concat en état 1-ligne (variable) avant
-  de la mettre dans un array. Appliqué dans `assistant.ps1` (Deploy-Kit + Deploy-Harness)
-  et `tools/templates/bootstrap-assistant.ps1` (où la ligne `skills` manquait aussi —
+  de la mettre dans un array. Appliqué dans `kizuna.ps1` (Deploy-Kit + Deploy-Harness)
+  et `tools/templates/bootstrap-openkizuna.ps1` (où la ligne `skills` manquait aussi —
   ajoutée, parité avec le pivot). `install.ps1` L322-332 audité = pattern sûr (concat au
-  niveau statement, pas dans le littéral d'array). Parité bash : `bootstrap-assistant.sh`
+  niveau statement, pas dans le littéral d'array). Parité bash : `bootstrap-openkizuna.sh`
   aligné sur la ligne `skills`, `bash -n` OK.

@@ -12,7 +12,7 @@
 > (**« Portail de réservation de salles »**), l'agent crée le projet **en mode interactif** —
 > la preuve vivante du kit (lien WP-0002). À traiter en session (Track A).
 >
-> **Sources de vérité** : le moteur (`assistant.ps1` / `assistant.sh`), le protocole
+> **Sources de vérité** : le moteur (`kizuna.ps1` / `kizuna.sh`), le protocole
 > (`AGENT-projet.md`), `projet.md` template, le référentiel des templates
 > (`methode/PM2/fr/referentiel-templates-PM2.md`) — cette section les résume, elle ne les
 > remplace pas. Rien d'inventé : tout ce qui n'est pas implémenté est marqué `[À confirmer]` + WP.
@@ -26,11 +26,11 @@ cette vue est-elle suffisante pour démarrer, ou le modèle « portefeuille » (
 attributs, flag « assisté ») est-il nécessaire dès le setup ?
 
 ### La setup
-1. Prérequis : **plusieurs projets** créés (`assistant new A`, `new B`, `new C` …) dans une racine.
-2. **Hors projet**, à la racine du bundle : `assistant menu` → la **vue portefeuille** : tous les
+1. Prérequis : **plusieurs projets** créés (`kizuna new A`, `new B`, `new C` …) dans une racine.
+2. **Hors projet**, à la racine du bundle : `kizuna menu` → la **vue portefeuille** : tous les
    projets des racines + l'état du gate de chacun + les projets « à pousser » (gate non vert).
-3. `assistant statut <nom>` par projet → la vue détaillée (phase + gate + avancement).
-4. `assistant scan` → le classement des 3 buckets (assistés · pourraient · sans signal) =
+3. `kizuna statut <nom>` par projet → la vue détaillée (phase + gate + avancement).
+4. `kizuna scan` → le classement des 3 buckets (assistés · pourraient · sans signal) =
    l'inventaire du portefeuille.
 5. (Quand existera) la commande « ajouter un projet au portefeuille » (WP-0036) : existant via
    scan **ou** création avec choix de racine.
@@ -58,9 +58,9 @@ sans surcharge, et l'anti-surcharge (§4 de `projet.md` : « envisagé / utilis�
 explicite (1 personne = les 4 rôles piliers) est-elle un frein ?
 
 ### La setup
-1. `assistant new Mon-Facile` → le projet mince (vérifié en sandbox : 13 éléments — `projet.md`
+1. `kizuna new Mon-Facile` → le projet mince (vérifié en sandbox : 13 éléments — `projet.md`
    + `01..05` vides + `_meta` neuf + lanceur + bootstrap).
-2. `cd Mon-Facile` + `opencode` (ou `assistant commence Mon-Facile`) → l'agent annonce
+2. `cd Mon-Facile` + `opencode` (ou `kizuna commence Mon-Facile`) → l'agent annonce
    **Lancement + gate RfP** et propose le premier artefact dû (PM2-01).
 3. **Les 4 rôles piliers** : tous sur 1 personne (sponsor · bm · cp · moe = toi) — à inscrire
    dans le frontmatter (`sponsor`, `bm`, `cp`, `moe`) + la table §2 de `projet.md`.
@@ -91,7 +91,7 @@ le « livrable » est une **décision**, pas un objet livré. À confirmer : la 
 PM2-33 (rapport de fin) tiennent-elles un verdict « no-go » ?
 
 ### La setup
-1. `assistant new POC-<objet>` → phase Lancement.
+1. `kizuna new POC-<objet>` → phase Lancement.
 2. **Le PM2-02 (cas d'usage) porte la question du POC** : l'objectif = **répondre à une
    question** (la preuve de faisabilité), le résultat attendu = le **go / no-go** — c'est là
    que l'essence du POC s'inscrit.
@@ -121,7 +121,7 @@ des plans de gestion** (ni trop, ni trop peu). À confirmer : le rythme d'entret
 et l'écoute passive (mode C) tiennent-ils une équipe de 3 à 12 sans s'essouffler ?
 
 ### La setup
-1. `assistant new Mon-Projet` → Lancement.
+1. `kizuna new Mon-Projet` → Lancement.
 2. **Rôles** : les 4 piliers (sponsor · bm · cp · moe) + recommandés (CM · SPO · QAM) —
    frontmatter + table §2.
 3. **Lancement** : PM2-01 (demande) → PM2-02 (cas d'usage, le cas d'école du mode B) →
@@ -155,7 +155,7 @@ livrables) portent-ils la sous-traitance, ou le périmètre « 1 projet = 1 fold
 étroit (→ voir #7 programme) ?
 
 ### La setup
-1. `assistant new Mon-Gros-Projet` → Lancement, puis PM2-01/02/03 complets.
+1. `kizuna new Mon-Gros-Projet` → Lancement, puis PM2-01/02/03 complets.
 2. **Rôles** : les 4 piliers + MOE/fournisseur **nommément** (la sous-traitance impose le 4ᵉ
    rôle réel) + CM/SPO/QAM.
 3. **Planification — le plein** : PM2-04 · 05 · 06 (plan de travail : **1 livrable = une
@@ -186,9 +186,9 @@ infirmer probable : **aucun objet « programme » n'existe dans le kit** — le 
 qu'un tracé (WP-0028) et la méthode PgM² est absente de `methode/`.
 
 ### La setup
-1. **Les projets** : `assistant new Projet-A`, `new Projet-B`, `new Projet-C` (même racine,
+1. **Les projets** : `kizuna new Projet-A`, `new Projet-B`, `new Projet-C` (même racine,
    ou racines distinctes).
-2. **La vue d'ensemble** : `assistant menu` **hors projet** (la vue portefeuille, WP-0039) =
+2. **La vue d'ensemble** : `kizuna menu` **hors projet** (la vue portefeuille, WP-0039) =
    l'agrégat brut — phases + gates de tous les projets. C'est le seul « niveau au-dessus »
    dispo aujourd'hui.
 3. **Le lien commun** (contournement, à la main en mode A) : un document `programme.md` à la
@@ -219,7 +219,7 @@ l'édition du frontmatter (mode A) + l'agent reprend la main sur la phase couran
 **phases sautées sont signalées** (WP-0022) — pas d'illusion de conformité.
 
 ### La setup
-1. `assistant new Mon-Projet-En-Cours` (ou `assistant add <dossier>` sur un dossier existant).
+1. `kizuna new Mon-Projet-En-Cours` (ou `kizuna add <dossier>` sur un dossier existant).
 2. **L'entrée en phase (mode A — toi, à la main)** : dans le frontmatter de `projet.md`,
    `phase: <phase courante réelle>` + `gate_suivant: <gate>` ; dans la table §3 (« État de la
    phase »), les lignes des phases passées avec leur **véracité** (check ☑ seulement si le
@@ -227,7 +227,7 @@ l'édition du frontmatter (mode A) + l'agent reprend la main sur la phase couran
    - Déjà en **Planification** : `phase: Planification`, `gate_suivant: RfE`.
    - Déjà en **Exécution** : `phase: Exécution`, `gate_suivant: RfC`.
    - Déjà en **Clôturé** : `phase: Clôture` (ou le terminus), `gate_suivant: cloturé`.
-3. **Vérification** : `assistant statut` → la phase courante + **`Sautees : …`** si les gates
+3. **Vérification** : `kizuna statut` → la phase courante + **`Sautees : …`** si les gates
    antérieurs ne sont pas verts.
 4. **L'agent reprend** : `cd <projet>` + `opencode` → l'annonce de phase du protocole
    (`AGENT-projet.md` §3.3) part de la phase réelle, pas de Lancement ; le prochain artefact
@@ -262,7 +262,7 @@ RfC) est aujourd'hui **forcé** dans un moule projet — et ce forçage doit êt
 silencieux.
 
 ### La setup
-1. `assistant new Mon-Service` → un « projet » PM2 standard (Lancement, RfP…).
+1. `kizuna new Mon-Service` → un « projet » PM2 standard (Lancement, RfP…).
 2. **Forçage assumé (mode A)** : adapter `projet.md` à la main — la section §3 (État de la
    phase) ne colle pas (un service n'a pas de clôture RfC) ; le frontmatter porte le nom mais
    pas la nature. `[À confirmer]` : c'est précisément ce qu'on observe dans l'expérimentation.

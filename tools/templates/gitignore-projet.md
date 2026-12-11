@@ -13,7 +13,12 @@ __pycache__/
 
 # État local machine — ne part jamais sur la forge (WP-0025)
 # La connexion à l'assistant : la partie machine est gitignorée, la partie partagée (connexions.md) voyage.
+# Les 3 noms neufs (écrits par le kit) + les 3 noms legacy 11/12 (machines existantes, zéro breaking).
 _meta/registry/connexions.local.md
+.openkizuna.config
+openkizuna.config
+openkizuna.config.md
+.openkizuna-projet.env
 .assistant.config
 assistant.config
 assistant.config.md

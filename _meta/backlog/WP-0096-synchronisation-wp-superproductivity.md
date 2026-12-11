@@ -10,7 +10,7 @@ sp_id: ""
 op_id: ""
 source: "session du 06/12/2026 — verbatim utilisateur : « track plugin superproductivity — l'idée c'est de pouvoir lier les md du backlog local avec SuperProductivity ; ces fichiers deviennent des fichiers de travail et d'échange ; tous les tickets existent ici en md, et selon les usages certains (par défaut tous) sont synchronisés avec les outils des participants : OpenProject, Jira, Planner, SuperProductivity, Github issues, Gitlab issues, … ; ici on ne s'occupe que de SuperProductivity » — cadré après la décision architecture 06/12 (WP-0077 parent du track)"
 créé: 2026-12-06
-mis_a_jour: "2026-12-06 — tracé (après la décision architecture 06/12 ; le 0095 a été pris en parallèle par la session OpenProject — même incident que 0076→0080)"
+mis_a_jour: "2026-12-11 — **amendé (brique 2, WP-0111, GO 11/12)** : **`sp_sync` naît directement dans son propre repo sur la forge** — plus de `tools/sp_sync/` dans le bundle (le bundle ne garde zéro connecteur : contrat + dispatcher + slots seulement) ; l'exécution suit la **migration d'`op_sync`** (WP-0111) qui établit le pattern ; **2026-12-06 — tracé (après la décision architecture 06/12 ; le 0095 a été pris en parallèle par la session OpenProject — même incident que 0076→0080)"
 ---
 
 # WP-0096 — Connecteur SuperProductivity (le 2ᵉ cas réel)
@@ -20,10 +20,11 @@ mis_a_jour: "2026-12-06 — tracé (après la décision architecture 06/12 ; le 
 Brancher les **WPs** du chantier (`_meta/backlog/`, 1 fichier = 1 WP) sur
 **SuperProductivity** (1 WP = 1 tâche, tag `pm2`, `sp_id` en frontmatter) —
 **d'après le contrat de connecteur** (WP-0077 : les 5 commandes, le rituel, les
-garanties d'intégrité, la config 2 couches). Outil isolé `tools/sp_sync/`
-(stdlib uniquement). **Rôle du track** : le **2ᵉ cas réel** — après lui, la
-bibliothèque de dev est **extraite par diff** (`op_sync` + `sp_sync`), pas par
-conception.
+garanties d'intégrité, la config 2 couches). **Amendé 11/12 (WP-0111)** : l'outil
+naît **directement dans son propre repo sur la forge** (1 outil = 1 plugin = 1 repo —
+plus de `tools/sp_sync/` dans le bundle ; stdlib uniquement inchangé). **Rôle du
+track** : le **2ᵉ cas réel** — après lui, la bibliothèque de dev est **extraite par
+diff** (`op_sync` + `sp_sync`), pas par conception.
 
 ## Critères de réalisation
 
@@ -67,7 +68,7 @@ conception.
       projet SP dédié (créé dans l'UI) + `sp_project` rempli dans
       `_meta/fiche.md` + `connexions.md`.
 - [ ] **Skill opencode** `ap-sp-sync` (`.opencode/skills/`) — confort par-dessus la
-      commande native (règle N-002 : le déterministe = `assistant sync sp`, la
+      commande native (règle N-002 : le déterministe = `kizuna sync sp`, la
       skill n'est pas la seule voie).
 - [ ] **Après ce WP** (déclencheur) : **extraction de la bibliothèque de dev par
       diff** des 2 implémentations réelles (critère de WP-0077).
@@ -82,4 +83,4 @@ conception.
   `_meta/registry/connexions.md` (recette SP : API locale 127.0.0.1:3876, port
   variable, `POST /projects`/`/tags` inexistants, 30 tâches Inbox).
 - **Hors périmètre ici** : les autres connecteurs (Jira/Planner/GitHub/GitLab —
-  WP-0077) · le dispatcher `assistant sync <outil>` (WP-0077).
+  WP-0077) · le dispatcher `kizuna sync <outil>` (WP-0077).

@@ -47,7 +47,7 @@ methode/
 | Move (17/11, `git mv`) | Reste à la racine (et pourquoi) |
 |---|---|
 | `01 Lancement`…`05 Cloture` → `methode/PM2/fr/` | `AGENT-projet.md` — l'`opencode.json` de **chaque projet** le pointe par **chemin absolu** (le déplacer = casser tous les projets) ; c'est la note de routage, transversale aux méthodes |
-| `checklists/` → `methode/PM2/fr/checklists/` | `projet.md` (manifeste du projet assistant) · `_meta/` (inception) · `assistant.ps1/sh` + `install.*` (moteur) · `tools/` (lanceurs, templates génériques, fiche-projet) · `docs/` (mode d'emploi du kit) · `.opencode/` (harness) · `versions/` |
+| `checklists/` → `methode/PM2/fr/checklists/` | `projet.md` (manifeste du projet assistant) · `_meta/` (inception) · `kizuna.ps1/sh` + `install.*` (moteur) · `tools/` (lanceurs, templates génériques, fiche-projet) · `docs/` (mode d'emploi du kit) · `.opencode/` (harness) · `versions/` |
 
 **Non touché** : les projets (minces) existants — leurs `01..05` restent **à la racine du projet**
 (c'est leur data) ; `new`/`add` créent ces dossiers **à la racine du projet** à partir des noms
@@ -59,7 +59,7 @@ lus dans `methode/PM2/fr/` (source unique des noms de phases).
 - [x] Références relatives dans les templates PM2-xx : `checklists/gate-*` → `../checklists/gate-*` (sœurs de dossier)
 - [x] Moteur PS : `Deploy-Kit` lit les noms de phases dans `methode/PM2/fr/` (+ `menu` scanne les `0*` de la racine ET de `methode/`)
 - [x] Moteur bash : parité
-- [x] Références mises à jour : `AGENT-projet.md` (table de routage), `fiche.md`, `docs/prise-en-main.md`, `.opencode/command/ap-statut-projet.md`, `.opencode/agent/assistant-projet.md`, `README.fr.md` / `README.en.md` (arbre), `docs/install.md`
+- [x] Références mises à jour : `AGENT-projet.md` (table de routage), `fiche.md`, `docs/prise-en-main.md`, `.opencode/command/ap-statut-projet.md`, `.opencode/agent/openkizuna-projet.md`, `README.fr.md` / `README.en.md` (arbre), `docs/install.md`
 - [x] Test : `new` (sandbox) → les dossiers de phase du projet neuf sont bien ceux de `methode/PM2/fr/` ; `statut`/`menu` verts sur le kit (artefacts sous `methode/PM2/fr/0*`)
 - [x] `decisions.md` : 1 ligne (arborescence multi-méthodes)
 

@@ -36,7 +36,7 @@ propriétés à reprendre et leurs clés frontmatter (préfixe `op_`).
       (`/projects/<id>/custom_fields` + le type de ticket) et **affiche** les champs
       marqués **requis** (« mandatory ») — il ne devine pas ; la 1ʳᵉ passe sur
       `projet.example.org` montre honnêtement ce qui existe, **avant** toute écriture.
-- [ ] **Config locale** (`.assistant.config` ou fichier dédié, gitignoré) :
+- [ ] **Config locale** (`.openkizuna.config` ou fichier dédié, gitignoré) :
       mapping **type de ticket OP → propriétés → clés du frontmatter**
       (ex. `Tâche → {priorite: op_priorite, date_limite: op_date_limite}`).
 - [ ] **Commande `op_sync properties [--dry-run]`** : écrit les champs `op_*` dans

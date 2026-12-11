@@ -22,6 +22,11 @@ __pycache__/
 # État local machine + secrets — générés par install.ps1 / install.sh (WP-0017).
 # Contiennent les chemins/instances/SECRETS de la MACHINE de l'utilisateur (jamais de données entreprise).
 # Comme un .env : restent locaux, ne partent pas sur la forge.
+# Les 3 noms neufs (écrits par le kit) + les 3 noms legacy 11/12 (machines existantes, zéro breaking).
+.openkizuna.config
+openkizuna.config
+openkizuna.config.md
+.openkizuna-projet.env
 .assistant.config
 assistant.config
 assistant.config.md

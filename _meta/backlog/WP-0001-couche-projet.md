@@ -32,7 +32,7 @@ Donner au repo sa couche de développement de lui-même : fiche projet PM² du r
 - [x] `_projet/backlog/README.md` : format des WPs défini (frontmatter universel + corps)
 - [x] 1 WP d'exemple rempli (`WP-0001`, celui-ci)
 - [x] `_projet/logs/`, `_projet/report/`, `_projet/registry/` créés avec un README d'intention
-- [x] Routing mis à jour : `README.md`, `AGENT-projet.md`, agent `assistant-projet`, commande `/statut`
+- [x] Routing mis à jour : `README.md`, `AGENT-projet.md`, agent `openkizuna-projet`, commande `/statut`
 
 ## Notes
 

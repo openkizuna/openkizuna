@@ -25,7 +25,7 @@ description: "Synchronise les WPs du chantier (_meta/backlog/, 1 fichier = 1 WP)
 2. **Toujours `verify` d'abord** (lecture seule) :
    `python tools/op_sync/op_sync.py verify` — si échec : **ne pas deviner** ;
    proposer la **connexion manuelle** (`tools/op_sync/README.md` §2 : token,
-   `.assistant-projet.env`, `.assistant.config`, `op_id`) — c'est une action
+   `.openkizuna-projet.env`, `.openkizuna.config`, `op_id`) — c'est une action
    **humaine** (créer le token, coller le cookie SSO) ; l'IA prépare les valeurs,
    l'humain valide/colle.
 3. **`plan` avant toute écriture** : montrer **ce qui sera créé** (liste) et
@@ -108,5 +108,5 @@ description: "Synchronise les WPs du chantier (_meta/backlog/, 1 fichier = 1 WP)
 
 L'outil est **isolé par conception** (`tools/op_sync/` ne référence rien en dehors)
 — le passage en plugin = copier `tools/op_sync/` + ce skill et adapter les 3
-sources de config (`.assistant.config` / `.assistant-projet.env` / `_meta/`).
+sources de config (`.openkizuna.config` / `.openkizuna-projet.env` / `_meta/`).
 Voir `tools/op_sync/README.md` §5.

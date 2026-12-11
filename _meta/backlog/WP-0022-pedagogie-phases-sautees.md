@@ -46,9 +46,9 @@ de route — on avance par inertié, pas par maîtrise.
 
 ## Périmètre
 
-- [x] `assistant.ps1` : bloc « Sautees » dans `Cmd-Statut` (1 passe sur la table, pattern
+- [x] `kizuna.ps1` : bloc « Sautees » dans `Cmd-Statut` (1 passe sur la table, pattern
       `$in3 -match '^## 3\.' -continue`) + lignes pédagogiques `new`/`add` + ligne menu
-- [x] `assistant.sh` : idem (`awk` sur la section 3 + `case` gate ☑/✅/—)
+- [x] `kizuna.sh` : idem (`awk` sur la section 3 + `case` gate ☑/✅/—)
 - [x] Code mort retiré : `phase_welcome` (bash) — la pédagogie est inline dans new/add
 - [x] Tests sandbox PS (7 cas) + bash (7 cas) : vert — `Sautees : Lancement, Planification`
       quand `phase: Exécution` sans clôture

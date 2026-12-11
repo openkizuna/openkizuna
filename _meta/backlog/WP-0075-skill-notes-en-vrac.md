@@ -55,7 +55,7 @@ re-découvrir les règles à chaque session.
       kit global** → élargir ce skill ou WP séparé ? `[À confirmer]`
 - [ ] **Validation utilisateur** : lecture du skill + 1 passe de traitement réelle
       avec (la passe 02/12 a été faite **à la main**, protocole respecté).
-- [ ] **Commande native** : le mécanique du dispatch dans `assistant.ps1`/`.sh` —
+- [ ] **Commande native** : le mécanique du dispatch dans `kizuna.ps1`/`.sh` —
       ou explicitement laissé à l'IA `[À trancher]`.
 
 ## Notes

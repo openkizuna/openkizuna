@@ -1,4 +1,4 @@
-# Philosophie & valeurs — assistant-méthode
+# Philosophie & valeurs — openkizuna
 
 > **Audience** : tous (contributeurs, utilisateurs, décideurs).
 > **Statut** : brouillon — contenu déduit des principes déjà écrits dans le kit (README, `docs/du-resilient-rudimentaire-au-confort.md`, `AGENT-projet.md`) · **`[À confirmer]`** à chaque valeur / anti-objectif.
@@ -54,7 +54,7 @@ Pour commencer : « **le portefeuille local comme 1ʳᵉ action** »
 | Souverain | Plusieurs **racines de projets** (`code/github/`, `code/gitlab/`, …) — pas de monolithe. Le scan travaille sur les racines déclarées, sans rien réorganiser. |
 | Universel | `methode/<M>/<lang>/` — PM², PfM², ITIL4, GIH, Doc, … : chaque méthode est un **dossier**, la présence = activation. |
 | Interopérable | `tools/op_sync/` (WP-0074) : 1 WP = 1 work package OpenProject, sans suppression côté OP. Les frontmatters `op_id`/`sp_id` portent l'ancrage. |
-| Sans IA quand c'est faisable sans | `assistant.ps1`/`assistant.sh` : `scan`, `statut`, `menu`, `new`, `add`, `sync`, `bootstrap`, `commence` — **zéro IA**. |
+| Sans IA quand c'est faisable sans | `kizuna.ps1`/`kizuna.sh` : `scan`, `statut`, `menu`, `new`, `add`, `sync`, `bootstrap`, `commence` — **zéro IA**. |
 | Ne jamais écraser | Le `add` sur un projet existant n'écrase aucun fichier. Le `sync` propose, n'impose pas. Le dispatch des notes en vrac n'écrase pas le journal (append + liens). |
 | Demander c'est éduquer | Chaque template PM² a sa section « Questions de l'assistant » — le skill `ap-pm2-*` la pose à l'utilisateur, pas un bloc d'interrogatoire. |
 

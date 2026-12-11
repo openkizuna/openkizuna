@@ -30,7 +30,7 @@ tout le reste est sacré (règle du backlog).
 ### 2.2 Placer le secret (jamais dans git)
 
 Le token vit dans un **fichier local gitignored** — le kit utilise déjà
-`.assistant-projet.env` (voir `.gitignore`). Y écrire 1 ligne :
+`.openkizuna-projet.env` (voir `.gitignore`). Y écrire 1 ligne :
 
 ```
 OP_API_TOKEN=opapi-……
@@ -38,13 +38,13 @@ OP_API_TOKEN=opapi-……
 
 ### 2.3 Déclarer l'instance (config machine)
 
-Dans `.assistant.config` (racine du kit/projet — local, gitignored, généré par `install`):
+Dans `.openkizuna.config` (racine du kit/projet — local, gitignored, généré par `install`):
 
 ```
 openproject = oui
 openproject_url = https://projet.example.org
 openproject_token_env = OP_API_TOKEN
-openproject_token_file = .assistant-projet.env
+openproject_token_file = .openkizuna-projet.env
 # optionnel — si l'instance passe par une passerelle SSO/BIG-IP (cookie de session
 # navigateur à recoller quand il expire) :
 openproject_cookie_env = OP_SSO_COOKIE
@@ -74,7 +74,7 @@ Sinon : le passer en argument `--project 1234` (utile pour un essai sans toucher
 ## 3. Utilisation
 
 Le script **monte depuis le dossier courant** pour trouver la racine du chantier
-(1ʳᵉ racine porteuse de `projet.md` / `_meta/` / `.assistant.config`) — il peut donc
+(1ʳᵉ racine porteuse de `projet.md` / `_meta/` / `.openkizuna.config`) — il peut donc
 s'exécuter n'importe où dans le chantier, ou sur un chantier précis via
 `--root <dossier>` (ou env `ASSISTANT_ROOT`). Depuis le bundle, le chantier sync =
 le kit lui-même.
@@ -234,7 +234,7 @@ Si la session SSO meurt en **quelques minutes** (page de logout mise en cache,
 demande** — le prompt du terminal est le moment du burst (zéro latence fichier) :
 
 ```powershell
-cd C:\Users\<user>\SynologyDrive\code\github\assistant-projet-pm2
+cd C:\Users\<user>\SynologyDrive\code\github\openkizuna
 # cookie VIDE dans le fichier de secrets -> l'outil le demande au terminal :
 python tools/op_sync/op_sync.py sync
 #   Cookie SSO vide dans le fichier de secrets.
@@ -242,7 +242,7 @@ python tools/op_sync/op_sync.py sync
 #   OP_SSO_COOKIE > <coller ici, dans la minute>
 ```
 
-- **Mémoire du cookie = le fichier de secrets** (`.assistant-projet.env`,
+- **Mémoire du cookie = le fichier de secrets** (`.openkizuna-projet.env`,
   `OP_SSO_COOKIE=`) : le cookie **a réussi une passe** → il est **mémorisé** dans
   le fichier ; la prochaine passe l'utilise sans demander. Le prompt ne se pose
   que si le cookie est **vide** ou **mort** (la passerelle a refusé la session).
@@ -272,6 +272,6 @@ python tools/op_sync/op_sync.py sync
 L'isolation est volontaire : `tools/op_sync/` ne référence **rien** en dehors de lui
 (à part la lecture des fichiers de config du chantier — convention du kit). Pour en
 faire un plugin : copier le dossier + le skill `ap-op-sync`, adapter les 3 chemins de
-config (`.assistant.config` / `.assistant-projet.env` / `_meta/`) vers la config du
+config (`.openkizuna.config` / `.openkizuna-projet.env` / `_meta/`) vers la config du
 plugin. La surface d'écriture unique est déjà bornée (`op_id` + `mis_a_jour` +
 `connexions.md`), ce qui rend le découpe propre.

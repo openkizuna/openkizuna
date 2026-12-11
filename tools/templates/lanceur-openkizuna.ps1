@@ -1,4 +1,4 @@
-# assistant.ps1 - LANCEUR MINCE (WP-0025)
+# kizuna.ps1 - LANCEUR MINCE (WP-0025)
 # Le projet = la data (projet.md, 01..05, _meta). L'outillage = le bundle
 # (le repo assistant, pointe par la config). Ce script ne fait rien lui-meme :
 # il localise le bundle et delgue TOUTES les commandes au moteur du bundle.
@@ -31,7 +31,10 @@ function Resolve-Engine([string]$localFile) {
   $b = Read-ConfLine $localFile "assistant_local"
   if ([string]::IsNullOrWhiteSpace($b)) { return $null }
   if ($ref -ne "latest" -and (Test-Path (Join-Path $b "versions"))) { $b = Join-Path $b "versions/$ref" }
-  if ((Test-Path (Join-Path $b "assistant.ps1")) -and (Test-Path (Join-Path $b ".assistant.version"))) { return $b }
+  # Moteur + marqueur : nouveau OU ancien nom (bundle ancien encore valide - zéro breaking 11/12).
+  $eng = (Test-Path (Join-Path $b "kizuna.ps1")) -or (Test-Path (Join-Path $b "assistant.ps1"))
+  $mar = (Test-Path (Join-Path $b ".openkizuna.version")) -or (Test-Path (Join-Path $b ".assistant.version"))
+  if ($eng -and $mar) { return $b }
   return $null
 }
 
@@ -50,4 +53,6 @@ if ($null -eq $bundle) {
   Write-Host "Pas de bundle valide. Relancer :  .\bootstrap.ps1"
   return
 }
-& (Join-Path $bundle "assistant.ps1") @args
+$engBin = "kizuna.ps1"
+if (-not (Test-Path (Join-Path $bundle "kizuna.ps1"))) { $engBin = "assistant.ps1" }   # bundle ancien
+& (Join-Path $bundle $engBin) @args

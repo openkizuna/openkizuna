@@ -86,7 +86,7 @@ Le nom devient fiable pour trier : date · clé · statut · slug — sans ouvri
 - **Le « 30 notes »** de N-035 : le dossier a grossi depuis (N-033 → N-040) — **compter au
   moment de l'exécution**, pas en dur ici.
 - **Automatisation** : le geste est déterministe (recensement + renommage + réparation des
-  liens) → **commande native** si possible (`assistant.ps1` / script `tools/`) ; sinon
+  liens) → **commande native** si possible (`kizuna.ps1` / script `tools/`) ; sinon
   exécution scriptée à la main en respectant le protocole (zéro écrasement). Signalé :
   c'est un bon candidat à la toolbox second-cerveau.
 - **Dépendances** : aucune (WP-0098/WP-0101 ne touchent pas ces fichiers).

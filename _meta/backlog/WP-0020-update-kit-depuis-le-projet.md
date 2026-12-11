@@ -27,16 +27,16 @@ op_id_num: "487895"
 Le kit évolue (nouveaux templates, nouvelles commandes, corrections). Un projet créé par `new`/`add`
 garde une **photographie** du kit au moment de la copie. Aujourd'hui, pour bénéficier des nouveautés,
 il faudrait revenir dans le repo du kit — ce qui contredit le principe posé le 03/11 : **le projet est
-autonome** (il porte déjà ses scripts `assistant.ps1`/`.sh`).
+autonome** (il porte déjà ses scripts `kizuna.ps1`/`.sh`).
 
 ## Décision
 
-**`assistant update`** se lance **depuis le projet** (dossier courant) :
+**`kizuna update`** se lance **depuis le projet** (dossier courant) :
 1. **Origine du kit** = la ligne `kit_source: <chemin>` dans `_meta/registry/connexions.md`, **écrite
    automatiquement** par `new`/`add` au moment du copy (le projet sait d'où vient son kit).
 2. **Resync zéro écrasement** : seuls les fichiers du kit **manquants** dans le projet sont ajoutés —
    - fichiers racine : `AGENT-projet.md`, `referentiel-templates-PM2.md`, `opencode.json`,
-     `assistant.ps1`, `assistant.sh` (**jamais `.gitignore`** = data du projet) ;
+     `kizuna.ps1`, `kizuna.sh` (**jamais `.gitignore`** = data du projet) ;
    - dossiers `0*` / `checklists` / `docs` / `tools` : les fichiers manquants, **recursif**
      (un dossier existant est complété, jamais touché dans son contenu) ;
    - `.opencode/agent` + `.opencode/command` : les fichiers manquants, recursif.
@@ -51,8 +51,8 @@ en main (c'est la data du projet), soit en recréant le projet.
 
 ## Périmètre
 
-- [x] `assistant.ps1` : `Update-Kit` + `Cmd-Update` + dispatch `^update$` + menu + `kit_source` écrit par `Copy-Kit`
-- [x] `assistant.sh` : `update_kit` + `cmd_update` + dispatch + menu + `kit_source` écrit par `copy_kit`
+- [x] `kizuna.ps1` : `Update-Kit` + `Cmd-Update` + dispatch `^update$` + menu + `kit_source` écrit par `Copy-Kit`
+- [x] `kizuna.sh` : `update_kit` + `cmd_update` + dispatch + menu + `kit_source` écrit par `copy_kit`
 - [x] Tests sandbox PS + bash : `new` → modification du kit → `update` (ajout sans écrasement) → 2ᵉ run « déjà à jour »
       + 3 cas d'erreur (pas un projet / pas de kit_source / kit invalide)
 - [x] `decisions.md` : 1 ligne
@@ -62,7 +62,7 @@ en main (c'est la data du projet), soit en recréant le projet.
 
 - Les projets créés **avant** ce WP (ex. `projet-personnel-13`) n'ont pas de `kit_source` : il faut ré-`add`
   (idempotent, zéro écrasement) — ou ajouter la ligne manuellement dans leur `_meta/registry/connexions.md`.
-- Bug de reconstrution documenté : l'insertion par l'edit tool a **tronqué** `assistant.sh` (3ᵉ occurrence
+- Bug de reconstrution documenté : l'insertion par l'edit tool a **tronqué** `kizuna.sh` (3ᵉ occurrence
   de troncature) → reconstruction byte-level depuis `git checkout HEAD --` (script `.ps1` en Temp,
   échappement apostrophe PS = `''`).
 

@@ -40,7 +40,7 @@ c'est à l'assistant de décider ce que ça signifie pour le projet.
 | **2** | Je **prémâche le travail du sponsor** pour la **demande au bon portefeuille** | RfP — demande de lancement (PM2-01) | Pré-machage = artefacts prêts avant d'aller voir le sponsor |
 | **3** | On obtient **l'OK** ; le sponsor a donné le **nom du fournisseur** | RfP — validation | Inscription avec source ; fournisseur ≠ gestionnaire |
 | **4** | Le fournisseur a donné un **PM** — *« oh c'est vous »* | RfP — rôles identifiés | Les 4 rôles piliers remplis |
-| **5** | On passe en **initialisation selon PM²** — `assistant new` + remplissage des documents | 01 Lancement | **Les cartes open-world ici** (ci-dessous) |
+| **5** | On passe en **initialisation selon PM²** — `kizuna new` + remplissage des documents | 01 Lancement | **Les cartes open-world ici** (ci-dessous) |
 | **6** | On a un **copil**, on prépare les documents (PM2-01/02/03) → **gate RfP** | 01 Lancement → RfP | Checklist PM2-27 ; les `[À confirmer]` tombent |
 | **7** | On est **OK pour la planification** → on repart dans les **documents à remplir** (PM2-04…) → **gate RfE** | 02 Planification | Le même mécanisme, à l'échelle de la phase |
 | **8** | **Prêt pour l'exécution** → on **relance tous les documents** (PV, rapports d'état) → **gate RfC** | 03 Exécution → 04 Suivi-Contrôle | Le kit suit, ne pilote pas |
@@ -100,7 +100,7 @@ Les 4 rôles piliers sont identifiés → **l'initialisation PM² est possible**
 
 ## Actes 5–6 — Lancement : les cartes open-world
 
-L'initialisation selon PM² = `assistant new` (démontré en direct) + le remplissage des
+L'initialisation selon PM² = `kizuna new` (démontré en direct) + le remplissage des
 documents (PM2-01/02/03) en entretien — c'est ici que les **cartes** s'insèrent,
 chaque carte = un événement qui arrive pendant le remplissage :
 
@@ -246,5 +246,5 @@ sur la couleur des tablettes devant les salles. 😄)
 - **Actes 0–1 (amont)** — tranché 27/11 (journal 007) : **super important dans le
   kit** → **WP-0061** (mode amont : collecte → tri → pitch). La démo les joue donc,
   mais le mode doit exister dans le kit d'abord (ou la démo le simule — à trancher).
-- **Acte 5 (`assistant new`)** — tranché 27/11 (journal 008) : **l'agent déclenche
+- **Acte 5 (`kizuna new`)** — tranché 27/11 (journal 008) : **l'agent déclenche
   `new` lui-même** → **WP-0060** (annonce + confirmation, anti-écrasement).

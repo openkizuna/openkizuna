@@ -1,6 +1,6 @@
 ---
 wp_id: WP-0070
-titre: "Demande d'initialisation de la portée de votre organisation (assistant-méthode-organisation) au portefeuille de votre organisation « technos »"
+titre: "Demande d'initialisation de la portée de votre organisation (openkizuna-organisation) au portefeuille de votre organisation « technos »"
 type: livrable
 statut: a-faire
 priorite: haute
@@ -26,7 +26,7 @@ op_id_num: "487944"
 ## Objectif
 
 Préparer (et envoyer) la **demande d'initialisation** de la **Portée 2**
-(`assistant-projet-pm2-organisation` → « assistant-méthode-organisation ») auprès du
+(`openkizuna-organisation` → « openkizuna-organisation ») auprès du
 **portefeuille « technos »** de votre organisation : l'entrée dans l'arbitrage
 portefeuille de votre organisation (fiche + BC validé — la mécanique 26/11 : la fiche fait
 entrer le projet dans le portefeuille, le BC justifie l'investissement).

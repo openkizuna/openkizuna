@@ -70,9 +70,9 @@ ref="$(read_conf "$shared" assistant_ref)"
 [ -z "$ref" ] && ref="latest"
 local_path="$(read_conf "$localf" assistant_local)"
 
-# Un bundle valide = un dossier avec assistant.sh (ou .ps1) + le marqueur .assistant.version.
+# Un bundle valide = un dossier avec kizuna.sh (ou .ps1) + le marqueur .openkizuna.version.
 bundle_valid() { # bundle_valid <chemin>
-  [ -n "${1:-}" ] && { [ -f "$1/assistant.sh" ] || [ -f "$1/assistant.ps1" ]; } && [ -f "$1/.assistant.version" ]
+  [ -n "${1:-}" ] && { [ -f "$1/kizuna.sh" ] || [ -f "$1/kizuna.ps1" ] || [ -f "$1/assistant.sh" ] || [ -f "$1/assistant.ps1" ]; } && { [ -f "$1/.openkizuna.version" ] || [ -f "$1/.assistant.version" ]; }
 }
 
 # Resout le moteur effectif (racine du bundle, ou versions/<ref> si assistant_ref != latest).
@@ -91,7 +91,7 @@ show_state() {
   if [ -n "$git_url" ]; then echo "      assistant_git : $git_url"; else echo "      assistant_git : (non défini)"; fi
   echo "      assistant_ref : $ref"
   if bundle_valid "$local_path"; then
-    local v; v="$(head -n1 "$local_path/.assistant.version" 2>/dev/null)"
+    if [ -f "$local_path/.openkizuna.version" ]; then v="$(head -n1 "$local_path/.openkizuna.version" 2>/dev/null)"; else v="$(head -n1 "$local_path/.assistant.version" 2>/dev/null)"; fi
     echo "  - assistant     : présent (version ${v:-?})"
     echo "      assistant_local : $local_path"
   else
@@ -101,7 +101,7 @@ show_state() {
   fi
   if command -v opencode >/dev/null 2>&1; then echo "  - opencode      : présent"
   else echo "  - opencode      : NON détecté"; fi
-  if [ -f "$proj/.opencode/agent/assistant-projet.md" ]; then echo "  - harness       : déployé (.opencode/)"
+  if [ -f "$proj/.opencode/agent/openkizuna-projet.md" ]; then echo "  - harness       : déployé (.opencode/)"
   else echo "  - harness       : absent (.opencode/)"; fi
 }
 
@@ -114,7 +114,7 @@ act_pointer() {
   if [ ! -d "$ch" ]; then echo "Chemin inexistant : $ch"; return; fi
   if ! bundle_valid "$ch"; then
     echo "Assistant non détecté dans : $ch"
-    echo "  (le dossier doit contenir assistant.sh ou assistant.ps1 + le marqueur .assistant.version)"
+    echo "  (le dossier doit contenir kizuna.sh ou kizuna.ps1 + le marqueur .openkizuna.version)"
     return
   fi
   if confirm "Définir l'emplacement de l'assistant : $ch
@@ -127,7 +127,7 @@ act_pointer() {
   fi
 }
 
-# 2) CHERCHER - recherche du marqueur .assistant.version dans les dossiers indiqués (pas de scan de disque entier).
+# 2) CHERCHER - recherche du marqueur .openkizuna.version dans les dossiers indiqués (pas de scan de disque entier).
 act_chercher() {
   if [ $# -eq 0 ]; then echo "Usage : bootstrap.sh chercher <dossier...>"; return; fi
   local found=""
@@ -144,10 +144,10 @@ act_chercher() {
 " ;;
         esac
       fi
-    done < <(find "$dir" -mindepth 1 -maxdepth 3 -name ".assistant.version" -type f 2>/dev/null)
+    done < <(find "$dir" -mindepth 1 -maxdepth 3 \( -name ".openkizuna.version" -o -name ".assistant.version" \) -type f 2>/dev/null)
   done
   if [ -z "$found" ]; then
-    echo "Rien trouvé (aucun marqueur .assistant.version dans les dossiers indiqués)."
+    echo "Rien trouvé (aucun marqueur .openkizuna.version dans les dossiers indiqués)."
     return
   fi
   local n; n="$(printf '%s' "$found" | grep -c .)"
@@ -205,7 +205,7 @@ act_installer() {
       echo "Fait : assistant installé -> $d"
       propose_opencode
     else
-      echo "Le dossier $d ne ressemble pas à un assistant (assistant.sh + .assistant.version manquants)."
+      echo "Le dossier $d ne ressemble pas à un assistant (kizuna.sh + .openkizuna.version manquants)."
     fi
   else
     echo "Annulé."
@@ -233,7 +233,7 @@ deploy_harness() { # deploy_harness <bundle>
   done
   local oc="$proj/opencode.json"
   if [ ! -f "$oc" ]; then
-    printf '{\n  "$schema": "https://opencode.ai/config.json",\n  "default_agent": "assistant-projet",\n  "instructions": ["%s/AGENT-projet.md", "projet.md"],\n  "skills": ["%s/.opencode/skills"]\n}\n' "$(conf_path "$bundle")" "$(conf_path "$bundle")" > "$oc"
+    printf '{\n  "$schema": "https://opencode.ai/config.json",\n  "default_agent": "openkizuna-projet",\n  "instructions": ["%s/AGENT-projet.md", "projet.md"],\n  "skills": ["%s/.opencode/skills"]\n}\n' "$(conf_path "$bundle")" "$(conf_path "$bundle")" > "$oc"
     printf 'opencode.json\n'
   fi
   local gi="$proj/.gitignore"
@@ -283,12 +283,12 @@ act_opencode() {
     return
   fi
   # c) le harness
-  if [ -f "$proj/.opencode/agent/assistant-projet.md" ] && [ -f "$proj/opencode.json" ]; then
+  if [ -f "$proj/.opencode/agent/openkizuna-projet.md" ] && [ -f "$proj/opencode.json" ]; then
     echo "  Harness : déjà déployé (.opencode/ + opencode.json) - rien à ajouter."
     return
   fi
   echo "  À déposer (zéro écrasement) :"
-  [ -f "$proj/.opencode/agent/assistant-projet.md" ] || echo "    + .opencode/agent/ + .opencode/command/  (copies du bundle)"
+  [ -f "$proj/.opencode/agent/openkizuna-projet.md" ] || echo "    + .opencode/agent/ + .opencode/command/  (copies du bundle)"
   [ -f "$proj/opencode.json" ] || echo "    + opencode.json  (instructions -> AGENT-projet.md du bundle + projet.md)"
   echo "    + .gitignore  (lignes machine, en append)"
   if confirm "Déployer le harness opencode dans le projet"; then

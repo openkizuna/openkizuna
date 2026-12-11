@@ -1,4 +1,4 @@
-# Prise en main — assistant-projet-pm2
+# Prise en main — openkizuna
 
 > Le guide humain : de zéro à un projet PM² en cours, avec l'assistant (le bundle) + l'agent IA.
 > **Pile par défaut** : **opencode** (l'agent — « le marteau ») + **Obsidian** (le coffre). Les deux sont interchangeables (tout agent qui lit des Markdown / tout gestionnaire de notes qui lit des Markdown).
@@ -24,15 +24,15 @@
 1. **Créer le projet mince** dans une racine, à côté de tes projets :
    ```
    # depuis le bundle (Windows) :
-   .\assistant.ps1 new Mon-Projet <racine>
-   # (macOS/Linux : ./assistant.sh new Mon-Projet <racine>)
+   .\kizuna.ps1 new Mon-Projet <racine>
+   # (macOS/Linux : ./kizuna.sh new Mon-Projet <racine>)
    # OU exister déjà : laisser le dossier tel quel, l'agent (via /ap-scan-projets) ajoutera l'assistant (mince) si tu le veux
    ```
    Le moteur crée le **layout mince** : `projet.md` pré-rempli (nom + date) + `01..05/` + `_meta/` (fiche, backlog, **config de connexion**) + le lanceur mince + le bootstrap. L'outillage **reste dans le bundle**.
 2. **Compléter** `projet.md` : méthode (`PM2`), les 4 rôles (Sponsor, BM, CP, MOE — logins ou noms).
 3. **Vérifier le bundle + déployer le harness** (une fois, dans `<vault>/projects/Mon-Projet/`) :
    ```
-   ./assistant.sh sync        # (ou .\assistant.ps1 sync) — idempotent
+   ./kizuna.sh sync        # (ou .\kizuna.ps1 sync) — idempotent
    ```
    Le harness = la copie machine de `.opencode/` du bundle (**agent** + **slash-commandes**) + le `opencode.json` du projet (instructions → `AGENT-projet.md` **du bundle** par chemin absolu + **skills → `.opencode/skills` du bundle** — les skills sont **pointées, jamais copiées** : toujours frais, WP-0050 + `projet.md`).
 4. **Ouvrir la session agent** :
@@ -59,7 +59,7 @@ Règles : **valider sauf si c'est évident** · sinon `[À confirmer]` + `source
 | **OpenProject MCP** | lecture/écriture directe par l'IA | après release 17.9 (add-on Enterprise) |
 
 ## 6. Astuce Obsidian — le projet mince comme TEMPLATE de coffre
-Mets le **squelette d'un projet mince** (un `projet.md` vierge + `01..05/` + `_meta/`) dans le **dossier templates Obsidian** de ton coffre. Alors « nouveau projet » = bouton → dossier pré-structuré → `assistant add <dossier>` (ou `sync`) pour y brancher l'assistant → ouvrir l'agent. (Le projet mince est volontairement **plat et portable** : aucun plugin requis, juste du Markdown + frontmatter — et le reste est dans le bundle.)
+Mets le **squelette d'un projet mince** (un `projet.md` vierge + `01..05/` + `_meta/`) dans le **dossier templates Obsidian** de ton coffre. Alors « nouveau projet » = bouton → dossier pré-structuré → `kizuna add <dossier>` (ou `sync`) pour y brancher l'assistant → ouvrir l'agent. (Le projet mince est volontairement **plat et portable** : aucun plugin requis, juste du Markdown + frontmatter — et le reste est dans le bundle.)
 
 ## 7. Ce que l'agent ne fait JAMAIS
 - sauter un gate (la checklist bloque)

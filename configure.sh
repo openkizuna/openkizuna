@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# configure.sh — L'installeur/configurateur de l'auxiliaire (WP-0101, tranchage 10/12)
+# configure.sh — L'installeur/configurateur de l'openkizuna (WP-0101, tranchage 10/12)
 # Parité de configure.ps1 : un MENU (affichage type wizard). Chaque panneau s'ouvre
 # sur un texte « pourquoi » (docs/portail/*.md) puis DÉLÈGUE à l'outil existant —
 # le portail ne réimplémente rien, il oriente.
@@ -21,7 +21,7 @@
 #   ./configure.sh -Portefeuille       alias de -Option 2 (comme -Installation, -Chantiers, -Participer)
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ASSISTANT="$ROOT/assistant.sh"
+ASSISTANT="$ROOT/kizuna.sh"
 INSTALL="$ROOT/install.sh"
 PORTAIL="$ROOT/docs/portail"
 
@@ -52,9 +52,9 @@ while [ $# -gt 0 ]; do
 done
 
 # ── Config machine (lecture seule) ─────────────────────────────────────────────
-# Même format que install.sh / assistant.sh : le 1er fichier trouvé fait foi.
+# Même format que install.sh / kizuna.sh : le 1er fichier trouvé fait foi.
 CONFIG=""
-for cn in .assistant.config assistant.config assistant.config.md; do
+for cn in .openkizuna.config openkizuna.config openkizuna.config.md .assistant.config assistant.config assistant.config.md; do
   [ -f "$ROOT/$cn" ] && { CONFIG="$ROOT/$cn"; break; }
 done
 
@@ -108,7 +108,7 @@ yn() { # yn <défaut o|n> "<question>" → 0 (oui) / 1 (non) ; défaut appliqué
 # ── Délégations ─────────────────────────────────────────────────────────────────
 run_assistant() {
   echo ""
-  echo "  → assistant.sh $*"
+  echo "  → kizuna.sh $*"
   "$ASSISTANT" "$@"
 }
 run_install() {
@@ -132,7 +132,7 @@ show_pourquoi() { # show_pourquoi <n> <titre> — lit docs/portail/NN-pourquoi.m
 }
 
 # Les chantiers / candidats viennent de la config machine (les racines) — même
-# logique que `assistant.sh scan` / `add` (les délégués font le travail réel).
+# logique que `kizuna.sh scan` / `add` (les délégués font le travail réel).
 read_racines() { # → les chemins des racines, 1 par ligne
   local line r
   [ -n "$CONFIG" ] || return 0
@@ -184,7 +184,7 @@ list_candidats() { # <nom>|<chemin> par sous-dossier de racine SANS marqueur
 
 # ── Les panneaux ────────────────────────────────────────────────────────────────
 panel_installation() {
-  show_pourquoi 1 "Gérer l'installation de l'auxiliaire"
+  show_pourquoi 1 "Gérer l'installation de l'openkizuna"
   if ! test_wizard; then
     echo "  (pas de saisie possible ici — relancer en mode interactif, ou CONFIGURE_WIZARD=oui)"
     return
@@ -193,7 +193,7 @@ panel_installation() {
 }
 
 panel_portefeuille() {
-  show_pourquoi 2 "Gérer le portefeuille (connaître les chantiers + y placer l'auxiliaire)"
+  show_pourquoi 2 "Gérer le portefeuille (connaître les chantiers + y placer l'openkizuna)"
   if ! test_wizard; then
     echo "  (le portefeuille en sens PfM² = aller dans le dossier du portefeuille et lancer opencode — configure ne le fait pas)"
     return
@@ -202,8 +202,8 @@ panel_portefeuille() {
   mf="$(meta_folder)"
   while true; do
     echo ""
-    echo "  1. Voir les chantiers des racines (assistant.sh scan)"
-    echo "  2. Placer l'auxiliaire dans des chantiers (batch, zéro écrasement)"
+    echo "  1. Voir les chantiers des racines (kizuna.sh scan)"
+    echo "  2. Placer l'openkizuna dans des chantiers (batch, zéro écrasement)"
     echo "  3. Revenir au menu"
     r="$(ask "Choix" "3")"
     case "$r" in
@@ -219,7 +219,7 @@ panel_portefeuille() {
         fi
         n="$(printf '%s\n' "$cands" | wc -l | tr -d ' ')"
         echo ""
-        echo "  Chantiers sans auxiliaire ($n) :"
+        echo "  Chantiers sans openkizuna ($n) :"
         i=0
         while IFS='|' read -r nom chemin; do
           [ -z "$nom" ] && continue
@@ -260,7 +260,7 @@ panel_portefeuille() {
           continue
         fi
         ncount="$(printf '%s\n' "$sel" | sed '/^$/d' | wc -l | tr -d ' ')"
-        if ! yn o "Activer l'auxiliaire dans $ncount chantier(s) ?"; then continue; fi
+        if ! yn o "Activer l'openkizuna dans $ncount chantier(s) ?"; then continue; fi
         local done=0 ko=0 p
         while IFS= read -r p; do
           [ -z "$p" ] && continue
@@ -297,7 +297,7 @@ panel_plugins() {
     v="$(cfg_get "$k")"; [ -z "$v" ] && v="-"
     printf '    %-18s %s\n' "$k" "$v"
   done
-  echo "  → la synchronisation se fait depuis un chantier :  assistant.sh sync"
+  echo "  → la synchronisation se fait depuis un chantier :  kizuna.sh sync"
   echo "  → le contrat de connecteur (verify/plan/audit/sync) : WP-0077 (à venir)"
 }
 
@@ -322,7 +322,7 @@ panel_skills() {
     echo ""
     echo "  Slash-commands du bundle ($n) : .opencode/commands/"
   fi
-  echo "  → les skills vivent dans le bundle et sont déployées dans un chantier par :  assistant.sh sync"
+  echo "  → les skills vivent dans le bundle et sont déployées dans un chantier par :  kizuna.sh sync"
 }
 
 panel_methodes() {
@@ -364,7 +364,7 @@ panel_chantier() {
   show_pourquoi 7 "Un chantier en particulier"
   if [ -z "$nom" ]; then
     if ! test_wizard; then
-      echo "  (usage : configure.sh -Projet <nom>   — les noms : assistant.sh liste)"
+      echo "  (usage : configure.sh -Projet <nom>   — les noms : kizuna.sh liste)"
       return
     fi
     nom="$(ask "Chantier (nom du dossier)" "")"
@@ -372,7 +372,7 @@ panel_chantier() {
   fi
   run_assistant statut "$nom"
   if test_wizard; then
-    if yn n "L'ouvrir avec l'agent (assistant.sh commence) ?"; then
+    if yn n "L'ouvrir avec l'agent (kizuna.sh commence) ?"; then
       run_assistant commence "$nom"
     fi
   fi
@@ -383,7 +383,7 @@ panel_creer() {
   show_pourquoi 8 "Créer un chantier (projet) neuf"
   if [ -z "$nom" ]; then
     if ! test_wizard; then
-      echo "  (usage : configure.sh -Nom <nom>   — délégation : assistant.sh new <nom>)"
+      echo "  (usage : configure.sh -Nom <nom>   — délégation : kizuna.sh new <nom>)"
       return
     fi
     nom="$(ask "Nom du chantier à créer" "")"
@@ -394,10 +394,10 @@ panel_creer() {
 
 panel_activer() {
   local dossier="$1"
-  show_pourquoi 9 "Activer l'auxiliaire dans un dossier"
+  show_pourquoi 9 "Activer l'openkizuna dans un dossier"
   if [ -z "$dossier" ]; then
     if ! test_wizard; then
-      echo "  (usage : configure.sh -Dossier <chemin>   — délégation : assistant.sh add <chemin>)"
+      echo "  (usage : configure.sh -Dossier <chemin>   — délégation : kizuna.sh add <chemin>)"
       return
     fi
     dossier="$(ask "Dossier à activer (chemin)" "")"
@@ -443,11 +443,11 @@ panel_doc() {
 }
 
 panel_participer() {
-  show_pourquoi 11 "Participer au projet « auxiliaire »"
+  show_pourquoi 11 "Participer au projet « openkizuna »"
   if ! test_wizard; then return; fi
   local r t repo url
   echo ""
-  echo "  1. Noter une remarque au vol (assistant.sh remark)"
+  echo "  1. Noter une remarque au vol (kizuna.sh remark)"
   echo "  2. Voir les issues GitHub (gh / le repo)"
   echo "  3. Revenir au menu"
   r="$(ask "Choix" "3")"
@@ -474,17 +474,17 @@ panel_participer() {
 
 # ── Le menu ─────────────────────────────────────────────────────────────────────
 TITRES=(
-  "Gérer l'installation de l'auxiliaire"
-  "Gérer le portefeuille (connaître les chantiers + y placer l'auxiliaire)"
+  "Gérer l'installation de l'openkizuna"
+  "Gérer le portefeuille (connaître les chantiers + y placer l'openkizuna)"
   "Gérer les plugins (connecteurs)"
   "Gérer les skills"
   "Gérer les méthodes"
   "Gérer les pratiques"
   "Un chantier en particulier"
   "Créer un chantier (projet) neuf"
-  "Activer l'auxiliaire dans un dossier"
+  "Activer l'openkizuna dans un dossier"
   "Consulter la documentation"
-  "Participer au projet « auxiliaire »"
+  "Participer au projet « openkizuna »"
 )
 
 invoke_panel() {
@@ -508,7 +508,7 @@ show_menu() {
   local i
   echo ""
   echo "================================================"
-  echo " CONFIGURE — installeur/configurateur de l'auxiliaire"
+  echo " CONFIGURE — installeur/configurateur de l'openkizuna"
   echo "================================================"
   echo " Le menu est l'interface : chaque panneau s'ouvre sur le « pourquoi »"
   echo " puis délègue à l'outil existant (le portail ne réimplémente rien)."

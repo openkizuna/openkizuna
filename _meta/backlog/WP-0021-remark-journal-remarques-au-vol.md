@@ -30,7 +30,7 @@ une commande simple, sans IA, pour noter une remarque pendant qu'on travaille.
 
 ## Décision
 
-**`assistant remark <texte>`** se lance **depuis le projet** (dossier courant) :
+**`kizuna remark <texte>`** se lance **depuis le projet** (dossier courant) :
 1. Écrase la remarque dans **`_meta/registry/remarques.md`** (1 fichier = 1 journal) :
    - 1ʳᵉ entrée : header markdown (titre + consigne) créé automatiquement ;
    - chaque remarque = 1 ligne `- [AAAA-MM-JJ] <texte>`.
@@ -41,8 +41,8 @@ une commande simple, sans IA, pour noter une remarque pendant qu'on travaille.
 
 ## Périmètre
 
-- [x] `assistant.ps1` : `Cmd-Remarque` + dispatch `^remark$` + menu + header
-- [x] `assistant.sh` : `cmd_remark` + dispatch + menu + header
+- [x] `kizuna.ps1` : `Cmd-Remarque` + dispatch `^remark$` + menu + header
+- [x] `kizuna.sh` : `cmd_remark` + dispatch + menu + header
 - [x] Note « Prochain pas » (new/add) : la commande `remark` est annoncée (découverte immédiate)
 - [x] Tests sandbox PS (7 cas) + bash (7 cas) : vert
 - [x] `decisions.md` : 1 ligne

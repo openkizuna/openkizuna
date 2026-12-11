@@ -25,7 +25,7 @@ op_id_num: "487935"
 
 ## Objectif
 
-Aujourd'hui, le kit démarre à `assistant new` + remplissage PM2-01 : **avant**, il n'a
+Aujourd'hui, le kit démarre à `kizuna new` + remplissage PM2-01 : **avant**, il n'a
 pas de mode. Or l'échine de la démo (WP-0059) commence **avant le RfP** :
 - **Acte 0** — je **collecte** ce que j'ai déjà en tête et en documents.
 - **Acte 1** — je fais un **premier tri** pour définir un **pitch** pour trouver un sponsor.

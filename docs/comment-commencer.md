@@ -22,9 +22,9 @@
 
 ## 1. Récupérer le repo et le mettre « quelque part »
 
-✅ `git clone <url>` dans un emplacement stable (ex. `dev/assistant-projet-pm2`).
+✅ `git clone <url>` dans un emplacement stable (ex. `dev/openkizuna`).
 
-Le repo = **le cœur de l'assistant** : le moteur (`assistant.ps1` / `assistant.sh`), les méthodes
+Le repo = **le cœur de l'assistant** : le moteur (`kizuna.ps1` / `kizuna.sh`), les méthodes
 (`methode/`), l'outillage (templates, checklists, protocole, harness). C'est **une copie par
 ordinateur**, pas par projet (→ §9).
 
@@ -32,8 +32,8 @@ ordinateur**, pas par projet (→ §9).
 
 ✅ Deux façons, toutes deux fonctionnelles seules :
 
-- **Standalone** (sans IA, sans internet) : à la racine du repo, `.\assistant.ps1` (Windows) ou
-  `./assistant.sh` (macOS/Linux) → le menu natif (`scan`, `statut`, `new`, `add`, `sync`, `bootstrap`,
+- **Standalone** (sans IA, sans internet) : à la racine du repo, `.\kizuna.ps1` (Windows) ou
+  `./kizuna.sh` (macOS/Linux) → le menu natif (`scan`, `statut`, `new`, `add`, `sync`, `bootstrap`,
   `commence`, `remark`, …).
 - **Via opencode** : `opencode` à la racine du repo → l'agent lit le protocole (`AGENT-projet.md`)
   et prend le relais (conduite mode B/C).

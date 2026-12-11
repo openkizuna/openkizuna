@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# assistant.sh — assistant-projet-pm2 : ENTRY-POINT NATIF (déterministe, sans IA, sans dépendance)
+# kizuna.sh — openkizuna : ENTRY-POINT NATIF (déterministe, sans IA, sans dépendance)
 # Principe : tout ce qui est faisable sans IA se fait sans IA.
 #   - l'IA (l'agent opencode) n'intervient QUE pour : conduire (mode B), écouter (mode C), décider (add-ons).
 #   - le reste (trouver les projets, classer, lire le frontmatter, déployer) est déterministe → ici.
@@ -13,7 +13,7 @@
 #   - le bootstrap (bootstrap.sh, dans le projet) rétablit le bundle SANS IA : pointer/chercher/installer,
 #     en annonçant + confirmant avant chaque action, puis propose le harness opencode.
 #
-# Usage : ./assistant.sh <cmd> [args]      (Windows : .\assistant.ps1 <cmd> [args])
+# Usage : ./kizuna.sh <cmd> [args]      (Windows : .\kizuna.ps1 <cmd> [args])
 #   scan               liste les chantiers des racines (assistés / pourraient / sans signal) - les candidats portent un n° : add <n>
 #   statut <projet>    phase + gate + avancement d'un projet (sans argument : le projet courant, ou la liste)
 #   liste                les chantiers (nom + methode + phase + gate) - depuis le kit ou les racines (full : + le scan)
@@ -44,9 +44,9 @@ conf_path() {
 REG_DIR="$ROOT/_meta/registry"
 OLD_CONN="$REG_DIR/connexions.md"   # registre ANCIEN (fallback de transition)
 
-# Config machine à la racine du kit (WP-0017) : 1er des 3 noms qui existe.
+# Config machine à la racine du kit (WP-0017) : 1er des 6 noms qui existe (3 nouveaux + 3 legacy 11/12).
 CONFIG=""
-for c in .assistant.config assistant.config assistant.config.md; do
+for c in .openkizuna.config openkizuna.config openkizuna.config.md .assistant.config assistant.config assistant.config.md; do
   [ -f "$ROOT/$c" ] && { CONFIG="$ROOT/$c"; break; }
 done
 
@@ -319,7 +319,7 @@ deploy_kit() {
 
   # 5) Lanceur mince + bootstrap (les 2 : PS + bash, un par OS)
   local pair dstname srcname
-  for pair in "assistant.ps1 lanceur-assistant.ps1" "assistant.sh lanceur-assistant.sh" "bootstrap.ps1 bootstrap-assistant.ps1" "bootstrap.sh bootstrap-assistant.sh"; do
+  for pair in "kizuna.ps1 lanceur-openkizuna.ps1" "kizuna.sh lanceur-openkizuna.sh" "bootstrap.ps1 bootstrap-openkizuna.ps1" "bootstrap.sh bootstrap-openkizuna.sh"; do
     dstname="${pair%% *}"
     srcname="${pair#* }"
     if [ -e "$target/$dstname" ]; then skipped+=("$dstname")
@@ -329,7 +329,7 @@ deploy_kit() {
   # 6) opencode.json : le harness pointe le protocole DANS LE BUNDLE (chemin absolu, en /)
   if [ -e "$target/opencode.json" ]; then skipped+=("opencode.json")
   else
-    printf '{\n  "$schema": "https://opencode.ai/config.json",\n  "default_agent": "assistant-projet",\n  "instructions": ["%s/AGENT-projet.md", "projet.md"],\n  "skills": ["%s/.opencode/skills"]\n}\n' "$(conf_path "$ROOT")" "$(conf_path "$ROOT")" > "$target/opencode.json"
+    printf '{\n  "$schema": "https://opencode.ai/config.json",\n  "default_agent": "openkizuna-projet",\n  "instructions": ["%s/AGENT-projet.md", "projet.md"],\n  "skills": ["%s/.opencode/skills"]\n}\n' "$(conf_path "$ROOT")" "$(conf_path "$ROOT")" > "$target/opencode.json"
     copied=$((copied+1))
   fi
 
@@ -365,7 +365,7 @@ deploy_harness() {
   # 2) opencode.json (créé si absent - JAMAIS écrasé : il pointe le bundle de CETTE machine)
   local oc="$target/opencode.json"
   if [ ! -e "$oc" ]; then
-    printf '{\n  "$schema": "https://opencode.ai/config.json",\n  "default_agent": "assistant-projet",\n  "instructions": ["%s/AGENT-projet.md", "projet.md"],\n  "skills": ["%s/.opencode/skills"]\n}\n' "$(conf_path "$bundle")" "$(conf_path "$bundle")" > "$oc"
+    printf '{\n  "$schema": "https://opencode.ai/config.json",\n  "default_agent": "openkizuna-projet",\n  "instructions": ["%s/AGENT-projet.md", "projet.md"],\n  "skills": ["%s/.opencode/skills"]\n}\n' "$(conf_path "$bundle")" "$(conf_path "$bundle")" > "$oc"
     printf 'opencode.json\n'
   fi
   # 3) .gitignore : les lignes machine (append, jamais d'écrasement)
@@ -414,7 +414,8 @@ cmd_sync() {
   [ -z "$ref" ] && ref="latest"
   local b; b="$(grep -m1 -E '^[[:space:]]*assistant_local:' "$localf" 2>/dev/null | sed -E 's/^[[:space:]]*assistant_local:[[:space:]]*//')"
   if [ "$ref" != "latest" ] && [ -n "$b" ] && [ -d "$b/versions" ]; then b="$b/versions/$ref"; fi
-  if [ -z "$b" ] || [ ! -f "$b/assistant.sh" ] || [ ! -f "$b/.assistant.version" ]; then
+  # Bundle valide : moteur (nouveau ou ancien nom) + marqueur version (nouveau ou ancien) - zéro breaking (11/12).
+  if [ -z "$b" ] || { [ ! -f "$b/kizuna.sh" ] && [ ! -f "$b/assistant.sh" ]; } || { [ ! -f "$b/.openkizuna.version" ] && [ ! -f "$b/.assistant.version" ]; }; then
     echo ""
     if [ -n "$b" ]; then echo "Pas de bundle valide sur cette machine (assistant_local : $b)."
     else echo "Pas de bundle valide sur cette machine (assistant_local : (non défini))."; fi
@@ -424,7 +425,8 @@ cmd_sync() {
   echo ""
   echo "sync - projet : $p"
   echo "  Bundle  : $b"
-  local ver; ver="$(head -n1 "$b/.assistant.version" 2>/dev/null)"
+  local ver
+  if [ -f "$b/.openkizuna.version" ]; then ver="$(head -n1 "$b/.openkizuna.version" 2>/dev/null)"; else ver="$(head -n1 "$b/.assistant.version" 2>/dev/null)"; fi
   printf '  Version : %s   (référence : %s)\n' "${ver:-?}" "$ref"
   # Si le bundle est un repo git local : arrière local vs upstream (sans réseau, best effort).
   if [ -d "$b/.git" ]; then
@@ -438,12 +440,12 @@ cmd_sync() {
   fi
   # 2) Présence du lanceur mince + du bootstrap (ajout des absents seulement).
   local f src addedfiles=""
-  for f in assistant.ps1 assistant.sh bootstrap.ps1 bootstrap.sh; do
+  for f in kizuna.ps1 kizuna.sh bootstrap.ps1 bootstrap.sh; do
     case "$f" in
-      assistant.ps1) src="lanceur-assistant.ps1" ;;
-      assistant.sh) src="lanceur-assistant.sh" ;;
-      bootstrap.ps1) src="bootstrap-assistant.ps1" ;;
-      bootstrap.sh) src="bootstrap-assistant.sh" ;;
+      kizuna.ps1) src="lanceur-openkizuna.ps1" ;;
+      kizuna.sh) src="lanceur-openkizuna.sh" ;;
+      bootstrap.ps1) src="bootstrap-openkizuna.ps1" ;;
+      bootstrap.sh) src="bootstrap-openkizuna.sh" ;;
     esac
     if [ -f "$b/tools/templates/$src" ] && [ ! -e "$p/$f" ]; then
       cp "$b/tools/templates/$src" "$p/$f"
@@ -452,7 +454,7 @@ cmd_sync() {
   done
   [ -n "$addedfiles" ] && echo "  Lanceur : ajoutés (absents) - $addedfiles"
   # 3) Le harness opencode
-  local ocagent="$p/.opencode/agent/assistant-projet.md"
+  local ocagent="$p/.opencode/agent/openkizuna-projet.md"
   local ocjson="$p/opencode.json"
   local need=0
   { [ ! -f "$ocagent" ] || [ ! -f "$ocjson" ]; } && need=1
@@ -484,7 +486,7 @@ cmd_sync() {
           while IFS= read -r x; do [ -n "$x" ] && printf '    + %s\n' "$x"; done <<< "$out2"
         fi
         ;;
-      *) echo "  Passé - à refaire :  ./assistant.sh sync" ;;
+      *) echo "  Passé - à refaire :  ./kizuna.sh sync" ;;
     esac
   else
     echo "  Harness : déployé."
@@ -582,7 +584,7 @@ cmd_scan() {
       done <<< "$legacy"
     fi
     if [ $p_n -gt 0 ]; then
-      echo "  [À compléter]  (le n° sert à :  assistant add <n>)"
+      echo "  [À compléter]  (le n° sert à :  kizuna add <n>)"
       while IFS= read -r n; do
         [ -z "$n" ] && continue
         cand_num=$((cand_num+1)); cand_chemin+=("$r/$n")
@@ -591,15 +593,15 @@ cmd_scan() {
         [ -f "$r/$n/AGENT-projet.md" ] && hA=1
         [ -d "$r/$n/$META" ] && hM=1
         local detail="partiel (projet.md + $META/ attendus)"
-        if [ $hM -eq 1 ] && [ $hP -eq 0 ]; then detail="projet sans code (ne contient que $META) -> assistant add"
-        elif [ $hP -eq 1 ] && [ $hM -eq 0 ]; then detail="manque $META/ -> assistant add"
-        elif [ $hA -eq 1 ] && [ $hP -eq 0 ]; then detail="copie du kit sans projet.md -> assistant add"
+        if [ $hM -eq 1 ] && [ $hP -eq 0 ]; then detail="projet sans code (ne contient que $META) -> kizuna add"
+        elif [ $hP -eq 1 ] && [ $hM -eq 0 ]; then detail="manque $META/ -> kizuna add"
+        elif [ $hA -eq 1 ] && [ $hP -eq 0 ]; then detail="copie du kit sans projet.md -> kizuna add"
         fi
         printf '    ~ %2d. %s  -  %s\n' "$cand_num" "$n" "$detail"
       done <<< "$parts"
     fi
     if [ $po_n -gt 0 ]; then
-      echo "  [Pourraient (signaux)]  (le n° sert à :  assistant add <n>)"
+      echo "  [Pourraient (signaux)]  (le n° sert à :  kizuna add <n>)"
       while IFS= read -r line; do
         [ -z "$line" ] && continue
         local nn ss; nn="${line%% :: *}"; ss="${line##* :: }"
@@ -608,7 +610,7 @@ cmd_scan() {
       done <<< "$pourrs"
     fi
     if [ $pl_n -gt 0 ]; then
-      echo "  [Sans signal]  (le n° sert à :  assistant add <n>)"
+      echo "  [Sans signal]  (le n° sert à :  kizuna add <n>)"
       while IFS= read -r n; do [ -n "$n" ] && { cand_num=$((cand_num+1)); cand_chemin+=("$r/$n"); printf '    . %2d. %s\n' "$cand_num" "$n"; }; done <<< "$plain"
     fi
     local total=$((mi_n+le_n+p_n+po_n+pl_n))
@@ -617,8 +619,8 @@ cmd_scan() {
   done <<< "$roots"
   echo ""
   printf 'Total : %d dossiers - %d assistés, %d à compléter, %d pourraient, %d sans signal\n' "$((tk+tp+tpo+tpl))" "$tk" "$tp" "$tpo" "$tpl"
-  echo "Travailler sur un projet :  assistant commence <nom>   (ou, dans opencode : « commence le projet <nom> »)"
-  echo "Ajouter l'assistant (mince) à un dossier :  assistant add <dossier>   (ou  add <n> = le n° d'un candidat ci-dessus)   (jamais d'écrasement)"
+  echo "Travailler sur un projet :  kizuna commence <nom>   (ou, dans opencode : « commence le projet <nom> »)"
+  echo "Ajouter l'assistant (mince) à un dossier :  kizuna add <dossier>   (ou  add <n> = le n° d'un candidat ci-dessus)   (jamais d'écrasement)"
   if [ "$wizard" -eq 0 ] && [ "${#cand_chemin[@]}" -gt 0 ]; then
     local sel=""
     printf '  Placer l'\''assistant sur un n° de candidat ? (vide = ne rien faire) : '
@@ -646,7 +648,7 @@ fm_val() {
 # liste_projects : la liste des chantiers (methode + nom + phase + gate) - WP-0024 + N-040.
 # La methode primaire s'affiche AVANT le statut (decision 08/12) : frontmatter methode: ;
 # le fallback est explicite (« méthode non déclarée »), jamais un vide [ / ].
-# Argument « full » (N-040) : liste + le scan complet (les candidats y portent un n° = assistant add <n>).
+# Argument « full » (N-040) : liste + le scan complet (les candidats y portent un n° = kizuna add <n>).
 liste_projects() {
   local full="${1:-}"
   local seen="" rows=""
@@ -678,7 +680,7 @@ liste_projects() {
   printf '%s' "$rows"
   if [ "$full" = "full" ]; then
     echo ""
-    echo "  Les dossiers SANS l'assistant (le n° sert à :  assistant add <n>) :"
+    echo "  Les dossiers SANS l'assistant (le n° sert à :  kizuna add <n>) :"
     cmd_scan
   else
     echo "  (les dossiers SANS l'assistant (candidats à installer) :  scan   -  ou :  liste full)"
@@ -776,7 +778,7 @@ cmd_new() {
   wizard_on || nowiz=1
   # Nom (requis) : question si manquant.
   if [ -z "$name" ]; then
-    if [ "$nowiz" -eq 1 ]; then echo "Usage : assistant new <nom> [racine] [-doc]"; return; fi
+    if [ "$nowiz" -eq 1 ]; then echo "Usage : kizuna new <nom> [racine] [-doc]"; return; fi
     echo ""
     echo "  Création d'un projet MINCE : la doc + la config de connexion + le lanceur (l'outillage reste dans le bundle)."
     ask_obligatoire "Nom du projet" || { echo "  Annulé : rien n'a été créé."; return; }
@@ -793,7 +795,7 @@ cmd_new() {
     local roots=()
     while IFS= read -r r; do [ -n "$r" ] && roots+=("$r"); done < <(get_racines)
     if [ "$nowiz" -eq 1 ]; then
-      if [ "${#roots[@]}" -eq 0 ]; then echo "Aucune racine définie : passe une racine (assistant new <nom> <racine>) ou lance install."; return; fi
+      if [ "${#roots[@]}" -eq 0 ]; then echo "Aucune racine définie : passe une racine (kizuna new <nom> <racine>) ou lance install."; return; fi
       rroot="${roots[0]}"
     elif [ "${#roots[@]}" -gt 0 ]; then
       ask_choix "Dans quelle racine créer '$name' ?" 1 "${roots[@]}" "autre chemin (à saisir)" || { echo "  Annulé : rien n'a été créé."; return; }
@@ -846,9 +848,9 @@ cmd_new() {
     : > "$target/$META/report/.gitkeep"
     echo ""; echo "Projet documentaire créé (sans kit) : $target"
     echo "  $META/ à l'état (fiche + squelette) — le repo ne contient que la couche méta."
-    echo ""; echo "  Plus tard, si le kit complet est utile : assistant add <nom>  (zéro écrasement, $META conservé)"
+    echo ""; echo "  Plus tard, si le kit complet est utile : kizuna add <nom>  (zéro écrasement, $META conservé)"
     echo "  Prochain pas :"
-    echo "    avec l'agent : assistant add <nom>  puis  cd $target  +  opencode  (test : il annonce la phase)"
+    echo "    avec l'agent : kizuna add <nom>  puis  cd $target  +  opencode  (test : il annonce la phase)"
     echo "    sans l'agent : ouvrir $META/fiche.md et travailler le markdown directement"
     return
   fi
@@ -872,9 +874,9 @@ cmd_new() {
   echo "    cd $target"
   echo "    opencode   (l'agent lit le protocole via opencode.json → annonce la phase + gate : C'EST LE TEST)"
   echo "  Puis tester :  /ap-statut-projet   (phase + gate + avancement)  -  et dire : « commence le projet »"
-  echo "  Vérifier le bundle + le harness :  ./assistant.sh sync   (depuis le projet)"
-  echo "  Une remarque sur le kit ? Note-la :  assistant remark '...'  (depuis le projet, remonte au projet assistant)"
-  echo "  (ou, sans ouvrir opencode : assistant commence ${name})"
+  echo "  Vérifier le bundle + le harness :  ./kizuna.sh sync   (depuis le projet)"
+  echo "  Une remarque sur le kit ? Note-la :  kizuna remark '...'  (depuis le projet, remonte au projet assistant)"
+  echo "  (ou, sans ouvrir opencode : kizuna commence ${name})"
 }
 
 # resolve_add_target <chemin|nom> -> chemin du dossier cible (vide = introuvable)
@@ -925,7 +927,7 @@ cmd_add() {
         while IFS= read -r x; do [ -n "$x" ] && cands2+=("$x"); done <<< "$parts2$pourrs2$plain2"
       done < <(get_racines)
       if [ "${#cands2[@]}" -lt "$n" ]; then
-        echo "  Le n° $n n'existe pas (${#cands2[@]} candidat(s) repérés) - relancer :  assistant scan"
+        echo "  Le n° $n n'existe pas (${#cands2[@]} candidat(s) repérés) - relancer :  kizuna scan"
         return
       fi
       path="${cands2[$((n-1))]}"
@@ -933,7 +935,7 @@ cmd_add() {
       ;;
   esac
   if [ -z "$path" ]; then
-    if [ "$nowiz" -eq 1 ]; then echo "Usage : assistant add <dossier>"; return; fi
+    if [ "$nowiz" -eq 1 ]; then echo "Usage : kizuna add <dossier>"; return; fi
     # Les candidats : les dossiers des racines qui n'ont PAS encore l'assistant.
     local r d cands=() chemins=()
     while IFS= read -r r; do
@@ -966,7 +968,7 @@ cmd_add() {
   fi
   target="$(resolve_add_target "$path")"
   while [ -z "$target" ]; do
-    if [ "$nowiz" -eq 1 ]; then echo "Dossier introuvable : $path (cherche le dossier courant + les racines) — pour un projet NEUF : assistant new <nom>"; return; fi
+    if [ "$nowiz" -eq 1 ]; then echo "Dossier introuvable : $path (cherche le dossier courant + les racines) — pour un projet NEUF : kizuna new <nom>"; return; fi
     echo "  Dossier introuvable : $path  (cherche le dossier courant + les racines)"
     ask_choix "Que faire ?" 1 "saisir un autre chemin" "créer ce dossier et l'équiper" "annuler" || { echo "  Annulé."; return; }
     n="$REPLY"
@@ -1002,15 +1004,15 @@ cmd_add() {
   echo "    cd $target"
   echo "    opencode   (l'agent lit le protocole via opencode.json → annonce la phase + gate : C'EST LE TEST)"
   echo "  Puis tester :  /ap-statut-projet   (phase + gate + avancement)  -  et dire : « commence le projet »"
-  echo "  Vérifier le bundle + le harness :  ./assistant.sh sync   (depuis le projet)"
-  echo "  (ou, sans ouvrir opencode : assistant commence $(basename "$target"))"
+  echo "  Vérifier le bundle + le harness :  ./kizuna.sh sync   (depuis le projet)"
+  echo "  (ou, sans ouvrir opencode : kizuna commence $(basename "$target"))"
 }
 
 cmd_commence() {
   local name="$1" p="" nowiz=0 n
   wizard_on || nowiz=1
   if [ -z "$name" ]; then
-    if [ "$nowiz" -eq 1 ]; then echo "Usage : assistant commence <nom>"; return; fi
+    if [ "$nowiz" -eq 1 ]; then echo "Usage : kizuna commence <nom>"; return; fi
     if [ -z "$(projets_paths)" ]; then
       echo "  Aucun projet dans les racines : on peut en créer un tout de suite."
       ask_choix "Que faire ?" 1 "créer un projet NEUF (new)" "annuler" || { echo "  Annulé."; return; }
@@ -1027,7 +1029,7 @@ cmd_commence() {
     p="$(find_project "$name")"
   fi
   while [ -z "$p" ]; do
-    if [ "$nowiz" -eq 1 ]; then echo "Projet '$name' introuvable. Pour le créer : assistant new ${name}"; return; fi
+    if [ "$nowiz" -eq 1 ]; then echo "Projet '$name' introuvable. Pour le créer : kizuna new ${name}"; return; fi
     echo "  Projet '$name' introuvable."
     ask_choix "Que faire ?" 1 "le créer maintenant (new)" "choisir un projet existant" "annuler" || { echo "  Annulé."; return; }
     case "$REPLY" in
@@ -1043,7 +1045,7 @@ cmd_commence() {
     if [ "$nowiz" -eq 1 ]; then echo "opencode absent. L'installer : npm install -g opencode-ai  (puis relancer)"; return; fi
     ask_choix "opencode n'est pas installé sur cette machine — que faire ?" 1 "afficher la commande d'installation" "afficher le chemin du projet" "annuler" || { echo "  Annulé."; return; }
     case "$REPLY" in
-      1) echo "  npm install -g opencode-ai   (puis relancer : assistant commence $name)" ;;
+      1) echo "  npm install -g opencode-ai   (puis relancer : kizuna commence $name)" ;;
       2) echo "  Projet : $p" ;;
       *) echo "  Annulé." ;;
     esac
@@ -1069,7 +1071,7 @@ cmd_remark() {
     [ -z "$p" ] && { echo "  Annulé : rien n'a été noté."; return; }
   fi
   if [ -z "$msg" ]; then
-    if [ "$nowiz" -eq 1 ]; then echo "Usage : assistant remark <ta remarque>"; return; fi
+    if [ "$nowiz" -eq 1 ]; then echo "Usage : kizuna remark <ta remarque>"; return; fi
     echo "  Ta remarque (une ligne vide pour terminer) :"
     lignes=""
     while :; do
@@ -1098,7 +1100,7 @@ cmd_remark() {
   echo "  Pour une amélioration du kit : ajouter [pour l'assistant] dans l'entrée."
 }
 
-# ── Menu d'état (WP-0039) : "assistant menu" v1 ─────────────────────────────
+# ── Menu d'état (WP-0039) : "kizuna menu" v1 ─────────────────────────────
 # Les actions à envisager AU VU DE L'ÉTAT :
 #   dans un projet  -> l'état (phase, gate, avancement, À confirmer, rôles, WPs, git) + actions proposées
 #   hors projet     -> le portefeuille (projets des racines + état du gate) + les projets à pousser
@@ -1350,9 +1352,9 @@ cmd_journal_watch() {
       case "$flag" in
         oui|yes|true|1) : ;;
         *) echo "journal_notepad n'est pas active dans la config machine (journal_notepad = $flag)"
-           echo "  -> ajouter dans .assistant.config :  journal_notepad = oui"; return ;;
+           echo "  -> ajouter dans .openkizuna.config :  journal_notepad = oui"; return ;;
       esac
-      if [ -z "$editor" ]; then echo "note_editor manquant dans la config machine (.assistant.config)"
+      if [ -z "$editor" ]; then echo "note_editor manquant dans la config machine (.openkizuna.config)"
         echo "  -> ajouter :  note_editor = <chemin de l'editeur de note>"; return; fi
       local pidv=""; [ -f "$pf" ] && pidv="$(tr -d '[:space:]' < "$pf" 2>/dev/null)"
       if [ -n "$pidv" ] && pid_alive "$pidv"; then echo "watcher du journal DEJA en cours (PID $pidv) : $j"; return; fi
@@ -1367,7 +1369,7 @@ cmd_journal_watch() {
           # PID du fils via WMI (le pidfile doit contenir le PID Windows : il est
           # partagé avec le moteur PS).
           token="jw-$(date +%s)-$RANDOM"
-          nohup bash "$ROOT/assistant.sh" journal-watch -run "$j" "$editor" "$pf" "$token" </dev/null >/dev/null 2>&1 &
+          nohup bash "$ROOT/kizuna.sh" journal-watch -run "$j" "$editor" "$pf" "$token" </dev/null >/dev/null 2>&1 &
           wpid=$!
           disown 2>/dev/null || true
           local i
@@ -1379,7 +1381,7 @@ cmd_journal_watch() {
           [ -n "$realpid" ] && echo "$realpid" > "$pf"
           ;;
         *)
-          nohup bash "$ROOT/assistant.sh" journal-watch -run "$j" "$editor" "$pf" </dev/null >/dev/null 2>&1 &
+          nohup bash "$ROOT/kizuna.sh" journal-watch -run "$j" "$editor" "$pf" </dev/null >/dev/null 2>&1 &
           wpid=$!
           disown 2>/dev/null || true
           sleep 0.5
@@ -1389,7 +1391,7 @@ cmd_journal_watch() {
       if [ -n "$realpid" ]; then
         echo "watcher du journal demarre (PID $realpid) : $j"
         echo "  -> l'editeur s'ouvrira a chaque creation/modification du journal (polling 2s)"
-        echo "  -> arret : assistant journal-watch -stop   -   statut : assistant journal-watch -statut"
+        echo "  -> arret : kizuna journal-watch -stop   -   statut : kizuna journal-watch -statut"
       else
         echo "ATTENTION : demarrage du watcher echoue - relancer journal-watch"
       fi

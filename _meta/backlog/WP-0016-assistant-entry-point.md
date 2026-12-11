@@ -1,24 +1,24 @@
-﻿---
+﻿﻿---
 wp_id: WP-0016
-titre: "assistant.ps1 / assistant.sh â€” entry-point natif (scan, statut, new, add sans IA ; commence = handoff opencode)"
+titre: "kizuna.ps1 / kizuna.sh â€” entry-point natif (scan, statut, new, add sans IA ; commence = handoff opencode)"
 statut: fait
 priorite: haute
 phase: Lancement
 roles: [cp]
 sp_id: ""
 op_id: ""
-source: "dÃ©cision utilisateur du 02/11/2026 â€” Â« tout ce qui est faisable sans IA se fait sans IA ; pour trouver les repos, et pour ajouter l'espace _projet Ã  un projet, pas besoin d'IA Â» + choix Â« assistant.ps1 : /scan + /statut natifs Â»"
+source: "dÃ©cision utilisateur du 02/11/2026 â€” Â« tout ce qui est faisable sans IA se fait sans IA ; pour trouver les repos, et pour ajouter l'espace _projet Ã  un projet, pas besoin d'IA Â» + choix Â« kizuna.ps1 : /scan + /statut natifs Â»"
 crÃ©Ã©: 2026-11-02
 mis_a_jour: 2026-11-02
 ---
 
-# WP-0016 â€” Entry-point natif `assistant.ps1` / `assistant.sh`
+# WP-0016 â€” Entry-point natif `kizuna.ps1` / `kizuna.sh`
 
 ## Le principe
 
 > **Tout ce qui est faisable sans IA, se fait sans IA.**
 
-L'IA (l'agent opencode) n'intervient que pour **conduire** (remplir les templates, mode B), **Ã©couter** (mode C) et **dÃ©cider** (add-ons pertinents). Le reste est **dÃ©terministe** â†’ un **script natif sans dÃ©pendance** (`assistant.ps1` / `assistant.sh`), rapide, gratuit, scriptable, reproductible.
+L'IA (l'agent opencode) n'intervient que pour **conduire** (remplir les templates, mode B), **Ã©couter** (mode C) et **dÃ©cider** (add-ons pertinents). Le reste est **dÃ©terministe** â†’ un **script natif sans dÃ©pendance** (`kizuna.ps1` / `kizuna.sh`), rapide, gratuit, scriptable, reproductible.
 
 ## Les commandes (split dÃ©terministe / raisonnement)
 
@@ -31,7 +31,7 @@ L'IA (l'agent opencode) n'intervient que pour **conduire** (remplir les template
 | `commence <nom>` | **handoff IA** | cd dans le projet + ouvre **opencode** (l'agent prend le relais) |
 | `menu` / `?` | â€” | le menu (distingue dÃ©terministe / IA) |
 
-Usage : `.\assistant.ps1 <cmd> [args]` (le `/` est optionnel : `scan` = `/scan`).
+Usage : `.\kizuna.ps1 <cmd> [args]` (le `/` est optionnel : `scan` = `/scan`).
 
 ## La rÃ¨gle d'or de `add` / `new`
 
@@ -39,11 +39,11 @@ Usage : `.\assistant.ps1 <cmd> [args]` (le `/` est optionnel : `scan` = `/scan`)
 
 ## CritÃ¨res de rÃ©alisation
 
-- [x] `assistant.ps1` (ASCII, sans dÃ©pendance) : `scan`, `statut`, `new`, `add`, `commence`, `menu`
-- [x] `assistant.sh` (bash, macOS/Linux) : mÃªmes commandes, comportement alignÃ©
+- [x] `kizuna.ps1` (ASCII, sans dÃ©pendance) : `scan`, `statut`, `new`, `add`, `commence`, `menu`
+- [x] `kizuna.sh` (bash, macOS/Linux) : mÃªmes commandes, comportement alignÃ©
 - [x] `scan` testÃ© sur une **copie temp** (jamais sur les vrais projets) : buckets corrects
 - [x] `new` + `add` testÃ©s sur un dossier temp : `_projet/` neuf (pas l'inception du kit), zÃ©ro Ã©crasement
-- [x] Menu de fin d'install (`install.ps1` / `install.sh`) â†’ pointe sur `assistant.ps1 scan`
+- [x] Menu de fin d'install (`install.ps1` / `install.sh`) â†’ pointe sur `kizuna.ps1 scan`
 - [x] Commandes opencode `/scan` + `/statut` â†’ **appellent le script** (source unique, pas deux implÃ©mentations)
 - [x] README fr/en + `docs/install.md` alignÃ©s
 - [ ] **Validation terrain** (relance install + `scan`/`statut`/`new`/`add` sur machine rÃ©elle)

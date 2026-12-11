@@ -116,6 +116,6 @@ cadrage → verdict). Identifiée 04/12 (lecture `gate-RfP.md` : l'ordre y est d
 ## Affinités
 
 - **WP-0039** (menu natif — la surface) · **WP-0024** (la liste des projets) ·
-  **N-014** (menu `assistant.ps1` : le vocabulaire et l'ergonomie du menu)
+  **N-014** (menu `kizuna.ps1` : le vocabulaire et l'ergonomie du menu)
 - **WP-0082** (même session : les commandes du help — l'ergonomie d'ensemble
   du moteur natif)

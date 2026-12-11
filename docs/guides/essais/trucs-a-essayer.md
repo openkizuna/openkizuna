@@ -5,23 +5,23 @@
 > regarde** / **ce que ça prouve**.
 >
 > **Sandbox de travail** : `C:\Users\<user>\AppData\Local\Temp\opencode\essais\`
-> (recréable à zéro, zéro pollution). Le kit = `C:\Users\<user>\SynologyDrive\code\github\assistant-projet-pm2`.
+> (recréable à zéro, zéro pollution). Le kit = `C:\Users\<user>\SynologyDrive\code\github\openkizuna`.
 
 ## 0. Avant de commencer
 
 ```powershell
 cd C:\Users\<user>\AppData\Local\Temp\opencode\essais
 # depuis le repo kit :
-powershell -File <kit>\assistant.ps1 new Essai <chemin sandbox>
+powershell -File <kit>\kizuna.ps1 new Essai <chemin sandbox>
 ```
 
 | # | Truc à essayer | Ce qu'on fait | Ce qu'on regarde | Ce que ça prouve |
 |---|---|---|---|---|
-| 1 | **`new`** | `assistant new Essai` | Le layout mince : `projet.md` + `01..05` + `_meta` neuf + lanceur + `opencode.json` ; frontmatter `phase: Lancement`, `gate_suivant: RfP` | Ce que le kit produit de zéro — la baseline de TOUTE démo |
-| 2 | **`statut`** | `assistant statut` dans le projet | Phase + gate + table d'avancement + « Sautees » si phases manquantes | La vue d'état sans ouvrir de fichier |
-| 3 | **`menu`** | `assistant menu` | Les actions proposées **au vu de l'état** (pas un menu fixe) | WP-0039 : l'outillage suit l'état, pas l'inverse |
-| 4 | **`scan`** | `assistant scan` depuis le kit | Ce qui est assisté / pourrait l'être / sans signal dans les racines | Le kit trouve les projets existants |
-| 5 | **`liste`** | `assistant liste` | Nom + phase + gate de tous les projets | La vue portefeuille embryonnaire (voir gap : WP-0028/0029) |
+| 1 | **`new`** | `kizuna new Essai` | Le layout mince : `projet.md` + `01..05` + `_meta` neuf + lanceur + `opencode.json` ; frontmatter `phase: Lancement`, `gate_suivant: RfP` | Ce que le kit produit de zéro — la baseline de TOUTE démo |
+| 2 | **`statut`** | `kizuna statut` dans le projet | Phase + gate + table d'avancement + « Sautees » si phases manquantes | La vue d'état sans ouvrir de fichier |
+| 3 | **`menu`** | `kizuna menu` | Les actions proposées **au vu de l'état** (pas un menu fixe) | WP-0039 : l'outillage suit l'état, pas l'inverse |
+| 4 | **`scan`** | `kizuna scan` depuis le kit | Ce qui est assisté / pourrait l'être / sans signal dans les racines | Le kit trouve les projets existants |
+| 5 | **`liste`** | `kizuna liste` | Nom + phase + gate de tous les projets | La vue portefeuille embryonnaire (voir gap : WP-0028/0029) |
 
 ## 1. L'agent en mode B (entretien)
 
@@ -48,8 +48,8 @@ powershell -File <kit>\assistant.ps1 new Essai <chemin sandbox>
 |---|---|---|---|
 | 15 | **Le passage de phase** | Après gate RfP vert, faire passer `phase: Planification` + `gate_suivant: RfE` | Le `statut` suit ; le « menu au vu de l'état » propose les artefacts Planification |
 | 16 | **Le rattrapage (phases sautées)** | Mettre `phase: Exécution` d'un coup (sans RfP/RfE) | `statut` affiche `Sautees : Lancement, Planification (gate non vert — à combler par maitrise, pas par dehabitude)` — WP-0022 |
-| 17 | **`add` sur un projet existant** | Créer un faux projet bare (1 dossier + 1 fichier), `assistant add <dossier>` | Le kit s'ajoute **sans écraser** ; le projet hérite du protocole |
-| 18 | **`remark`** | `assistant remark "le menu devrait proposer X"` | L'entrée tombe dans `_meta/registry/remarques.md` — la remontée au projet assistant |
+| 17 | **`add` sur un projet existant** | Créer un faux projet bare (1 dossier + 1 fichier), `kizuna add <dossier>` | Le kit s'ajoute **sans écraser** ; le projet hérite du protocole |
+| 18 | **`remark`** | `kizuna remark "le menu devrait proposer X"` | L'entrée tombe dans `_meta/registry/remarques.md` — la remontée au projet assistant |
 | 19 | **Le journal des échanges** | Poser une question « à creuser » en discussion | L'entrée est copiée dans `_meta/registry/journal-echanges.md` avec tag `draft` (WP-0049) |
 | 20 | **La clôture** | Mettre `phase: Cloture`, demander le rapport de fin (PM2-33) | Le dernier artefact ; le frontmatter termine le cycle |
 
@@ -68,7 +68,7 @@ powershell -File <kit>\assistant.ps1 new Essai <chemin sandbox>
 
 Ces essais sont **impossibles** aujourd'hui ; ils documentent la limite, c'est tout :
 
-- ❌ L'agent qui **déclenche `assistant new` lui-même** → **WP-0060**
+- ❌ L'agent qui **déclenche `kizuna new` lui-même** → **WP-0060**
 - ❌ Le **mode amont** (collecte → tri → pitch, avant le projet) → **WP-0061**
 - ❌ Un projet **PfM2** ou sous une autre méthode → WP-0045
 - ❌ Un objet **portefeuille/programme/service** de premier niveau → WP-0028/0029
@@ -78,6 +78,6 @@ Ces essais sont **impossibles** aujourd'hui ; ils documentent la limite, c'est t
 
 - **Toujours en sandbox** — jamais sur un projet réel.
 - **Les prompts sont saisis TELS QUELS** (comme en démo) — pas de reformulation avant envoi.
-- **Chaque essai donne un verdict** : ça marche / ça coince (→ `assistant remark` ou
+- **Chaque essai donne un verdict** : ça marche / ça coince (→ `kizuna remark` ou
   une entrée au journal `draft`) / c'est un gap documenté (§5).
 - Les verdicts nourrissent la **section « Cas d'usage »** (WP-0059) et les WPs de correction.

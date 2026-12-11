@@ -1,6 +1,6 @@
 ---
 wp_id: WP-0015
-titre: "Fix YAML : les frontmatter avec « : » dans une valeur non quotée cassent la lecture (agent assistant-projet)"
+titre: "Fix YAML : les frontmatter avec « : » dans une valeur non quotée cassent la lecture (agent openkizuna-projet)"
 statut: fait
 priorite: haute
 phase: Lancement
@@ -28,7 +28,7 @@ Une valeur de frontmatter contenant ` : ` (deux-points + espace) **sans guilleme
 
 ## Critères de réalisation
 
-- [x] `.opencode/agent/assistant-projet.md` : `description` quotée (cause de l'erreur affichée)
+- [x] `.opencode/agent/openkizuna-projet.md` : `description` quotée (cause de l'erreur affichée)
 - [x] `_projet/fiche.md` : `mis_a_jour` quoté (même pattern, introduit par mes propres edits v2-v8)
 - [x] Audit **complet** des frontmatter du repo avec un vrai parser YAML (paquet `yaml`) : 58 fichiers MD vérifiés, 0 erreur
 - [x] Convention : les valeurs contenant ` : ` (ou `,`, `[`, `{`) sont **toujours** entre guillemets doubles (c'est déjà le cas des `titre` des WPs — c'est ce qui a protège le backlog)

@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "default_agent": "assistant-projet",
+  "default_agent": "openkizuna-projet",
   "instructions": ["AGENT-projet.md", "projet.md"],
   "mcp": {
     "servers": {

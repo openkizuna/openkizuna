@@ -213,11 +213,11 @@ Itération-3-Sprint-2) ».
 
 | Surface | Changement |
 |---|---|
-| `assistant.ps1` — `Deploy-Kit` (étape 2, ~L176-188) | créer `<flux>/<position>/` au lieu de `<position>/` à la racine — le répertoire = **valeur de config `flux:`** (ex. `Flux-PM2/`) ; le filtre `^0[0-9] ` sur `methode/PM2/fr/` reste la source des positions |
-| `assistant.sh` — `deploy_kit` (étape 2, ~L154-172) | idem (globe `methode/PM2/fr/*` filtré `0*`) |
-| `assistant.ps1` — `Cmd-Statut` + `Get-ProjetEtat` | scan `[À confirmer]` : `0[0-9] *` à la racine → `<flux>/0[0-9] *` (**+ lecture de l'ancien layout** pendant la transition) ; le mapping `Lan/Pla/Ex/Cl` et la lecture du tableau §3 sont **inchangés** (ils opèrent sur le nom de position) |
-| `assistant.sh` — `statut_project` + `get_projet_etat` | idem |
-| `assistant.ps1`/`.sh` — messages `new`/`add`/`menu`/`Show-Menu` | wording « PM2 : 4 phases … » → vocabulaire flux (5 positions ; Suivi-Controle transverse) |
+| `kizuna.ps1` — `Deploy-Kit` (étape 2, ~L176-188) | créer `<flux>/<position>/` au lieu de `<position>/` à la racine — le répertoire = **valeur de config `flux:`** (ex. `Flux-PM2/`) ; le filtre `^0[0-9] ` sur `methode/PM2/fr/` reste la source des positions |
+| `kizuna.sh` — `deploy_kit` (étape 2, ~L154-172) | idem (globe `methode/PM2/fr/*` filtré `0*`) |
+| `kizuna.ps1` — `Cmd-Statut` + `Get-ProjetEtat` | scan `[À confirmer]` : `0[0-9] *` à la racine → `<flux>/0[0-9] *` (**+ lecture de l'ancien layout** pendant la transition) ; le mapping `Lan/Pla/Ex/Cl` et la lecture du tableau §3 sont **inchangés** (ils opèrent sur le nom de position) |
+| `kizuna.sh` — `statut_project` + `get_projet_etat` | idem |
+| `kizuna.ps1`/`.sh` — messages `new`/`add`/`menu`/`Show-Menu` | wording « PM2 : 4 phases … » → vocabulaire flux (5 positions ; Suivi-Controle transverse) |
 | `sync` (les deux moteurs) | lit l'ancien layout (rétro-compat) ; **propose** la migration (jamais automatique — discipline zéro écrasement) `[À confirmer]` (Q3) |
 | `projet.md` (template racine du kit) | frontmatter : + `flux: Flux-PM2`, + `historique:` (liste) ; la ligne « Phase courante » → « position courante (flux Flux-PM2) » |
 | `tools/templates/fiche-projet.md` | mêmes champs (projet sans code) |

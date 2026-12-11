@@ -42,15 +42,15 @@ traiter ce cas comme **premier**, pas comme anomalie.
    Un dossier avec `<meta>/` + `projet.md` = **assisté**.
 3. **`commence` fonctionne sans `projet.md`** (même `Find-Project` élargi) : l'agent ouvre dans le projet,
    lit `AGENT-projet.md` s'il existe, sinon `_meta/fiche.md` (le mode B s'appuie alors sur la fiche).
-4. **`assistant new <nom> -doc`** : crée un projet **minimal** — `<racine>/<nom>/<meta>/` (fiche + squelette),
+4. **`kizuna new <nom> -doc`** : crée un projet **minimal** — `<racine>/<nom>/<meta>/` (fiche + squelette),
    **sans** copier le kit (`projet.md`, `checklists/`, `01..05/`, `.opencode/`…). Si le kit complet est plus
-   tard utile : `assistant add <nom>` (zéro écrasement, il compléte sans toucher au `_meta` existant).
+   tard utile : `kizuna add <nom>` (zéro écrasement, il compléte sans toucher au `_meta` existant).
 
 ## Périmètre
 
-- [x] `assistant.ps1` : `Get-Signaux` (+ `_meta/`) · `Find-Project` (ou `_meta/fiche.md`) · `Cmd-Statut`
+- [x] `kizuna.ps1` : `Get-Signaux` (+ `_meta/`) · `Find-Project` (ou `_meta/fiche.md`) · `Cmd-Statut`
       (source = `projet.md` sinon `_meta/fiche.md`, affiche la source lue) · `Cmd-New -doc` · menu · dispatch
-- [x] `assistant.sh` : idem (`get_signaux`, `find_project`, `cmd_statut`, `cmd_new -doc`, menu, dispatch)
+- [x] `kizuna.sh` : idem (`get_signaux`, `find_project`, `cmd_statut`, `cmd_new -doc`, menu, dispatch)
 - [x] Tests sandbox : `new -doc` (PS + bash) → scan classe « à compléter » → `statut` lit la fiche → `commence` résout
 - [x] Docs : menu + `docs/install.md` (un mot sur `-doc`)
 - [x] `decisions.md` : 1 ligne
@@ -69,9 +69,9 @@ traiter ce cas comme **premier**, pas comme anomalie.
   `Test-Path x -or Test-Path y` **échoue** : `-or` est absorbé comme paramètre de `Test-Path` (bug parseur/astuce).
 - **`new -doc`** : seul `<meta>/` est créé (fiche depuis le template + squelette `backlog`/`logs`/`report`/`registry`) —
   **pas** de `projet.md`, **pas** de kit (`checklists/`, `01..05/`, `.opencode/`…). Le message indique l'étape suivante :
-  `assistant add <nom>` (zéro écrasement, `_meta/` conservé) quand le kit complet devient utile.
+  `kizuna add <nom>` (zéro écrasement, `_meta/` conservé) quand le kit complet devient utile.
 - **Scan** : `<meta>/` est un signal ; un dossier avec `<meta>/` mais sans kit = **[À compléter] — « projet sans code
-  (ne contient que _meta) → assistant add »** ; le détail différencie : kit partiel classique vs projet sans code.
+  (ne contient que _meta) → kizuna add »** ; le détail différencie : kit partiel classique vs projet sans code.
 - **`statut`** : `projet.md` sinon `<meta>/fiche.md`, avec la ligne `(source : …)` ; frontmatter + table `## 3.` lus
   dans la même source.
 - **Bugs trouvés en test** : (1) parenthèse `-or` dans `Test-Path` (voir ci-dessus) ; (2) `$date` définie dans

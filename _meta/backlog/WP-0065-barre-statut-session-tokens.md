@@ -65,7 +65,7 @@ est par **session** (qui je suis ICI), le WP par **chantier** (dernier en cours)
   déployé par `sync`) ; ~30-80 lignes, paquet opencode.
 - **`_meta/etat-session.json` gitignoré** (la casquette est personnelle ;
   l'environnement géré est partagé).
-- Le **protocole d'écriture** (QUAND l'assistant update la casquette/WP : à
+- Le **protocole d'écriture** (QUAND l'kizuna update la casquette/WP : à
   chaque décision, à chaque ouverture de session, à chaque bascule de WP) vit
   dans le **kit** (protocole `AGENT-projet.md` / section dédiée) — le plugin est
   **lecteur pur**, l'assistant est l'unique écrivain.

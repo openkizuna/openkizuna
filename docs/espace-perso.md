@@ -22,7 +22,7 @@
 
 | Élément | Où | Rôle |
 |---|---|---|
-| **Config** `espace_perso` | `.assistant.config` (machine — liée à la **personne**, pas au repo partagé) | l'emplacement du répertoire d'idées perso sur les projets ; absent = rien n'est actif |
+| **Config** `espace_perso` | `.openkizuna.config` (machine — liée à la **personne**, pas au repo partagé) | l'emplacement du répertoire d'idées perso sur les projets ; absent = rien n'est actif |
 | **Config** `rapport_convergence` (défaut `rapport-convergence.md`) + `rapport_convergence_chemin` (défaut = `espace_perso`) | idem | le nom et l'emplacement du rapport de convergence |
 | **Skill** `ap-convergence-perso` | bundle `.opencode/skills/` | la convergence **sur autorisation** : lecture seule → rapport écrit **dans l'espace perso** |
 | **Note** `_portefeuille.md` | 1 par projet perso (optionnelle, à la racine du projet) | identifie le chantier du portefeuille + stocke des infos ; l'assistant peut la **lire** à l'exécution pour faciliter les push perso → chantier |
@@ -53,7 +53,7 @@ dans son corps.
 ## Exemple — le second cerveau (usage d'origine)
 
 `espace_perso = <second-cerveau>/01 PROJETS`. Les convergences 29/11 : `projet-personnel-1` ·
-`projet-personnel-13` · `Assistant-projet-PM2` — chacun avec sa note `_portefeuille.md` ;
+`projet-personnel-13` · `projet-personnel-15` — chacun avec sa note `_portefeuille.md` ;
 le rapport : `01 PROJETS/rapport-convergence.md`. Le second cerveau est **l'exemple
 documenté**, pas la règle : le skill est généraliste (« espace perso de contribution aux
 projets »).

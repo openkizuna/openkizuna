@@ -1,6 +1,12 @@
-# assistant-projet-pm2 (provisional name)
+# openkizuna
 
 **A sovereign, resilient and interoperable Markdown platform for managing business objects and activities, with PM² as the first implemented governance method.**
+
+> **About the name** — *openkizuna* was settled on 2026-12-11. This ends an acknowledged
+> hesitation about the name: the full history (candidates "assistant-méthode",
+> "auxiliaire", rejection of "PROJET" and "chantier", criteria) lives in the exchange
+> journal of the repo (entries 010 → 027). A derivative or fork name must stay
+> **distinct and non-misleading** ("Origine & forks" section).
 
 > **The project started as a PM² project setup assistant. It is gradually becoming something more general: an independent layer between your activities, your methods, and the tools that host them.**
 >
@@ -20,7 +26,7 @@ For example:
 type: work-package
 id: WP-0027
 status: in-progress
-project: assistant-projet-pm2
+project: openkizuna
 ---
 
 # WP-0027
@@ -39,7 +45,7 @@ This deliberately light convention is the foundation of the project.
   - [🔐 Sovereign: your objects live in the file space you choose](#-sovereign-your-objects-live-in-the-file-space-you-choose)
   - [🌍 Universal: methods enrich the model, they do not lock it in](#-universal-methods-enrich-the-model-they-do-not-lock-it-in)
   - [🔌 Interoperable: Markdown as the pivot format](#-interoperable-markdown-as-the-pivot-format)
-- [And the assistant in all this?](#and-the-assistant-in-all-this)
+- [And the assistance in all this?](#and-the-assistance-in-all-this)
 - [Current state: PM² is the first complete use case](#current-state-pm-is-the-first-complete-use-case)
 - [Quick start](#quick-start)
 - [The « thin project » principle](#the--thin-project--principle)
@@ -149,13 +155,13 @@ This opens the way to connectors with the tools actually used by people and orga
 
 ---
 
-## And the assistant in all this?
+## And the assistance in all this?
 
-It remains important, but it is no longer necessary to consider **the assistant as the core of the system**.
+It remains important, but it is no longer necessary to consider **the assistance as the core of the system**.
 
 The assistance is a way of interacting with these objects.
 
-Today, the assistant notably helps set up and run a PM² project:
+Today, the AI agent notably helps set up and run a PM² project:
 
 - it **asks the questions** corresponding to the artefacts and the phases;
 - it progressively fills the documentation with you;
@@ -168,7 +174,7 @@ AI is therefore an optional layer above the business objects, not a necessary co
 
 **Principle: whatever can be done without AI is done without AI.**
 
-The native scripts (`assistant.ps1` / `assistant.sh`) handle the deterministic operations: scanning, classifying, reading frontmatter, creating a thin project, checking its state, finding the bundle or re-establishing a connection.
+The native scripts (`kizuna.ps1` / `kizuna.sh`) handle the deterministic operations: scanning, classifying, reading frontmatter, creating a thin project, checking its state, finding the bundle or re-establishing a connection.
 
 The agent steps in where reasoning or dialoguing adds something: **driving, listening, interpreting and proposing**.
 
@@ -215,8 +221,8 @@ You can therefore **use it today as a PM² assistant**, while experimenting with
 
 2. Use the native menu, without AI:
 
-   assistant.ps1     Windows
-   assistant.sh      macOS/Linux
+   kizuna.ps1     Windows
+   kizuna.sh      macOS/Linux
 
    scan               → list your existing projects
    statut <project>   → phase + gate + progress
@@ -299,13 +305,13 @@ An old project can therefore keep working and migrate when you decide, not when 
 ## The bundle
 
 ```text
-assistant.ps1 / assistant.sh
+kizuna.ps1 / kizuna.sh
     ← native engine: scan, statut, new, add, sync, bootstrap, commence
 
 install.ps1 / install.sh
     ← setup wizard (re-runnable at any time): cross-cutting config — re-proposes current values, Enter = keep
 
-.assistant.version
+.openkizuna.version
     ← the bundle version
 
 versions/
@@ -388,7 +394,7 @@ And the `bootstrap` then allows climbing back up by re-establishing the connecti
 
 | Concept | Role | Example |
 |---|---|---|
-| **agent** | Who dialogues and carries the assistance role | `assistant-projet` |
+| **agent** | Who dialogues and carries the assistance role | `openkizuna-projet` |
 | **command** | Explicitly triggered action, notably toward the native engine | `/ap-scan-projets`, `/ap-statut-projet` |
 | **skill** | Specialized procedure loaded when the context requires it | coming |
 
@@ -463,7 +469,7 @@ The long-term goal is however not to accumulate specific integrations.
 
 It is to establish a **simple enough exchange model that a new tool can become a producer, a consumer or a synchronizer of business objects.**
 
-📬 A connection idea? [Propose it in the dedicated issue](https://github.com/Moosh-be/assistant-projet-pm2/issues/1), specifying the tool, the use case, the desired direction (import, export or bidirectional) and, if available, its API/SDK.
+📬 A connection idea? [Propose it in the dedicated issue](https://github.com/Moosh-be/openkizuna/issues/1), specifying the tool, the use case, the desired direction (import, export or bidirectional) and, if available, its API/SDK.
 
 ---
 
@@ -507,9 +513,9 @@ The content lives in the docs — the README points to it:
 
 ## Origin & forks
 
-- **Origin**: this repository is the **original** of this work — the name **assistant-méthode** (repo: `assistant-projet-pm2`, rename pending) is attached to it.
+- **Origin**: this repository is the **original** of this work — the name **openkizuna** (repo: `openkizuna`, rename pending) is attached to it.
 - **Forks & names**: a fork or a derivative must **cite its origin** (this repository + the author) and use a **distinct, non-misleading name** — it must not present itself as the original, nor as an official extension.
-- **votre organisation fork** (`assistant-méthode-organisation`, private, GitLab): votre organisation pre-configuration of the kit; **one-way flow** — its changes never flow back to this repository.
+- **votre organisation fork** (`openkizuna-organisation`, private, GitLab): votre organisation pre-configuration of the kit; **one-way flow** — its changes never flow back to this repository.
 - Referenced **PM² contributions** (official guides) stay under their original license (CC BY) — separate files, credited.
 
 ---

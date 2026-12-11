@@ -6,4 +6,4 @@ Elles vivent dans le bundle (.opencode/skills/) et sont **déployées dans un
 chantier par `sync`** — le chantier reste mince, il n'emporte pas les skills.
 
 Ici : on **liste** celles du bundle. On n'en **écrit** pas — une nouvelle
-skill est un WP du chantier auxiliaire (participer, panneau 11).
+skill est un WP du chantier openkizuna (participer, panneau 11).

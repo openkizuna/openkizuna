@@ -1,6 +1,6 @@
 ---
 wp_id: WP-0077
-titre: "Le track multi-outils de sync — contrat de connecteur + config 2 couches (préférences/capacités) + bibliothèque de dev (sac de fonctions sans main, PR, copie à la création) + dispatcher assistant sync <outil>"
+titre: "Le track multi-outils de sync — contrat de connecteur + config 2 couches (préférences/capacités) + bibliothèque de dev (sac de fonctions sans main, PR, copie à la création) + dispatcher kizuna sync <outil>"
 type: amelioration
 statut: a-faire
 priorite: haute
@@ -10,7 +10,7 @@ sp_id: ""
 op_id: "PROJET-244"
 source: "session du 02/12/2026 — verbatim utilisateur : « autre note à garder en mémoire, on le fera après quand ce qui est ci-dessus est stabilisé ; c'est décrire ce fonctionnement pour les autres outils de sync (car là je bosse sur OP, mais il faudrait le permettre pour jira, planner, … et superproductivity) » — amendé 06/12 : devient le PARENT du track (décision architecture 06/12)"
 créé: 2026-12-02
-mis_a_jour: "2026-12-06 — **passe `haute` + périmètre élargi (décision 06/12, casquette cp déduite)** : le WP devient le **parent du track multi-outils** — l'ordre d'exécution 06/12 : **1° le contrat de connecteur** (la normalisation de l'usage — la priorité : « le plus important c'est l'utilisateur et l'intégrité ») · **la config 2 couches** (préférences partageables 4 niveaux / capacités personnelles veto hors projet/kit — `~/.config/<nom>` XDG + override env) · **WP-0096 (SP)** = le 2ᵉ cas réel · **2° la bibliothèque de dev** (sac de fonctions **sans main**, nourri par PR, **consommé à la création** — jamais d'import à l'extraction ; extraction **par diff après SP**, pas par conception) · **3° le dispatcher** `assistant sync <outil>` (automatisation sans IA) ; le titre change → le sujet du ticket OP sera rafraîchi à la prochaine sync"
+mis_a_jour: "2026-12-11 — **amendé (brique 2, WP-0111)** : l'**ordre d'exécution** du 3° change — **1° contrat** → **2° migration d'`op_sync` dans son propre repo** (WP-0111 — le pattern prouvé : 1 outil = 1 repo **sur la forge** ; le bundle ne garde **zéro connecteur** : contrat + dispatcher + slots seulement) → **3° sp_sync (WP-0096)** — **naît directement dans son propre repo** (plus de `tools/sp_sync/` dans le bundle) → **4° bibliothèque par diff** des 2 implémentations → **5° dispatcher + panneau « plugins »** ; le **pattern d'isolation** passe de « 1 dossier à copier » (WP-0074) à « **1 repo à cloner** » (11/12) ; la **recette votre organisation** d'`op_sync` sort du repo public (N-023 — elle part côté GitLab) — 2026-12-06 — **passe `haute` + périmètre élargi (décision 06/12, casquette cp déduite)** : le WP devient le **parent du track multi-outils** — l'ordre d'exécution 06/12 : **1° le contrat de connecteur** (la normalisation de l'usage — la priorité : « le plus important c'est l'utilisateur et l'intégrité ») · **la config 2 couches** (préférences partageables 4 niveaux / capacités personnelles veto hors projet/kit — `~/.config/<nom>` XDG + override env) · **WP-0096 (SP)** = le 2ᵉ cas réel · **2° la bibliothèque de dev** (sac de fonctions **sans main**, nourri par PR, **consommé à la création** — jamais d'import à l'extraction ; extraction **par diff après SP**, pas par conception) · **3° le dispatcher** `kizuna sync <outil>` (automatisation sans IA) ; le titre change → le sujet du ticket OP sera rafraîchi à la prochaine sync"
 op_id_doublon: [PROJET-172]
 op_id_closed: []
 op_url: https://projet.example.org/work_packages/PROJET-244
@@ -86,7 +86,7 @@ spécificités selon les outils de ticketing. »
         **indisponible signalé clairement** (pas de skip silencieux) · la **cible**
         (quelle instance / quel projet distant) = **identité projet** (frontmatter
         `projet.md` — déjà lu par `op_sync`) + config projet, **pas doublée**.
-- [ ] **3° Le dispatcher — l'automatisation sans IA** : **`assistant sync <outil>`**
+- [ ] **3° Le dispatcher — l'automatisation sans IA** : **`kizuna sync <outil>`**
       (commande native, parité PS+sh, déterministe — règle N-002 : déterministe =
       commande native, jugement = IA) ; la skill IA = confort par-dessus
       (verify → plan → GO), **jamais la seule voie**.
@@ -127,6 +127,11 @@ spécificités selon les outils de ticketing. »
 - **L'ordre d'exécution** (≠ l'ordre des priorités conceptuelles) : contrat (1°) →
   config 2 couches → **WP-0096 (SP)** → bibliothèque (2°, par diff) → dispatcher
   (3°, peut précéder la bibliothèque — 1 commande qui appelle l'outil existant).
+  **AMENDÉ 11/12 (brique 2, WP-0111)** : l'ordre passe à — contrat (1°) →
+  **migration op_sync** (2°, le pattern « 1 outil = 1 repo sur la forge » prouvé) →
+  **sp_sync** (3°, dans son propre repo) → bibliothèque (par diff) → dispatcher +
+  panneau « plugins ». Le **bundle ne garde zéro connecteur** (aucune exception) —
+  la **recette votre organisation** d'`op_sync` sort du repo public (N-023, elle part côté GitLab).
 - **Le sync retour n'est plus « hors périmètre »** : c'est le sens **`pull`**
   (WP-0095, l'intake) — cadré là, appliqué par chaque connecteur.
 - **Affinités** : WP-0095 (le track md = source + modèle de direction push/pull +

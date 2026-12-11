@@ -14,10 +14,10 @@ Direction de la sync (par défaut) :
     jamais le reste.
 
 Config (lecture seule, dans l'ordre) :
-  1. `.assistant.config` (racine du kit ou du projet) :
+  1. `.openkizuna.config` (racine du kit ou du projet) :
        openproject_url        = https://<instance>
        openproject_token_env  = OP_API_TOKEN        (nom de la variable d'env)
-       openproject_token_file = .assistant-projet.env
+       openproject_token_file = .openkizuna-projet.env
        openproject_cookie_env = OP_SSO_COOKIE       (optionnel — passerelle SSO/BIG-IP)
   2. variables d'environnement directes : OP_URL / OP_API_TOKEN / OP_SSO_COOKIE
      (précèdent la config — pratique pour le skill opencode et les CI).
@@ -31,7 +31,7 @@ Connexions.md : si `_meta/registry/connexions.md` existe, la section OpenProject
 est **mise à jour** après chaque sync (date + résumé — jamais le token).
 
 Le chantier concerné : le script **monte depuis le cwd** (1ʳᵉ racine porteuse de
-`projet.md` / `_meta/` / `.assistant.config`) — ou `--root <dossier>` (ou env
+`projet.md` / `_meta/` / `.openkizuna.config`) — ou `--root <dossier>` (ou env
 `ASSISTANT_ROOT`). Depuis le bundle, il sync donc le kit lui-même (chantier = le kit).
 
 Usage :
@@ -97,7 +97,7 @@ ROOT = None                                # racine du chantier concerné (réso
 
 def root() -> Path:
     """Racine du chantier : `--root` / env ASSISTANT_ROOT, sinon montée depuis le cwd
-    (1ʳᵉ racine porteuse de `projet.md` / `_meta/` / `.assistant.config`), sinon le bundle."""
+    (1ʳᵉ racine porteuse de `projet.md` / `_meta/` / `.openkizuna.config`), sinon le bundle."""
     global ROOT
     if ROOT:
         return ROOT
@@ -105,7 +105,7 @@ def root() -> Path:
         return Path(os.environ["ASSISTANT_ROOT"])
     d = Path.cwd()
     while True:
-        if (d / "projet.md").is_file() or (d / "_meta").is_dir() or (d / ".assistant.config").is_file():
+        if (d / "projet.md").is_file() or (d / "_meta").is_dir() or (d / ".openkizuna.config").is_file():
             return d
         if d.parent == d:
             return KIT_ROOT
@@ -135,12 +135,12 @@ def parse_keyval(path: Path):
 
 
 def find_config():
-    """.assistant.config : racine du chantier d'abord, sinon racine du bundle
+    """.openkizuna.config : racine du chantier d'abord, sinon racine du bundle
     (la config machine vit dans le kit — WP-0017 ; les projets minces n'en ont pas)."""
     if os.environ.get("ASSISTANT_CONFIG"):
         return Path(os.environ["ASSISTANT_CONFIG"])
-    cand = root() / ".assistant.config"
-    return cand if cand.is_file() else (KIT_ROOT / ".assistant.config")
+    cand = root() / ".openkizuna.config"
+    return cand if cand.is_file() else (KIT_ROOT / ".openkizuna.config")
 
 
 def read_connexion():
@@ -157,7 +157,7 @@ def read_connexion():
     conn = {
         "url": url,
         "token_env": cfg.get("openproject_token_env", "OP_API_TOKEN"),
-        "token_file": cfg.get("openproject_token_file", ".assistant-projet.env"),
+        "token_file": cfg.get("openproject_token_file", ".openkizuna-projet.env"),
         "cookie_env": cfg.get("openproject_cookie_env", "OP_SSO_COOKIE"),
         "user_agent": cfg.get("openproject_user_agent", ""),
         "config_file": str(cfg_file),

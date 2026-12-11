@@ -65,7 +65,7 @@ doit la prendre en compte, via le **tag**.
 
 ## Implémentation du hook (18/11 — en production)
 
-- **Commandes** (PS + bash, parité) : `assistant journal-watch` (start, idempotent) · `-statut` · `-stop` —
+- **Commandes** (PS + bash, parité) : `kizuna journal-watch` (start, idempotent) · `-statut` · `-stop` —
   fonctionnent **cross-moteur** (un watcher né sous bash est vu et arrêté par PS et inversement).
 - **Pidfile partagé** : `%TEMP%/assistant-jw-<hash>.pid`, hash = MD5 du chemin du journal → les deux
   moteurs calculent le même. Il contient le **PID Windows réel** : sous MINGW `$$`/`$!` sont des PIDs

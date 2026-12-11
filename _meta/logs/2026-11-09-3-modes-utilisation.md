@@ -53,10 +53,10 @@ et celle du 09/11 (docs) — aucun log n'avait été écrit depuis `2026-11-05-p
   projet tournait déjà). Consigné : PM2-01 §7, PM2-03 §7, `decisions.md`,
   checklist `gate-RfP.md` (item « Go/no-go décidé » coché). Fiche **v22**.
 - **WP-0029 — 2 copies dev/usage** : question utilisateur → avis « pour »
-  annoncé → go. Clone `C:/Users/<user>/SynologyDrive/code/github/assistant-projet-pm2-bundle`
+  annoncé → go. Clone `C:/Users/<user>/SynologyDrive/code/github/openkizuna-bundle`
   (du remote GitHub, origin = la forge). Constat d'implémentation : le moteur
-  cherche `.assistant.config` à SA racine (`assistant.ps1` ligne 37) → configs
-  machine (`.assistant.config` + `.assistant-projet.env`, gitignorés) copiées
+  cherche `.openkizuna.config` à SA racine (`kizuna.ps1` ligne 37) → configs
+  machine (`.openkizuna.config` + `.openkizuna-projet.env`, gitignorés) copiées
   dans la copie d'usage, `openproject_token_file` répointé en local.
   Convention : dev = dirty OK · usage = master seul, refresh délibéré.
 - **Règles globales opencode** (`~/.config/opencode/AGENTS.md`, chargement

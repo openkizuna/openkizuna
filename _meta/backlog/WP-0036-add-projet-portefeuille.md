@@ -34,10 +34,10 @@ séparément.
 1. **Question d'entrée** : « C'est un projet **trouvé lors du scan** (ou trouvable si on le lance),
    ou un projet **à créer** ? »
 2. **Branche « existant »** → lancer/présenter le **scan** (ou `liste` si le nom est connu) →
-   l'utilisateur choisit → `assistant add <dossier>` (zéro écrasement, conflit → l'utilisateur tranche).
+   l'utilisateur choisit → `kizuna add <dossier>` (zéro écrasement, conflit → l'utilisateur tranche).
 3. **Branche « créer »** → **montrer les racines** (les répertoires parents des répertoires qui
-   contiennent des projets = les racines de la config machine `.assistant.config`) → l'utilisateur
-   choisit une racine + le nom → `assistant new <nom> <racine>` → **création + initialisation**
+   contiennent des projets = les racines de la config machine `.openkizuna.config`) → l'utilisateur
+   choisit une racine + le nom → `kizuna new <nom> <racine>` → **création + initialisation**
    (projet mince : `projet.md` + `01..05` + `_meta` neuf + config de connexion + lanceur mince +
    bootstrap) → proposition du prochain pas (`cd <projet>` + `opencode`, l'agent annonce la phase).
 
@@ -57,12 +57,12 @@ séparément.
 
 ## Périmètre (prévu)
 
-- [ ] `.opencode/command/<nom>.md` (frontmatter `description` + `agent: assistant-projet`) :
+- [ ] `.opencode/command/<nom>.md` (frontmatter `description` + `agent: openkizuna-projet`) :
       le flow 2 branches ci-dessus, en appelant TOUJOURS le script natif (WP-0016 : la logique
       déterministe vit dans le script, l'IA présente et conduit).
 - [ ] Contraintes reprises du kit : **jamais écraser** un fichier pré-existant ; un seul projet
       à la fois ; ne jamais remplir un template au passage.
-- [ ] Références : header + notes des `assistant.ps1` / `assistant.sh`, `docs/prise-en-main.md`,
+- [ ] Références : header + notes des `kizuna.ps1` / `kizuna.sh`, `docs/prise-en-main.md`,
       `docs/install.md` (liste des slash-commands).
 - [ ] `decisions.md` : 1 ligne.
 - [ ] Validation terrain : depuis la racine du kit, `/ap-add-projet` (ou nom retenu) → les 2

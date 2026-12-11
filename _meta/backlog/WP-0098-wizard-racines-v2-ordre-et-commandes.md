@@ -51,7 +51,7 @@ Cible : **question → explication → état actuel → dossiers repérés → c
 | `ajout <chemin>` | prendre un chemin **à scanner** (sans passer par la liste) | accepte un chemin collé seul ; le chemin devient une racine candidate |
 | `ignore <n>` | **ignorer** un dossier repéré | doit **persister** (`racines_ignorees =` dans la config machine) — sinon il revient à chaque relance |
 | `fin` | on est content de la liste | écrit la config (remplace `V`/`Entrée`) |
-| `create` | **créer** un nouveau projet | demande le **nom** + la **racine** (parmi la sélection), puis délègue à la logique de `assistant new` — après écriture de la config |
+| `create` | **créer** un nouveau projet | demande le **nom** + la **racine** (parmi la sélection), puis délègue à la logique de `kizuna new` — après écriture de la config |
 
 ## La détection (« dossiers repérés ») — ce qui est proposé aujourd'hui vs demain
 
@@ -70,7 +70,7 @@ Cible : **question → explication → état actuel → dossiers repérés → c
 | # | Question | Position assistant |
 |---|---|---|
 | 1 | `1/2` ou `1/3` ? | **Pour `1/2`** : opencode n'est pas une étape, c'est un prérequis vérifié en silence (installé ? sinon proposer). L'étape 2 = connexions. |
-| 2 | `create` crée-t-il un **projet** ou une **racine** (dossier neuf) ? | **Pour le projet** (verbe demandé), mais **délégué** à `assistant new` — le wizard ne réimplémente pas la création. |
+| 2 | `create` crée-t-il un **projet** ou une **racine** (dossier neuf) ? | **Pour le projet** (verbe demandé), mais **délégué** à `kizuna new` — le wizard ne réimplémente pas la création. |
 | 3 | Périmètre par défaut de `rescan` | **Pour borné** (ancêtres + racines + `~`, profondeur 3) ; `rescan tout` seulement sur demande (coût + bruit). |
 | 4 | Où persiste `ignore` ? | **Pour la config machine** (`racines_ignorees =`), pas un fichier séparé (1 seul endroit à sauvegarder). |
 | 5 | Garder les sigles `A` / `0` / `V` ? | **Pour les garder en alias** (`A`=`ajout`, `V`=`fin`, `0`=tout décocher) — muscle memory des runs précédents. |
@@ -91,4 +91,4 @@ Cible : **question → explication → état actuel → dossiers repérés → c
 
 - Suite directe de WP-0097 (même écran, même famille de bugs) : la **reprise** est faite, l'**ordre** et le **vocabulaire** restent.
 - Le coût du `rescan tout` sur une machine SynologyDrive peut être de plusieurs minutes → **jamais** par défaut, et jamais bloquant sans affichage.
-- `create` suppose que la config est écrite **avant** l'appel : ordre = `fin` implicite, puis `assistant new`.
+- `create` suppose que la config est écrite **avant** l'appel : ordre = `fin` implicite, puis `kizuna new`.

@@ -61,7 +61,7 @@ source: "WP-0055 (22/11) — verbatim utilisateur 22/11 : la doc du produit = li
   repo du produit) — à distinguer du **git du projet** (quand on développe le produit) :
   le projet les **référence** et les suit comme **livrables**, mais elles ne vivent pas
   dans un dossier du projet. Ce kit : les docs du produit assistant vivent dans le repo
-  `assistant-projet-pm2` (`docs/`, README, …).
+  `openkizuna` (`docs/`, README, …).
 - Les skills `ap-doc-<slug>` sont **générées** par `tools/gen_skills.py` (WP-0050) — les
   codes portant des abrégés en lettres, l'id de la skill n'a pas de numéro.
 - Licence du contenu : **CC BY-SA 4.0** (licence contenu du kit).

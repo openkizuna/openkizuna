@@ -1,4 +1,4 @@
-# assistant-projet-pm2 (nom provisoire)
+# openkizuna
 
 **Une plateforme Markdown souveraine, résiliente et interopérable pour gérer des objets métier et des activités, avec PM² comme première méthode de gouvernance implémentée.**
 **A sovereign, resilient and interoperable Markdown platform for managing business objects and activities, with PM² as the first implemented governance method.**

@@ -56,9 +56,9 @@ aucune piste.
 
 ## Périmètre
 
-- [x] `assistant.ps1` : `Show-ProjetListe` + `Cmd-Statut` (introuvable → liste ; hors
+- [x] `kizuna.ps1` : `Show-ProjetListe` + `Cmd-Statut` (introuvable → liste ; hors
       projet → liste) + dispatch `^liste$` + menu 2 blocs + header
-- [x] `assistant.sh` : `liste_projects` + `cmd_statut` (idem) + dispatch `liste)` + menu
+- [x] `kizuna.sh` : `liste_projects` + `cmd_statut` (idem) + dispatch `liste)` + menu
       2 blocs + header
 - [x] `install.ps1` / `install.sh` : menu de fin restructuré + `liste` + `update`/`remark`
       manquants ajoutés

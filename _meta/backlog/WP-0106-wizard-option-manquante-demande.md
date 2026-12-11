@@ -39,14 +39,14 @@ Même chose pour une **commande inconnue** : proposer la liste des actes au lieu
 
 ## Critères de réalisation
 
-- [x] Helpers wizard dans `assistant.ps1` (`Test-Wizard`, `Ask-Texte`, `Ask-Obligatoire`, `Ask-Choix`, `Ask-Dossier`, `Ask-Projet`, `Get-Projets`)
+- [x] Helpers wizard dans `kizuna.ps1` (`Test-Wizard`, `Ask-Texte`, `Ask-Obligatoire`, `Ask-Choix`, `Ask-Dossier`, `Ask-Projet`, `Get-Projets`)
 - [x] `new` : nom → racine (choix parmi les racines + « autre chemin ») → cible existante (autre nom / add / annuler)
 - [x] `add` : dossier (candidats des racines sans assistant + chemin + « créer un projet neuf »)
 - [x] `commence` : projet (liste) · introuvable → créer / choisir / annuler · opencode absent → proposer
 - [x] `statut` : hors projet → liste puis « voir le détail d'un projet ? »
 - [x] `remark` : texte demandé (multiligne) + reste des arguments joints (bug : seul `$args[1]` était lu)
 - [x] commande inconnue → questions nommées au lieu de « Commande inconnue » + menu
-- [x] `assistant.sh` : parité complète
+- [x] `kizuna.sh` : parité complète
 - [x] menu + en-tête des 2 moteurs : mentionnent le wizard et les 2 variables d'environnement
 - [x] `docs/install.md` + `README.fr.md` + `README.en.md` : mention de la règle (1 bloc, tableau des commandes / bloc de démarrage)
 

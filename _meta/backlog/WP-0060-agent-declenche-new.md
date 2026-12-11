@@ -1,6 +1,6 @@
 ---
 wp_id: WP-0060
-titre: "L'agent déclenche `assistant new` (et `add`) lui-même — l'initialisation dans la démo"
+titre: "L'agent déclenche `kizuna new` (et `add`) lui-même — l'initialisation dans la démo"
 type: livrable
 statut: a-faire
 priorite: haute
@@ -21,11 +21,11 @@ op_modifie: "2026-12-02"
 op_id_num: "487934"
 ---
 
-# WP-0060 — L'agent déclenche `assistant new` lui-même
+# WP-0060 — L'agent déclenche `kizuna new` lui-même
 
 ## Objectif
 
-Aujourd'hui, la création du projet (`assistant new <nom>`) est une action **humaine**
+Aujourd'hui, la création du projet (`kizuna new <nom>`) est une action **humaine**
 (PS/bash) — l'agent opencode ne la déclenche pas. Pour la démo (WP-0059, acte 5),
 l'échéancier idéal est : le public dit *« on passe en initialisation »* → **l'agent
 crée le projet** → on remplit. Tracer le mécanisme qui l'autorise proprement.

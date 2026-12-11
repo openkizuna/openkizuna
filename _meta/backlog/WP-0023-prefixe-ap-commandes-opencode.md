@@ -1,6 +1,6 @@
 ---
 wp_id: WP-0023
-titre: "Préfixe /ap- sur les commandes opencode (espace de nommage réservé assistant-projet)"
+titre: "Préfixe /ap- sur les commandes opencode (espace de nommage réservé openkizuna-projet)"
 statut: en-cours
 priorite: haute
 phase: Lancement
@@ -31,8 +31,8 @@ ajouter ses propres slash-commands dans le même espace. `/statut`, `/scan` sont
 ## Décision (validée utilisateur, proposition 1)
 
 **Seules les commandes opencode (slash) prennent le préfixe `/ap-`** ; les commandes natives
-du script (`assistant new/scan/statut/add/update/remark/commence`) **gardent leur nom** —
-elles n'ont pas d'espace de nommage partagé (c'est toi qui tapes `assistant.ps1 scan` dans ton
+du script (`kizuna new/scan/statut/add/update/remark/commence`) **gardent leur nom** —
+elles n'ont pas d'espace de nommage partagé (c'est toi qui tapes `kizuna.ps1 scan` dans ton
 terminal, personne ne peut créer une commande concurrente là-dedans).
 
 - `statut` → **`/ap-statut-projet`** (nom + domaine, schéma validé par l'utilisateur)
@@ -46,8 +46,8 @@ terminal, personne ne peut créer une commande concurrente là-dedans).
 ## Périmètre
 
 - [x] `git mv` des 2 fichiers de commande (R dans l'index)
-- [x] Références slash mises à jour : `assistant.ps1` (header + 2 notes « Puis tester » +
-      1 commentaire), `assistant.sh` (idem), `README.fr.md` + `README.en.md` (menu agent :
+- [x] Références slash mises à jour : `kizuna.ps1` (header + 2 notes « Puis tester » +
+      1 commentaire), `kizuna.sh` (idem), `README.fr.md` + `README.en.md` (menu agent :
       `/ap-scan-projets` + ajout `/ap-statut-projet`), `docs/install.md` (3 refs),
       `docs/prise-en-main.md` (1 ref)
 - [x] Vérif : aucune ref `/statut`/`/scan` restante hors `_meta/` historique (les

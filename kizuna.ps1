@@ -1,4 +1,4 @@
-# assistant.ps1 - assistant-projet-pm2 : ENTRY-POINT NATIF (deterministe, sans IA, sans dependance)
+# kizuna.ps1 - openkizuna : ENTRY-POINT NATIF (deterministe, sans IA, sans dependance)
 # Principe : tout ce qui est faisable sans IA se fait sans IA.
 #   - l'IA (l'agent opencode) n'intervient QUE pour : conduire (mode B), ecouter (mode C), decider (add-ons).
 #   - le reste (trouver les projets, classer, lire le frontmatter, deployer) est deterministe -> ici.
@@ -12,7 +12,7 @@
 #   - le bootstrap (bootstrap.ps1/.sh, dans le projet) retablit le bundle SANS IA : pointer/chercher/installer,
 #     en annoncant + confirmant avant chaque action, puis propose le harness opencode.
 #
-# Usage : .\assistant.ps1 <cmd> [args]      (macOS/Linux : ./assistant.sh <cmd> [args])
+# Usage : .\kizuna.ps1 <cmd> [args]      (macOS/Linux : ./kizuna.sh <cmd> [args])
 #   scan               liste les projets des racines (assistes / pourraient / sans signal)
 #   statut <projet>    phase + gate + avancement d'un projet (sans argument : le projet courant, ou la liste)
 #   liste              les chantiers (nom + methode + phase + gate) - depuis le kit ou les racines (full : + le scan)
@@ -36,9 +36,9 @@ $Root = $PSScriptRoot
 $RegDir = Join-Path $Root "_meta/registry"
 $OldConn = Join-Path $RegDir "connexions.md"   # registre ANCIEN (fallback de transition)
 
-# Config machine a la racine du kit (WP-0017) : 1er des 3 noms qui existe.
+# Config machine a la racine du kit (WP-0017) : 1er des 6 noms qui existe (3 nouveaux + 3 legacy 11/12).
 $Config = $null
-foreach ($cn in @(".assistant.config", "assistant.config", "assistant.config.md")) {
+foreach ($cn in @(".openkizuna.config", "openkizuna.config", "openkizuna.config.md", ".assistant.config", "assistant.config", "assistant.config.md")) {
   if (Test-Path (Join-Path $Root $cn)) { $Config = Join-Path $Root $cn; break }
 }
 
@@ -340,8 +340,8 @@ function Deploy-Kit([string]$target, [string]$nom) {
   else { Copy-Item $giSrc (Join-Path $target ".gitignore"); $copied++ }
 
   # 5) Lanceur mince + bootstrap (les 2 : PS + bash, un par OS)
-  $map = @{ "assistant.ps1" = "lanceur-assistant.ps1"; "assistant.sh" = "lanceur-assistant.sh"; "bootstrap.ps1" = "bootstrap-assistant.ps1"; "bootstrap.sh" = "bootstrap-assistant.sh" }
-  foreach ($dst in @("assistant.ps1","assistant.sh","bootstrap.ps1","bootstrap.sh")) {
+  $map = @{ "kizuna.ps1" = "lanceur-openkizuna.ps1"; "kizuna.sh" = "lanceur-openkizuna.sh"; "bootstrap.ps1" = "bootstrap-openkizuna.ps1"; "bootstrap.sh" = "bootstrap-openkizuna.sh" }
+  foreach ($dst in @("kizuna.ps1","kizuna.sh","bootstrap.ps1","bootstrap.sh")) {
     $s = Join-Path $Root ("tools/templates/" + $map[$dst])
     if (Test-Path (Join-Path $target $dst)) { $skipped += $dst }
     else { Copy-Item $s (Join-Path $target $dst); $copied++ }
@@ -358,7 +358,7 @@ function Deploy-Kit([string]$target, [string]$nom) {
     $ls = '  "skills": ["' + $bs + '/.opencode/skills"]'
     $jl = @('{',
       '  "$schema": "https://opencode.ai/config.json",',
-      '  "default_agent": "assistant-projet",',
+      '  "default_agent": "openkizuna-projet",',
       $li,
       $ls,
       '}')
@@ -402,7 +402,7 @@ function Deploy-Harness([string]$target, [string]$bundle, [string]$meta) {
     $ls = '  "skills": ["' + $bs + '/.opencode/skills"]'
     $jl = @('{',
       '  "$schema": "https://opencode.ai/config.json",',
-      '  "default_agent": "assistant-projet",',
+      '  "default_agent": "openkizuna-projet",',
       $li,
       $ls,
       '}')
@@ -439,7 +439,7 @@ function Cmd-Remarque([string]$msg) {
     $p = $x.Chemin
   }
   if ([string]::IsNullOrWhiteSpace($msg)) {
-    if (-not $wiz) { Write-Host "Usage : assistant remark <ta remarque>"; return }
+    if (-not $wiz) { Write-Host "Usage : kizuna remark <ta remarque>"; return }
     Write-Host "  Ta remarque (une ligne vide pour terminer) :"
     $lignes = @()
     while ($true) {
@@ -494,7 +494,10 @@ function Cmd-Sync([bool]$forceHarness) {
   if ($ref -eq "") { $ref = "latest" }
   $b = Read-ConfLine $localf "assistant_local"
   if ($ref -ne "latest" -and (Test-Path (Join-Path $b "versions"))) { $b = Join-Path $b "versions/$ref" }
-  $bValid = ($b -ne "") -and (Test-Path (Join-Path $b "assistant.ps1")) -and (Test-Path (Join-Path $b ".assistant.version"))
+  # Bundle valide : moteur (nouveau ou ancien nom) + marqueur version (nouveau ou ancien) - zéro breaking (11/12).
+  $bEngine = (Test-Path (Join-Path $b "kizuna.ps1")) -or (Test-Path (Join-Path $b "assistant.ps1"))
+  $bMarker = (Test-Path (Join-Path $b ".openkizuna.version")) -or (Test-Path (Join-Path $b ".assistant.version"))
+  $bValid = ($b -ne "") -and $bEngine -and $bMarker
   if (-not $bValid) {
     Write-Host ""
     Write-Host "Pas de bundle valide sur cette machine (assistant_local : $(if ($b -eq '') { '(non defini)' } else { $b }))."
@@ -504,7 +507,8 @@ function Cmd-Sync([bool]$forceHarness) {
   Write-Host ""
   Write-Host "sync - projet : $p"
   Write-Host "  Bundle  : $b"
-  $ver = (Get-Content (Join-Path $b ".assistant.version") -TotalCount 1).Trim()
+  if (Test-Path (Join-Path $b ".openkizuna.version")) { $ver = (Get-Content (Join-Path $b ".openkizuna.version") -TotalCount 1).Trim() }
+  else { $ver = (Get-Content (Join-Path $b ".assistant.version") -TotalCount 1).Trim() }
   Write-Host ("  Version : {0}   (reference : {1})" -f $ver, $ref)
   # Si le bundle est un repo git local : arriere local vs upstream (sans reseau, best effort).
   if (Test-Path (Join-Path $b ".git")) {
@@ -516,15 +520,15 @@ function Cmd-Sync([bool]$forceHarness) {
     } catch { }
   }
   # 2) Presence du lanceur mince + du bootstrap (ajout des absents seulement).
-  $map = @{ "assistant.ps1" = "lanceur-assistant.ps1"; "assistant.sh" = "lanceur-assistant.sh"; "bootstrap.ps1" = "bootstrap-assistant.ps1"; "bootstrap.sh" = "bootstrap-assistant.sh" }
+  $map = @{ "kizuna.ps1" = "lanceur-openkizuna.ps1"; "kizuna.sh" = "lanceur-openkizuna.sh"; "bootstrap.ps1" = "bootstrap-openkizuna.ps1"; "bootstrap.sh" = "bootstrap-openkizuna.sh" }
   $addedFiles = @()
-  foreach ($dst in @("assistant.ps1","assistant.sh","bootstrap.ps1","bootstrap.sh")) {
+  foreach ($dst in @("kizuna.ps1","kizuna.sh","bootstrap.ps1","bootstrap.sh")) {
     $s = Join-Path $b ("tools/templates/" + $map[$dst])
     if ((Test-Path $s) -and -not (Test-Path (Join-Path $p $dst))) { Copy-Item $s (Join-Path $p $dst); $addedFiles += $dst }
   }
   if ($addedFiles.Count -gt 0) { Write-Host ("  Lanceur : ajoutes (absents) - {0}" -f ($addedFiles -join ", ")) }
   # 3) Le harness opencode
-  $ocAgent = Join-Path $p ".opencode/agent/assistant-projet.md"
+  $ocAgent = Join-Path $p ".opencode/agent/openkizuna-projet.md"
   $ocJson = Join-Path $p "opencode.json"
   $need = (-not (Test-Path $ocAgent)) -or (-not (Test-Path $ocJson))
   if ($forceHarness) {
@@ -545,7 +549,7 @@ function Cmd-Sync([bool]$forceHarness) {
     if ($a -eq "o" -or $a -eq "oui" -or $a -eq "yes" -or $a -eq "y") {
       $added = @(Deploy-Harness -Target $p -Bundle $b -Meta $meta)
       foreach ($x in $added) { Write-Host ("    + {0}" -f $x) }
-    } else { Write-Host "  Passe - a refaire :  .\assistant.ps1 sync" }
+    } else { Write-Host "  Passe - a refaire :  .\kizuna.ps1 sync" }
   } else {
     Write-Host "  Harness : deploye."
   }
@@ -615,7 +619,7 @@ function Cmd-Scan {
       }
     }
     if ($parts.Count -gt 0) {
-      Write-Host "  [A completer]  (le numero sert a :  assistant add <n>)"
+      Write-Host "  [A completer]  (le numero sert a :  kizuna add <n>)"
       foreach ($d in $parts) {
         $candNum++
         $candChemin += $d.FullName
@@ -623,14 +627,14 @@ function Cmd-Scan {
         $hasA = Test-Path (Join-Path $d.FullName "AGENT-projet.md")
         $hasM = Test-Path (Join-Path $d.FullName $mfScan)
         $detail = "partiel (projet.md + $mfScan/ attendus)"
-        if ($hasM -and -not $hasP) { $detail = "projet sans code (ne contient que $mfScan) -> assistant add" }
-        elseif ($hasP -and -not $hasM) { $detail = "manque $mfScan/ -> assistant add" }
-        elseif ($hasA -and -not $hasP) { $detail = "copie du kit sans projet.md -> assistant add" }
+        if ($hasM -and -not $hasP) { $detail = "projet sans code (ne contient que $mfScan) -> kizuna add" }
+        elseif ($hasP -and -not $hasM) { $detail = "manque $mfScan/ -> kizuna add" }
+        elseif ($hasA -and -not $hasP) { $detail = "copie du kit sans projet.md -> kizuna add" }
         Write-Host ("    ~ {0,2}. {1}  -  {2}" -f $candNum, $d.Name, $detail)
       }
     }
     if ($pourrs.Count -gt 0) {
-      Write-Host "  [Pourraient (signaux)]  (le numero sert a :  assistant add <n>)"
+      Write-Host "  [Pourraient (signaux)]  (le numero sert a :  kizuna add <n>)"
       foreach ($p in $pourrs) {
         $candNum++
         $candChemin += $p.Dir.FullName
@@ -640,7 +644,7 @@ function Cmd-Scan {
       }
     }
     if ($plain.Count -gt 0) {
-      Write-Host "  [Sans signal]  (le numero sert a :  assistant add <n>)"
+      Write-Host "  [Sans signal]  (le numero sert a :  kizuna add <n>)"
       foreach ($d in $plain) {
         $candNum++
         $candChemin += $d.FullName
@@ -652,8 +656,8 @@ function Cmd-Scan {
   }
   Write-Host ""
   Write-Host ("Total : {0} dossiers - {1} assistes, {2} a completer, {3} pourraient, {4} sans signal" -f ($t_kit + $t_part + $t_pour + $t_plain), $t_kit, $t_part, $t_pour, $t_plain)
-  Write-Host "Travailler sur un projet :  assistant commence <nom>   (ou, dans opencode : 'commence le projet <nom>')"
-  Write-Host "Ajouter l'assistant (mince) a un dossier :  assistant add <dossier>   (ou  add <n> = le numero d'un candidat ci-dessus)   (jamais d'ecrasement)"
+  Write-Host "Travailler sur un projet :  kizuna commence <nom>   (ou, dans opencode : 'commence le projet <nom>')"
+  Write-Host "Ajouter l'assistant (mince) a un dossier :  kizuna add <dossier>   (ou  add <n> = le numero d'un candidat ci-dessus)   (jamais d'ecrasement)"
   if ($wiz -and $candChemin.Count -gt 0) {
     $r = Ask-Texte "Placer l'assistant sur un numero de candidat ? (vide = ne rien faire)" ""
     if ($null -ne $r -and $r.Trim() -ne "") {
@@ -674,7 +678,7 @@ function Cmd-Scan {
 # Show-ProjetListe : la liste des chantiers (methode + nom + phase + gate) - WP-0024 + N-040.
 # La methode primaire s'affiche AVANT le statut (decision 08/12) : frontmatter methode: ;
 # le fallback est explicite ("methode non declaree"), jamais un vide [ / ].
-# Argument $full (N-040) : liste + le scan complet (les candidats y portent un numero = assistant add <n>).
+# Argument $full (N-040) : liste + le scan complet (les candidats y portent un numero = kizuna add <n>).
 function Show-ProjetListe([bool]$full = $false) {
   $rows = @()
   foreach ($d in @(Get-Projets)) {
@@ -694,7 +698,7 @@ function Show-ProjetListe([bool]$full = $false) {
   }
   if ($full) {
     Write-Host ""
-    Write-Host "  Les dossiers SANS l'assistant (le numero sert a :  assistant add <n>) :"
+    Write-Host "  Les dossiers SANS l'assistant (le numero sert a :  kizuna add <n>) :"
     Cmd-Scan
   } else {
     Write-Host "  (les dossiers SANS l'assistant (candidats a installer) :  scan   -  ou :  liste full)"
@@ -792,7 +796,7 @@ function Cmd-New([string]$name, [string]$rootOverride, [bool]$doc) {
   $wiz = Test-Wizard
   # Nom (requis) : question si manquant.
   if ([string]::IsNullOrWhiteSpace($name)) {
-    if (-not $wiz) { Write-Host "Usage : assistant new <nom> [racine] [-doc]"; return }
+    if (-not $wiz) { Write-Host "Usage : kizuna new <nom> [racine] [-doc]"; return }
     Write-Host ""
     Write-Host "  Creation d'un projet MINCE : la doc + la config de connexion + le lanceur (l'outillage reste dans le bundle)."
     $name = Ask-Obligatoire "Nom du projet"
@@ -807,7 +811,7 @@ function Cmd-New([string]$name, [string]$rootOverride, [bool]$doc) {
   if ([string]::IsNullOrWhiteSpace($rroot)) {
     $roots = @(Get-Racines)
     if (-not $wiz) {
-      if ($roots.Count -eq 0) { Write-Host "Aucune racine definie : passe une racine (assistant new <nom> <racine>) ou lance install."; return }
+      if ($roots.Count -eq 0) { Write-Host "Aucune racine definie : passe une racine (kizuna new <nom> <racine>) ou lance install."; return }
       $rroot = $roots[0]
     } elseif ($roots.Count -gt 0) {
       $n = Ask-Choix "Dans quelle racine creer '$name' ?" (@($roots) + @("autre chemin (a saisir)")) 1
@@ -855,9 +859,9 @@ function Cmd-New([string]$name, [string]$rootOverride, [bool]$doc) {
     Write-Host "Projet documentaire cree (sans kit) : $target"
     Write-Host ("  {0}/ a l etat (fiche + squelette) - le repo ne contient que la couche meta." -f $MetaFolder)
     Write-Host ""
-    Write-Host "  Plus tard, si le kit complet est utile : assistant add <nom>  (zero ecrasement, $MetaFolder conserve)"
+    Write-Host "  Plus tard, si le kit complet est utile : kizuna add <nom>  (zero ecrasement, $MetaFolder conserve)"
     Write-Host "  Prochain pas :"
-    Write-Host "    avec l'agent : assistant add <nom>  puis  cd $target  +  opencode  (test : il annonce la phase)"
+    Write-Host "    avec l'agent : kizuna add <nom>  puis  cd $target  +  opencode  (test : il annonce la phase)"
     Write-Host "    sans l'agent : ouvrir $MetaFolder/fiche.md et travailler le markdown directement"
     return
   }
@@ -878,9 +882,9 @@ function Cmd-New([string]$name, [string]$rootOverride, [bool]$doc) {
   Write-Host "    cd $target"
   Write-Host "    opencode   (l'agent lit le protocole via opencode.json -> annonce la phase + gate : C'EST LE TEST)"
   Write-Host "  Puis tester :  /ap-statut-projet   (phase + gate + avancement)  -  et dire : ' commence le projet '"
-  Write-Host "  Verifier le bundle + le harness :  .\assistant.ps1 sync   (depuis le projet)"
-  Write-Host "  Une remarque sur le kit ? Note-la :  assistant remark '...'  (depuis le projet, remonte au projet assistant)"
-  Write-Host "  (ou, sans ouvrir opencode : assistant commence $name)"
+  Write-Host "  Verifier le bundle + le harness :  .\kizuna.ps1 sync   (depuis le projet)"
+  Write-Host "  Une remarque sur le kit ? Note-la :  kizuna remark '...'  (depuis le projet, remonte au projet assistant)"
+  Write-Host "  (ou, sans ouvrir opencode : kizuna commence $name)"
 }
 
 # Resolution de la cible de `add` : dossier courant / chemin / nom sous une racine. $null si introuvable.
@@ -923,14 +927,14 @@ function Cmd-Add([string]$path) {
       foreach ($x in @($pCat + $oCat + $lCat)) { $cand += $x.FullName }
     }
     if ($cand.Count -lt $n) {
-      Write-Host ("  Le numero {0} n'existe pas ({1} candidat(s) reperes) - relancer :  assistant scan" -f $n, $cand.Count)
+      Write-Host ("  Le numero {0} n'existe pas ({1} candidat(s) reperes) - relancer :  kizuna scan" -f $n, $cand.Count)
       return
     }
     $path = $cand[$n - 1]
     Write-Host ("  -> {0}" -f $path)
   }
   if ([string]::IsNullOrWhiteSpace($path)) {
-    if (-not $wiz) { Write-Host "Usage : assistant add <dossier>"; return }
+    if (-not $wiz) { Write-Host "Usage : kizuna add <dossier>"; return }
     # Les candidats : les dossiers des racines qui n'ont PAS encore l'assistant.
     $cands = @()
     foreach ($r in (Get-Racines)) {
@@ -959,7 +963,7 @@ function Cmd-Add([string]$path) {
   }
   $target = Resolve-AddTarget $path
   while ($null -eq $target) {
-    if (-not $wiz) { Write-Host "Dossier introuvable : $path (cherche le dossier courant + les racines) - pour un projet NEUF : assistant new <nom>"; return }
+    if (-not $wiz) { Write-Host "Dossier introuvable : $path (cherche le dossier courant + les racines) - pour un projet NEUF : kizuna new <nom>"; return }
     Write-Host "  Dossier introuvable : $path  (cherche le dossier courant + les racines)"
     $n = Ask-Choix "Que faire ?" @("saisir un autre chemin","creer ce dossier et l'equiper","annuler") 1
     if ($n -eq 0) { Write-Host "  Annule."; return }
@@ -996,16 +1000,16 @@ function Cmd-Add([string]$path) {
   Write-Host "    cd $target"
   Write-Host "    opencode   (l'agent lit le protocole via opencode.json -> annonce la phase + gate : C'EST LE TEST)"
   Write-Host "  Puis tester :  /ap-statut-projet   (phase + gate + avancement)  -  et dire : ' commence le projet '"
-  Write-Host "  Verifier le bundle + le harness :  .\assistant.ps1 sync   (depuis le projet)"
-  Write-Host "  Une remarque sur le kit ? Note-la :  assistant remark '...'  (depuis le projet, remonte au projet assistant)"
-  Write-Host "  (ou, sans ouvrir opencode : assistant commence $leaf)"
+  Write-Host "  Verifier le bundle + le harness :  .\kizuna.ps1 sync   (depuis le projet)"
+  Write-Host "  Une remarque sur le kit ? Note-la :  kizuna remark '...'  (depuis le projet, remonte au projet assistant)"
+  Write-Host "  (ou, sans ouvrir opencode : kizuna commence $leaf)"
 }
 
 function Cmd-Commence([string]$name) {
   $wiz = Test-Wizard
   $p = $null
   if ([string]::IsNullOrWhiteSpace($name)) {
-    if (-not $wiz) { Write-Host "Usage : assistant commence <nom>"; return }
+    if (-not $wiz) { Write-Host "Usage : kizuna commence <nom>"; return }
     $projs = @(Get-Projets)
     if ($projs.Count -eq 0) {
       Write-Host "  Aucun projet dans les racines : on peut en creer un tout de suite."
@@ -1023,7 +1027,7 @@ function Cmd-Commence([string]$name) {
     $p = Find-Project $name
   }
   while ($null -eq $p) {
-    if (-not $wiz) { Write-Host "Projet '$name' introuvable. Pour le creer : assistant new ${name}"; return }
+    if (-not $wiz) { Write-Host "Projet '$name' introuvable. Pour le creer : kizuna new ${name}"; return }
     Write-Host "  Projet '$name' introuvable."
     $n = Ask-Choix "Que faire ?" @("le creer maintenant (new)","choisir un projet existant","annuler") 1
     if ($n -eq 0 -or $n -eq 3) { Write-Host "  Annule."; return }
@@ -1035,7 +1039,7 @@ function Cmd-Commence([string]$name) {
   if (-not (Get-Command opencode -ErrorAction SilentlyContinue)) {
     if (-not $wiz) { Write-Host "opencode absent. L'installer : npm install -g opencode-ai  (puis relancer)"; return }
     $n = Ask-Choix "opencode n'est pas installe sur cette machine - que faire ?" @("afficher la commande d'installation","afficher le chemin du projet","annuler") 1
-    if ($n -eq 1) { Write-Host "  npm install -g opencode-ai   (puis relancer : assistant commence $name)" }
+    if ($n -eq 1) { Write-Host "  npm install -g opencode-ai   (puis relancer : kizuna commence $name)" }
     elseif ($n -eq 2) { Write-Host "  Projet : $p" }
     else { Write-Host "  Annule." }
     return
@@ -1047,7 +1051,7 @@ function Cmd-Commence([string]$name) {
   try { opencode } finally { Pop-Location }
 }
 
-# -- Menu d'etat (WP-0039) : "assistant menu" v1 --
+# -- Menu d'etat (WP-0039) : "kizuna menu" v1 --
 # Les actions a envisager AU VU DE L'ETAT :
 #   dans un projet  -> l'etat (phase, gate, avancement, A confirmer, roles, WPs, git) + les actions proposees
 #   hors projet     -> le portefeuille (projets des racines + etat du gate) + les projets a pousser
@@ -1264,11 +1268,11 @@ function Cmd-JournalWatch([string[]]$ex) {
   # demarrage (idempotent)
   if ($flag -ne "oui" -and $flag -ne "yes" -and $flag -ne "true" -and $flag -ne "1") {
     Write-Host "journal_notepad n'est pas active dans la config machine (journal_notepad = $flag)"
-    Write-Host "  -> ajouter dans .assistant.config :  journal_notepad = oui"
+    Write-Host "  -> ajouter dans .openkizuna.config :  journal_notepad = oui"
     return
   }
   if ($editor -eq "") {
-    Write-Host "note_editor manquant dans la config machine (.assistant.config)"
+    Write-Host "note_editor manquant dans la config machine (.openkizuna.config)"
     Write-Host "  -> ajouter :  note_editor = <chemin de l'editeur de note>"
     return
   }
@@ -1279,13 +1283,13 @@ function Cmd-JournalWatch([string[]]$ex) {
       return
     }
   }
-  $ps1 = Join-Path $Root "assistant.ps1"
+  $ps1 = Join-Path $Root "kizuna.ps1"
   $proc = Start-Process -FilePath "powershell.exe" -ArgumentList @("-NoProfile","-WindowStyle","Hidden","-ExecutionPolicy","Bypass","-File",$ps1,"journal-watch","-run",$journal,$editor,$pidfile) -PassThru
   Start-Sleep -Milliseconds 800
   if (Get-Process -Id $proc.Id -ErrorAction SilentlyContinue) {
     Write-Host "watcher du journal demarre (PID $($proc.Id)) : $journal"
     Write-Host "  -> l'editeur s'ouvrira a chaque creation/modification du journal (polling 2s)"
-    Write-Host "  -> arret : assistant journal-watch -stop   -   statut : assistant journal-watch -statut"
+    Write-Host "  -> arret : kizuna journal-watch -stop   -   statut : kizuna journal-watch -statut"
   } else {
     Write-Host "ATTENTION : demarrage du watcher echoue - relancer journal-watch"
   }

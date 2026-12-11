@@ -1,6 +1,6 @@
 ---
 wp_id: WP-0039
-titre: "« assistant menu » v1 — commande d'état : les actions à envisager au vu de l'état du projet (dans ET hors opencode)"
+titre: "« kizuna menu » v1 — commande d'état : les actions à envisager au vu de l'état du projet (dans ET hors opencode)"
 type: livrable
 statut: en-cours
 priorite: haute
@@ -8,7 +8,7 @@ phase: Planification
 roles: [cp]
 sp_id: ""
 op_id: "PROJET-208"
-source: "session du 17/11/2026 — verbatim : 'ajoutons une commande à l'assistant qui va fonctionner dans ou hors de opencode. /assistant-menu : elle affiche un menu des actions à envisager au vu de l'état du projet' + 'ajouter un ticket de type livrable qui \"assistant menu\" v1'"
+source: "session du 17/11/2026 — verbatim : 'ajoutons une commande à l'assistant qui va fonctionner dans ou hors de opencode. /openkizuna-menu : elle affiche un menu des actions à envisager au vu de l'état du projet' + 'ajouter un ticket de type livrable qui \"kizuna menu\" v1'"
 créé: 2026-11-17
 mis_a_jour: "2026-11-18 (miroir CSV 02/12)"
 op_id_doublon: [PROJET-13, PROJET-67, PROJET-136]
@@ -21,7 +21,7 @@ op_modifie: "2026-12-02"
 op_id_num: "487914"
 ---
 
-# WP-0039 — « assistant menu » v1 (livrable)
+# WP-0039 — « kizuna menu » v1 (livrable)
 
 ## Objectif
 
@@ -32,12 +32,12 @@ Une **seule commande, dans et hors opencode**, qui affiche **les actions à envi
 
 ## La commande
 
-- **Natif** : `assistant menu` (moteur : `assistant.ps1` / `assistant.sh` — source unique, même règle que
+- **Natif** : `kizuna menu` (moteur : `kizuna.ps1` / `kizuna.sh` — source unique, même règle que
   `statut`/`scan` : lecture déterministe, sans IA). Le menu statique (toutes les commandes) reste sur
   `?` / sans argument.
-- **opencode** : slash-commande **`/assistant-menu`** (`.opencode/command/assistant-menu.md`) — pont mince :
+- **opencode** : slash-commande **`/openkizuna-menu`** (`.opencode/command/openkizuna-menu.md`) — pont mince :
   elle **appelle le natif**, l'agent présente le résultat + le raisonnement PM² (gate, WPs, mode C).
-  Le nom `/assistant-menu` est **EXPLICITE de l'utilisateur** (verbatim 17/11) : exception au schéma
+  Le nom `/openkizuna-menu` est **EXPLICITE de l'utilisateur** (verbatim 17/11) : exception au schéma
   `/ap-<nom>-<domaine>` (WP-0023). Si le schéma l'emporte plus tard : ajouter l'alias `/ap-menu-projet`
   (1 fichier en double), sans renommer.
 
@@ -45,9 +45,9 @@ Une **seule commande, dans et hors opencode**, qui affiche **les actions à envi
 
 - [x] `menu` natif (PS) : vue projet (état + actions proposées) + vue portefeuille (hors projet)
 - [x] `menu` natif (bash) : parité PS (18/11 : parité vérifiée item par item — aConfirmer 59/59, WPs ouverts 23/23, git dirty 47/47, liste haute priorité limitée à 3)
-- [x] `/assistant-menu` (opencode) : pont mince vers le natif + interprétation PM²
+- [x] `/openkizuna-menu` (opencode) : pont mince vers le natif + interprétation PM²
 - [x] Champ `type` du ticket (format WP — `backlog/README.md`, valeur `livrable`)
-- [ ] Validation terrain : `assistant menu` natif dans un projet ET hors projet + `/assistant-menu` dans opencode (relancer la session)
+- [ ] Validation terrain : `kizuna menu` natif dans un projet ET hors projet + `/openkizuna-menu` dans opencode (relancer la session)
 - [ ] Propagation bundle (refresh délibéré WP-0033) + `sync` des projets existants (le fichier de commande voyage via `deploy_harness`)
 - [x] Docs : 1 ligne dans `README.fr.md` / `README.en.md` / `docs/install.md`
 

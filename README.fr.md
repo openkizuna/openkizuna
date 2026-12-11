@@ -1,6 +1,12 @@
-# assistant-projet-pm2 (nom provisoire)
+# openkizuna
 
 **Une plateforme Markdown souveraine, résiliente et interopérable pour gérer des objets métier et des activités, avec PM² comme première méthode de gouvernance implémentée.**
+
+> **À propos du nom** — *openkizuna* est le nom retenu le 11/12/2026. C'est la fin d'une
+> hésitation assumée sur le nom : l'historique complet (candidats « assistant-méthode »,
+> « auxiliaire », refus de « PROJET » et de « chantier », critères) vit dans le journal des
+> échanges du repo (entrées 010 → 027). Le nom d'un dérivé ou d'un fork doit rester
+> **distinct et non trompeur** (section « Origine & forks »).
 
 > **Le projet a commencé comme un assistant de constitution de projets PM². Il devient progressivement quelque chose de plus général : une couche indépendante entre tes activités, tes méthodes et les outils qui les hébergent.**
 >
@@ -20,7 +26,7 @@ Par exemple :
 type: work-package
 id: WP-0027
 status: in-progress
-project: assistant-projet-pm2
+project: openkizuna
 ---
 
 # WP-0027
@@ -39,7 +45,7 @@ Cette convention volontairement légère constitue le socle du projet.
   - [🔐 Souverain : tes objets sont dans l'espace de fichiers que tu choisis](#-souverain--tes-objets-sont-dans-lespace-de-fichiers-que-tu-choisis)
   - [🌍 Universel : les méthodes enrichissent le modèle, elles ne l'enferment pas](#-universel--les-méthodes-enrichissent-le-modèle-elles-ne-lenferment-pas)
   - [🔌 Interopérable : Markdown comme format pivot](#-interopérable--markdown-comme-format-pivot)
-- [Et l'assistant dans tout ça ?](#et-lassistant-dans-tout-ça-)
+- [Et l'assistance dans tout ça ?](#et-lassistance-dans-tout-ça-)
 - [État actuel : PM² est le premier cas d'usage complet](#état-actuel--pm-est-le-premier-cas-dusage-complet)
 - [Démarrage rapide](#démarrage-rapide)
 - [Le principe du « projet mince »](#le-principe-du--projet-mince-)
@@ -156,13 +162,13 @@ Cela ouvre la voie aux connecteurs avec les outils réellement utilisés par les
 
 ---
 
-## Et l'assistant dans tout ça ?
+## Et l'assistance dans tout ça ?
 
-Il reste important, mais il n'est plus nécessaire de considérer **l'assistant comme le cœur du système**.
+Il reste important, mais il n'est plus nécessaire de considérer **l'assistance comme le cœur du système**.
 
 L'assistance est une manière d'interagir avec ces objets.
 
-Aujourd'hui, l'assistant sait notamment accompagner la constitution et la conduite d'un projet PM² :
+Aujourd'hui, l'agent IA sait notamment accompagner la constitution et la conduite d'un projet PM² :
 
 - il **pose les questions** correspondant aux artefacts et aux phases ;
 - il remplit progressivement la documentation avec toi ;
@@ -175,7 +181,7 @@ L'IA est donc une couche facultative au-dessus des objets métier, pas une condi
 
 **Principe : tout ce qui est faisable sans IA se fait sans IA.**
 
-Les scripts natifs (`assistant.ps1` / `assistant.sh`) assurent les opérations déterministes : scanner, classer, lire le frontmatter, créer un projet mince, contrôler son état, retrouver le bundle ou rétablir une connexion.
+Les scripts natifs (`kizuna.ps1` / `kizuna.sh`) assurent les opérations déterministes : scanner, classer, lire le frontmatter, créer un projet mince, contrôler son état, retrouver le bundle ou rétablir une connexion.
 
 L'agent intervient là où raisonner ou dialoguer apporte quelque chose : **conduire, écouter, interpréter et proposer**.
 
@@ -222,8 +228,8 @@ Tu peux donc **le tester aujourd'hui comme assistant PM²**, tout en expériment
 
 2. Utilise le menu natif, sans IA :
 
-   assistant.ps1     Windows
-   assistant.sh      macOS/Linux
+   kizuna.ps1     Windows
+   kizuna.sh      macOS/Linux
 
    scan               → liste les projets existants
    statut <projet>    → phase + gate + avancement
@@ -301,13 +307,13 @@ Un ancien projet peut donc continuer à fonctionner et migrer lorsqu'on le déci
 ## Le bundle
 
 ```text
-assistant.ps1 / assistant.sh
+kizuna.ps1 / kizuna.sh
     ← moteur natif : scan, statut, new, add, sync, bootstrap, commence
 
 install.ps1 / install.sh
     ← installation et configuration transversale
 
-.assistant.version
+.openkizuna.version
     ← version du bundle
 
 versions/
@@ -390,7 +396,7 @@ Et le `bootstrap` permet ensuite de remonter l'échelle en rétablissant la conn
 
 | Concept | Rôle | Exemple |
 |---|---|---|
-| **agent** | Qui dialogue et porte le rôle d'assistance | `assistant-projet` |
+| **agent** | Qui dialogue et porte le rôle d'assistance | `openkizuna-projet` |
 | **command** | Action explicitement déclenchée, notamment vers le moteur natif | `/ap-scan-projets`, `/ap-statut-projet` |
 | **skill** | Procédure spécialisée chargée lorsque le contexte le nécessite | à venir |
 
@@ -465,7 +471,7 @@ L'objectif à terme n'est cependant pas d'accumuler des intégrations spécifiqu
 
 C'est d'établir un **modèle d'échange suffisamment simple pour qu'un nouvel outil puisse devenir un producteur, un consommateur ou un synchronisateur d'objets métier.**
 
-📬 Une idée de connexion ? [Propose-la dans l'issue dédiée](https://github.com/Moosh-be/assistant-projet-pm2/issues/1) en précisant l'outil, le cas d'usage, la direction souhaitée (import, export ou bidirectionnel) et, si disponible, son API/SDK.
+📬 Une idée de connexion ? [Propose-la dans l'issue dédiée](https://github.com/Moosh-be/openkizuna/issues/1) en précisant l'outil, le cas d'usage, la direction souhaitée (import, export ou bidirectionnel) et, si disponible, son API/SDK.
 
 ---
 
@@ -509,9 +515,9 @@ Le contenu vit dans la doc — le readme pointe :
 
 ## Origine & forks
 
-- **Origine** : ce dépôt est l'**original** de ce travail — le nom **assistant-méthode** (repo : `assistant-projet-pm2`, renommage en cours) y est attaché.
+- **Origine** : ce dépôt est l'**original** de ce travail — le nom **openkizuna** (repo : `openkizuna`, renommage en cours) y est attaché.
 - **Forks & noms** : un fork ou un dérivé doit **citer son origine** (ce dépôt + l'auteur) et utiliser un **nom distinct, non trompeur** — il ne doit pas se présenter comme l'original, ni comme une extension officielle.
-- **Fork de votre organisation** (`assistant-méthode-organisation`, privé, GitLab) : préconfiguration de votre organisation du kit ; flux **unidirectionnel** — ses modifications ne remontent pas vers ce dépôt.
+- **Fork de votre organisation** (`openkizuna-organisation`, privé, GitLab) : préconfiguration de votre organisation du kit ; flux **unidirectionnel** — ses modifications ne remontent pas vers ce dépôt.
 - Les **contributions PM²** référencées (guides officiels) restent sous leur licence d'origine (CC BY) — fichiers séparés, crédités.
 
 ---
@@ -521,7 +527,7 @@ Le contenu vit dans la doc — le readme pointe :
 **Des objets métier en Markdown qui t'appartiennent, des méthodes pour les gouverner, des connecteurs pour les échanger, et de l'IA quand elle apporte réellement quelque chose.**
 
 -------------------------
-# assistant-projet-pm2 — assistant de constitution de projet PM² (le bundle — projets minces)
+# openkizuna — assistant de constitution de projet PM² (le bundle — projets minces)
 
 > **Ce que c'est** : un **assistant Markdown + protocole d'agent IA** qui t'aide à **constituer et mener un projet selon PM²** (v3.0.1). **Le projet est MINCE** : le projet = la **data** (un dossier : `projet.md`, les phases `01..05`, `_meta`) ; l'**outillage** (templates, checklists, protocole, harness agent) = **ce repo, le « bundle »**, pointé par la config de connexion du projet. Un projet sync chez un tiers ne porte que la doc + la config + un lanceur mince + un bootstrap qui retablit le lien vers le bundle **sans IA** (pointer / chercher / installer, annonce + confirmation à chaque action).
 >
@@ -529,7 +535,7 @@ Le contenu vit dans la doc — le readme pointe :
 >
 > **Pile par défaut** : n'importe quel agent IA qui lit un dossier (**opencode** par défaut — « le marteau ») + n'importe quel gestionnaire de notes Markdown (**Obsidian** par défaut — « le coffre »).
 >
-> **Principe** : *tout ce qui est faisable sans IA, se fait sans IA.* Le script natif (`assistant.ps1` / `assistant.sh`) fait le travail déterministe (scanner, classer, lire le frontmatter, **déployer le projet mince**, pointer le bundle) ; l'agent ne raisonne que là où c'est nécessaire : **conduire** (mode B), **écouter** (mode C), **décider** (add-ons).
+> **Principe** : *tout ce qui est faisable sans IA, se fait sans IA.* Le script natif (`kizuna.ps1` / `kizuna.sh`) fait le travail déterministe (scanner, classer, lire le frontmatter, **déployer le projet mince**, pointer le bundle) ; l'agent ne raisonne que là où c'est nécessaire : **conduire** (mode B), **écouter** (mode C), **décider** (add-ons).
 
 <p align="center">
 🇫🇷 <b>Français</b> &nbsp;|&nbsp; 🇬🇧 <a href="./README.en.md">English</a>
@@ -542,7 +548,7 @@ Le contenu vit dans la doc — le readme pointe :
      et les connexions optionnelles (OpenProject, SuperProductivity, GitHub/GitLab Issues).
    Il ne réorganise JAMAIS les dossiers existants. **À relancer à tout moment** (idempotent) :
    chaque valeur déjà posée est re-proposée, `Entrée` = conserver. À la fin, il présente le menu natif + un conseil.
-2. Le menu natif (sans IA : rapide, gratuit) :  assistant.ps1 (Windows) · assistant.sh (macOS/Linux)
+2. Le menu natif (sans IA : rapide, gratuit) :  kizuna.ps1 (Windows) · kizuna.sh (macOS/Linux)
      scan               → tes projets existants : liste en 3 buckets (assistés mince / copie complète · pourraient · sans signal)
      statut <projet>    → où en est un projet (phase + gate + avancement)
      new <nom>          → créer un projet MINCE (doc + config de connexion + lanceur + bootstrap)
@@ -554,7 +560,7 @@ Le contenu vit dans la doc — le readme pointe :
 3. Dans l'agent (opencode) :
      /ap-scan-projets                 → le scan natif, présenté et conduit par l'agent
      /ap-statut-projet                → le statut natif (phase + gate + avancement)
-     /assistant-menu                  → le menu d'état (les actions à envisager au vu de l'état)
+     /openkizuna-menu                  → le menu d'état (les actions à envisager au vu de l'état)
      « commence le projet <Nom> » → démarrer / reprendre un projet PM²
      « crée un projet <Nom> »     → nouveau projet MINCE (doc + phase Lancement ; l'outillage reste dans le bundle)
 4. Conseil : des projets existants ? commence par scan. Sinon : crée ton premier projet.
@@ -571,9 +577,9 @@ Le contenu vit dans la doc — le readme pointe :
 
 ## Le bundle (arborescence)
 ```
-assistant.ps1 / assistant.sh ← LE MOTEUR natif du bundle (sans IA, sans dépendance) : scan, statut, menu, new, add, sync, bootstrap, commence
+kizuna.ps1 / kizuna.sh ← LE MOTEUR natif du bundle (sans IA, sans dépendance) : scan, statut, menu, new, add, sync, bootstrap, commence
 install.ps1 / install.sh     ← wizard de setup (re-lançable à volonté) : config transversale (env, opencode, racines, connexions) — re-proposes les valeurs courantes, Entrée = conserver
-.assistant.version           ← la version du bundle (le marqueur que le bootstrap cherche sur disque)
+.openkizuna.version           ← la version du bundle (le marqueur que le bootstrap cherche sur disque)
 versions/                    ← les versions figées du bundle (assistant_ref: <version> → versions/<version>/)
 AGENT-projet.md              ← LA note de routage IA — le projet mince la pointe via son opencode.json
 projet.md                    ← template de la fiche projet (pré-rempli à la création : nom + date)
@@ -582,7 +588,7 @@ tools/                       ← templates/ (les gabarits des projets minces : l
 docs/                        ← prise en main + installation (marteau / coffre) + guide (6 chapitres)
 _meta/                       ← INCEPTION : le repo mené comme son propre projet PM²
 ```
-> ⭐ **Le projet est MINCE** : `assistant new` crée un projet qui ne contient que la **doc** (`projet.md`, `01..05`, `_meta`), la **config de connexion** (`_meta/registry/connexions.md` partagée + `connexions.local.md` machine), le **lanceur mince** (`assistant.ps1/.sh`) et le **bootstrap** (`bootstrap.ps1/.sh`). Le reste — templates, checklists, protocole, harness `.opencode/` — **reste dans le bundle**. C'est pour ça qu'un projet sync chez un tiers reste lisible, et c'est pour ça que le bootstrap existe : **sans IA**, il retablit le lien vers le bundle (pointer / chercher / installer), en **annonçant + confirmant chaque action**, puis propose le harness opencode.
+> ⭐ **Le projet est MINCE** : `kizuna new` crée un projet qui ne contient que la **doc** (`projet.md`, `01..05`, `_meta`), la **config de connexion** (`_meta/registry/connexions.md` partagée + `connexions.local.md` machine), le **lanceur mince** (`kizuna.ps1/.sh`) et le **bootstrap** (`bootstrap.ps1/.sh`). Le reste — templates, checklists, protocole, harness `.opencode/` — **reste dans le bundle**. C'est pour ça qu'un projet sync chez un tiers reste lisible, et c'est pour ça que le bootstrap existe : **sans IA**, il retablit le lien vers le bundle (pointer / chercher / installer), en **annonçant + confirmant chaque action**, puis propose le harness opencode.
 > **Versionnage** : pas de breaking change. Si un jour un changement cassant est inévitable, le bundle porte **toutes** les versions (`versions/<ref>/`, les anciennes = rétro-compat) et chaque projet migre **quand il le sent** (`assistant_ref: <version>` dans sa config partagée).
 > Préfixe `_` = artefact « méta » du repo, pas un dossier de phase PM².
 > ⚠️ **Règle de nom** : la note de routage IA s'appelle délibérément `AGENT-projet.md`, **jamais `AGENTS.md`** — dans les écosystèmes d'outils agent, un `AGENTS.md` est auto-chargé et capturerait tout ton contexte global. Le skill/protocole lit `AGENT-projet.md` explicitement.
@@ -612,7 +618,7 @@ L'assistant se pilote à **3 niveaux**, **chacun fonctionnel seul** — on perd 
 ### Dans le mode IA — agent, command, skill
 | | C'est quoi | Exemple |
 |---|---|---|
-| **agent** | **qui parle** : l'identité et le rôle de l'IA — le protocole `AGENT-projet.md` est chargé comme primary | `assistant-projet` |
+| **agent** | **qui parle** : l'identité et le rôle de l'IA — le protocole `AGENT-projet.md` est chargé comme primary | `openkizuna-projet` |
 | **command** | **ce qu'on déclenche** par nom (slash-commande) — pont vers le moteur natif quand c'est faisable sans IA | `/ap-scan-projets`, `/ap-statut-projet` |
 | **skill** | **comment faire X bien** : un module de procédure chargé à la demande quand la tâche y correspond | (à venir) |
 
@@ -641,7 +647,7 @@ L'assistant se pilote à **3 niveaux**, **chacun fonctionnel seul** — on perd 
 - **CSV / Excel** : export du tableau d'avancement (section 3 de `projet.md`) pour un reporting managé
 - **API Obsidian Local REST** : requêtes directes sur le vault depuis l'agent
 
-> 📬 **Une idée de connexion ? Propose-la** : [issue de suggestions →](https://github.com/Moosh-be/assistant-projet-pm2/issues/1) (outil, usage PM², direction import/export/bidirectionnel, lien API/SDK).
+> 📬 **Une idée de connexion ? Propose-la** : [issue de suggestions →](https://github.com/Moosh-be/openkizuna/issues/1) (outil, usage PM², direction import/export/bidirectionnel, lien API/SDK).
 
 ## Forks
 - **Ce repo = l'original PUBLIC** (contribution PM² générique, pas de données entreprise).

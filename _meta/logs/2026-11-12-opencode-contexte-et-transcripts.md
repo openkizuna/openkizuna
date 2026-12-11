@@ -29,7 +29,7 @@
 - **Preuve n°1 du besoin (12/11)** : l'ingest des transcripts de la
   conférence Audeon/PrismeOne (« Décuplez votre levier avec IA »
   Jour 1 + Jour 2, `C:\Users\<user>\Downloads`) a été demandé **dans ce
-  contexte** (assistant-projet-pm2) — l'utilisateur l'a **routé vers
+  contexte** (openkizuna) — l'utilisateur l'a **routé vers
   la bonne instance** le jour même. L'assistant aurait dû signaler le
   doute de contexte à la demande initiale (ça n'a pas été fait).
   Prompt d'ingest autonome fourni ici-bas pour la cible.
@@ -40,7 +40,7 @@
 - Prompt fourni (ci-dessous) pour la bonne instance.
 - Rappel : transcripts = contenu **tiers** — ne pas committer sur une
   forge publique sans validation explicite (contrainte du repo
-  assistant-projet-pm2, public).
+  openkizuna, public).
 
 ### Prompt fourni (pour coller dans la bonne instance)
 

@@ -8,7 +8,7 @@ Lot complet : code PS + bash, tests sandbox des deux côtés verts, couche méta
 Demande verbatim : « il faut ajouter un journal des remarques au vol pour remonter dans le
 projet assistant les améliorations à y faire ».
 
-- **`assistant remark <texte>`** depuis le projet → `_meta/registry/remarques.md` :
+- **`kizuna remark <texte>`** depuis le projet → `_meta/registry/remarques.md` :
   1ʳᵉ entrée = header markdown créé auto, puis 1 ligne `- [AAAA-MM-JJ] <texte>` par remarque.
 - Les entrées marquées `[pour l'assistant]` : l'agent **propose** de les remonter au projet
   assistant (la remontée reste une décision humaine, jamais auto).
@@ -39,11 +39,11 @@ devraient commencer par /ap- » + justification : « pour se distinguer des éve
 commandes ajoutée par le gestionnaire du projet qui voudrait lui aussi utiliser opencode ».
 
 - **L'espace slash opencode est partagé** (le projet peut ajouter ses propres slash-commands)
-  → le nôtre est **réservé** au préfixe `/ap-` (ap = assistant-projet), schéma
+  → le nôtre est **réservé** au préfixe `/ap-` (ap = openkizuna-projet), schéma
   `/ap-<nom>-<domaine>` (proposition 1 validée : « la plus claire et la plus réversible »).
 - `/statut` → **`/ap-statut-projet`** ; `/scan` → **`/ap-scan-projets`**
   (fichiers `git mv` : `ap-statut-projet.md`, `ap-scan-projets.md`).
-- **Les commandes natives (script) gardent leur nom** : `assistant new/scan/statut/add/
+- **Les commandes natives (script) gardent leur nom** : `kizuna new/scan/statut/add/
   update/remark/commence` — pas d'espace de nommage partagé, pas de collision possible.
   (Explication complète des 2 familles fournie à l'utilisateur avant validation — il ne
   distinguait pas les commandes natives des slash-commands.)
@@ -61,7 +61,7 @@ non-ASCII, 0 NUL), `bash -n` OK (580 lignes).
 
 ## Incidents (troncature n°4)
 
-L'insertion batch dans `assistant.sh` a **tronqué** le fichier à la ligne 589 (milieu du
+L'insertion batch dans `kizuna.sh` a **tronqué** le fichier à la ligne 589 (milieu du
 dispatch : `*) echo "Commande inco`) + corrompu la ligne `remark` (`cmd_remark ""` au lieu
 de `cmd_remark "${2:-}"`). Réparation : 2 micro-éditions ciblées (queue du dispatch + ligne
 remark), `bash -n` OK. 4ᵉ occurrence de troncature — la règle tient : après TOUTE modif de
@@ -69,7 +69,7 @@ script, vérifier la fin du fichier + `bash -n` + le diff.
 
 ## WP-0024 — `liste` + menu 2 blocs (retour terrain : le menu à la racine du kit)
 
-Retour terrain du 04/11 : l'utilisateur lance `.\assistant.ps1` **à la racine du kit** et
+Retour terrain du 04/11 : l'utilisateur lance `.\kizuna.ps1` **à la racine du kit** et
 repère 2 choses :
 1. « `statut <projet>` — je dois donner le nom d'un projet ? sous quelle forme, comment
    obtenir la liste ? l'autocomplete fonctionne ? » → nom du dossier exact, pas de
