@@ -571,26 +571,28 @@ cmd_scan() {
       local rows=""
       while IFS= read -r n; do
         [ -z "$n" ] && continue
-        local fm_phase fm_gate
+        local fm_phase fm_gate fm_meth
+        fm_meth="$(awk '{sub(/\r$/,"")} /^---$/{c++;next} c==1{if(/^methode:/){sub(/^methode:[ \t]*/,""); gsub(/^"|"$/,""); print; exit}}' "$r/$n/projet.md")"
         fm_phase="$(awk '{sub(/\r$/,"")} /^---$/{c++;next} c==1{if(/^phase:/){sub(/^phase:[ \t]*/,""); gsub(/^"|"$/,""); print; exit}}' "$r/$n/projet.md")"
         fm_gate="$(awk '{sub(/\r$/,"")} /^---$/{c++;next} c==1{if(/^gate_suivant:/){sub(/^gate_suivant:[ \t]*/,""); gsub(/^"|"$/,""); print; exit}}' "$r/$n/projet.md")"
-        rows="${rows}${n:0:38}|${fm_phase:-?}|${fm_gate:-?}|mince
+        rows="${rows}${n:0:38}|${fm_meth:-methode non declaree}|${fm_phase:-?}|${fm_gate:-?}|mince
 "
       done <<< "$mince"
       while IFS= read -r n; do
         [ -z "$n" ] && continue
-        local fm_phase fm_gate
+        local fm_phase fm_gate fm_meth
+        fm_meth="$(awk '{sub(/\r$/,"")} /^---$/{c++;next} c==1{if(/^methode:/){sub(/^methode:[ \t]*/,""); gsub(/^"|"$/,""); print; exit}}' "$r/$n/projet.md")"
         fm_phase="$(awk '{sub(/\r$/,"")} /^---$/{c++;next} c==1{if(/^phase:/){sub(/^phase:[ \t]*/,""); gsub(/^"|"$/,""); print; exit}}' "$r/$n/projet.md")"
         fm_gate="$(awk '{sub(/\r$/,"")} /^---$/{c++;next} c==1{if(/^gate_suivant:/){sub(/^gate_suivant:[ \t]*/,""); gsub(/^"|"$/,""); print; exit}}' "$r/$n/projet.md")"
-        rows="${rows}${n:0:38}|${fm_phase:-?}|${fm_gate:-?}|copie complete, pre-WP-0025
+        rows="${rows}${n:0:38}|${fm_meth:-methode non declaree}|${fm_phase:-?}|${fm_gate:-?}|copie complete, pre-WP-0025
 "
       done <<< "$legacy"
-      local w4; w4="$(printf '%s\n' "$rows" | awk -F'|' '{print $4}' | awk '{if(length($0)>m)m=length($0)} END{print (m>6)?m:6}')"
-      printf '    %-38s %-14s %-8s %s\n' "nom" "phase" "gate" "statut"
-      printf '    %s %s %s %s\n' "--------------------------------------" "--------------" "--------" "$(printf '%*s' "$w4" '' | tr ' ' '-')"
-      while IFS='|' read -r c1 c2 c3 c4; do
+      local w5; w5="$(printf '%s\n' "$rows" | awk -F'|' '{print $5}' | awk '{if(length($0)>m)m=length($0)} END{print (m>6)?m:6}')"
+      printf '    %-38s %-20s %-14s %-8s %s\n' "nom" "methode" "phase" "gate" "statut"
+      printf '    %s %s %s %s %s\n' "--------------------------------------" "--------------------" "--------------" "--------" "$(printf '%*s' "$w5" '' | tr ' ' '-')"
+      while IFS='|' read -r c1 c2 c3 c4 c5; do
         [ -z "$c1" ] && continue
-        printf '    %-38s %-14s %-8s %s\n' "$c1" "$c2" "$c3" "$c4"
+        printf '    %-38s %-20s %-14s %-8s %s\n' "$c1" "$c2" "$c3" "$c4" "$c5"
       done <<< "$rows"
     fi
     if [ $p_n -gt 0 ]; then

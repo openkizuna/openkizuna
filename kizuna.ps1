@@ -617,19 +617,21 @@ function Cmd-Scan {
       foreach ($d in $mince) {
         $fm = Read-Frontmatter (Join-Path $d.FullName "projet.md")
         $nm = $d.Name; if ($nm.Length -gt 38) { $nm = $nm.Substring(0, 38) }
-        $rows += ,@($nm, $fm["phase"], $fm["gate_suivant"], "mince")
+        $mt = $fm["methode"]; if ($mt -eq "") { $mt = "methode non declaree" }
+        $rows += ,@($nm, $mt, $fm["phase"], $fm["gate_suivant"], "mince")
       }
       foreach ($d in $legacy) {
         $fm = Read-Frontmatter (Join-Path $d.FullName "projet.md")
         $nm = $d.Name; if ($nm.Length -gt 38) { $nm = $nm.Substring(0, 38) }
-        $rows += ,@($nm, $fm["phase"], $fm["gate_suivant"], "copie complete, pre-WP-0025")
+        $mt = $fm["methode"]; if ($mt -eq "") { $mt = "methode non declaree" }
+        $rows += ,@($nm, $mt, $fm["phase"], $fm["gate_suivant"], "copie complete, pre-WP-0025")
       }
-      $w4 = "statut".Length
-      foreach ($x in $rows) { if ($x[3].Length -gt $w4) { $w4 = $x[3].Length } }
-      Write-Host ("    {0,-38} {1,-14} {2,-8} {3}" -f "nom", "phase", "gate", "statut")
-      Write-Host ("    {0} {1} {2} {3}" -f ("-" * 38), ("-" * 14), ("-" * 8), ("-" * $w4))
+      $w5 = "statut".Length
+      foreach ($x in $rows) { if ($x[4].Length -gt $w5) { $w5 = $x[4].Length } }
+      Write-Host ("    {0,-38} {1,-20} {2,-14} {3,-8} {4}" -f "nom", "methode", "phase", "gate", "statut")
+      Write-Host ("    {0} {1} {2} {3} {4}" -f ("-" * 38), ("-" * 20), ("-" * 14), ("-" * 8), ("-" * $w5))
       foreach ($x in $rows) {
-        Write-Host ("    {0,-38} {1,-14} {2,-8} {3}" -f $x[0], $x[1], $x[2], $x[3])
+        Write-Host ("    {0,-38} {1,-20} {2,-14} {3,-8} {4}" -f $x[0], $x[1], $x[2], $x[3], $x[4])
       }
     }
     if ($parts.Count -gt 0) {
