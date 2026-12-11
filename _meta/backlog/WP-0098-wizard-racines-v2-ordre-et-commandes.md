@@ -10,7 +10,7 @@ sp_id: ""
 op_id: ""
 source: "session du 06/12/2026 (verbatim) — « est-ce qu'il n'est pas logique de d'abord montrer la question (1/2 où sont les projets ?), expliquer, puis montrer ce qui est déjà configuré ; puis montrer en disant “dossiers repérés” ; et dire “rescan, browse, ajout chemin, fin, ignore” » + décision 07/12 : **renommage install → setup** groupé ici (phase 2 du choix « setup en 2 temps » — journal 026)"
 créé: 2026-12-06
-mis_a_jour: "2026-12-10 (nom cible du renommage remis en cause : « setup » (07/12) → le portail d'entrée s'appelle maintenant `configure` (10/12, WP-0101) — le wizard machine garde `install` tant que non tranché ; voir WP-0101)"
+mis_a_jour: "2026-12-10 (nom cible du renommage remis en cause : « setup » (07/12) → le portail d'entrée s'appelle maintenant `configure` (10/12, WP-0101) — le wizard machine garde `install` tant que non tranché ; voir WP-0101) — 2026-12-12 (session 12/12, utilisateur verbatim) : **explication des candidats par panneau interactif** — quand l'utilisateur choisit un numéro de candidat, le wizard affiche d'abord un court texte explicatif (rôle du kit = dispatcher + centre documentaire ; la détection cherche les espaces de travail / dépôts de fichiers ; un dossier parent qui contient plusieurs espaces suffit), puis reprend la sélection ; la détection par signaux reste la fondation"
 ---
 
 # WP-0098 — Wizard racines v2 : l'ordre de l'écran et un vocabulaire de commandes

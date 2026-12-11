@@ -119,6 +119,9 @@ run_install() {
 
 show_pourquoi() { # show_pourquoi <n> <titre> — lit docs/portail/NN-pourquoi.md
   local n="$1" titre="$2" f l
+  # Nouvelle page : clear à l'ouverture du panneau (12/12 — parité avec Page-H
+  # de install.sh et Show-Pourquoi de configure.ps1 ; si stdout redirigé, pas de clear).
+  [ -t 1 ] && clear
   echo ""
   echo "================================================"
   echo " $titre"
@@ -193,17 +196,17 @@ panel_installation() {
 }
 
 panel_portefeuille() {
-  show_pourquoi 2 "Gérer le portefeuille (connaître les chantiers + y placer l'openkizuna)"
+  show_pourquoi 2 "Gérer le portefeuille (connaître les espaces de travail + y placer l'openkizuna)"
   if ! test_wizard; then
-    echo "  (le portefeuille en sens PfM² = aller dans le dossier du portefeuille et lancer opencode — configure ne le fait pas)"
+    echo "  (ce portefeuille utilise aussi l'openkizuna, par défaut sur PfM² : un espace de travail « portefeuille » distinct)"
     return
   fi
   local mf r s i n nom chemin
   mf="$(meta_folder)"
   while true; do
     echo ""
-    echo "  1. Voir les chantiers des racines (kizuna.sh scan)"
-    echo "  2. Placer l'openkizuna dans des chantiers (batch, zéro écrasement)"
+    echo "  1. Voir les espaces de travail des racines (kizuna.sh scan)"
+    echo "  2. Placer l'openkizuna dans des espaces de travail (batch, zéro écrasement)"
     echo "  3. Revenir au menu"
     r="$(ask "Choix" "3")"
     case "$r" in
@@ -219,7 +222,7 @@ panel_portefeuille() {
         fi
         n="$(printf '%s\n' "$cands" | wc -l | tr -d ' ')"
         echo ""
-        echo "  Chantiers sans openkizuna ($n) :"
+        echo "  Espaces de travail sans openkizuna ($n) :"
         i=0
         while IFS='|' read -r nom chemin; do
           [ -z "$nom" ] && continue
@@ -230,7 +233,7 @@ panel_portefeuille() {
         local sel ok tmp
         sel=""
         while true; do
-          s="$(ask "Quels chantiers équiper ?" "aucun")"
+          s="$(ask "Quels espaces de travail équiper ?" "aucun")"
           case "$s" in
             aucun|"") sel=""; break ;;
             tous) sel="$(printf '%s\n' "$cands" | cut -d'|' -f3)"; break ;;
@@ -260,7 +263,7 @@ panel_portefeuille() {
           continue
         fi
         ncount="$(printf '%s\n' "$sel" | sed '/^$/d' | wc -l | tr -d ' ')"
-        if ! yn o "Activer l'openkizuna dans $ncount chantier(s) ?"; then continue; fi
+        if ! yn o "Activer l'openkizuna dans $ncount espace(s) de travail ?"; then continue; fi
         local done=0 ko=0 p
         while IFS= read -r p; do
           [ -z "$p" ] && continue
@@ -475,7 +478,7 @@ panel_participer() {
 # ── Le menu ─────────────────────────────────────────────────────────────────────
 TITRES=(
   "Gérer l'installation de l'openkizuna"
-  "Gérer le portefeuille (connaître les chantiers + y placer l'openkizuna)"
+  "Gérer le portefeuille (connaître les espaces de travail + y placer l'openkizuna)"
   "Gérer les plugins (connecteurs)"
   "Gérer les skills"
   "Gérer les méthodes"

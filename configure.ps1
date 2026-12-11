@@ -1,6 +1,6 @@
 # configure.ps1 - L'installeur/configurateur de l'openkizuna (WP-0101, tranchage 10/12)
 # Point unique d'ENTREE : un MENU (affichage type wizard). Chaque panneau s'ouvre sur un
-# texte « pourquoi » (docs/portail/*.md) puis DELEGUE à l'outil existant : le portail
+# texte "pourquoi" (docs/portail/*.md) puis DELEGUE a l'outil existant : le portail
 # ne reimplemente RIEN, il oriente.
 #
 # Principe 10/12 : les options de ligne de commande sont des PRE-REPONSES au menu,
@@ -130,9 +130,12 @@ function Run-Install {
   Write-Host "  -> install.ps1 (le wizard de configuration machine)"
   & $Install
 }
-# Le texte « pourquoi » du panneau : lu du .md (le .ps1 reste ASCII pur ;
+# Le texte "pourquoi" du panneau : lu du .md (le .ps1 reste ASCII pur ;
 # les textes sont valides par le sponsor - WP-0100).
 function Show-Pourquoi([int]$n, [string]$titre) {
+  # Nouvelle page : clear a l'ouverture du panneau (12/12 : le panneau 2 n'ouvrait
+  # pas de page) - meme garde-fou que Page-H de install.ps1 (si sortie redirigee, pas de clear).
+  if (-not [Console]::IsOutputRedirected) { try { [Console]::Clear() | Out-Null } catch { } }
   Write-Host ""
   Write-Host "================================================"
   Write-Host (" " + $titre)
@@ -193,15 +196,15 @@ function Panel-Installation {
 }
 
 function Panel-Portefeuille {
-  Show-Pourquoi 2 "Gerer le portefeuille (connaitre les chantiers + y placer l'openkizuna)"
+  Show-Pourquoi 2 "Gerer le portefeuille (connaitre les espaces de travail + y placer l'openkizuna)"
   if (-not (Test-Wizard)) {
-    Write-Host "  (le portefeuille en sens PfM2 = aller dans le dossier du portefeuille et lancer opencode - configure ne le fait pas)"
+    Write-Host "  (ce portefeuille utilise aussi l'openkizuna, par defaut sur PfM2 : un espace de travail 'portefeuille' distinct)"
     return
   }
   while ($true) {
     Write-Host ""
-    Write-Host "  1. Voir les chantiers des racines (kizuna.ps1 scan)"
-    Write-Host "  2. Placer l'openkizuna dans des chantiers (batch, zero ecrasement)"
+    Write-Host "  1. Voir les espaces de travail des racines (kizuna.ps1 scan)"
+    Write-Host "  2. Placer l'openkizuna dans des espaces de travail (batch, zero ecrasement)"
     Write-Host "  3. Revenir au menu"
     $r = Ask-Texte "Choix" "3"
     if ($null -eq $r) { return }
@@ -212,12 +215,12 @@ function Panel-Portefeuille {
       $cands = @(Get-Candidats)
       if ($cands.Count -eq 0) { Write-Host "  Aucun candidat (tous les sous-dossiers des racines sont deja assistes, ou aucune racine definie)."; continue }
       Write-Host ""
-      Write-Host ("  Chantiers sans openkizuna ({0}) :" -f $cands.Count)
+      Write-Host ("  Espaces de travail sans openkizuna ({0}) :" -f $cands.Count)
       for ($i = 0; $i -lt $cands.Count; $i++) { Write-Host ("    {0,2}. {1}   [{2}]" -f ($i + 1), $cands[$i].Nom, $cands[$i].Chemin) }
       Write-Host "  Selection : tous / numeros separes par espace / chemin colle / aucun"
       $sel = @()
       while ($true) {
-        $s = Ask-Texte "Quels chantiers equiper ?" "aucun"
+        $s = Ask-Texte "Quels espaces de travail equiper ?" "aucun"
         if ($null -eq $s) { return }
         if ($s -eq "aucun") { $sel = @(); break }
         if ($s -eq "tous") { $sel = @($cands | ForEach-Object { $_.Chemin }); break }
@@ -236,7 +239,7 @@ function Panel-Portefeuille {
         if ($ok -and $tmp.Count -gt 0) { $sel = $tmp; break }
       }
       if ($sel.Count -eq 0) { Write-Host "  (rien a placer)"; continue }
-      if (-not (Yn "o" ("Activer l'openkizuna dans {0} chantier(s) ?" -f $sel.Count))) { continue }
+      if (-not (Yn "o" ("Activer l'openkizuna dans {0} espace(s) de travail ?" -f $sel.Count))) { continue }
       $done = 0; $ko = 0
       foreach ($p in $sel) {
         try {
@@ -399,7 +402,7 @@ function Panel-Doc([string]$doc) {
 }
 
 function Panel-Participer {
-  Show-Pourquoi 11 "Participer au projet « openkizuna »"
+  Show-Pourquoi 11 "Participer au projet openkizuna"
   if (-not (Test-Wizard)) { return }
   Write-Host ""
   Write-Host "  1. Noter une remarque au vol (kizuna.ps1 remark)"
@@ -426,7 +429,7 @@ function Panel-Participer {
 # --- Le menu --------------------------------------------------------------------
 $Titres = @(
   "Gerer l'installation de l'openkizuna",
-  "Gerer le portefeuille (connaitre les chantiers + y placer l'openkizuna)",
+  "Gerer le portefeuille (connaitre les espaces de travail + y placer l'openkizuna)",
   "Gerer les plugins (connecteurs)",
   "Gerer les skills",
   "Gerer les methodes",
@@ -457,7 +460,7 @@ function Show-Menu {
   Write-Host "================================================"
   Write-Host " CONFIGURE - installeur/configurateur de l'openkizuna"
   Write-Host "================================================"
-  Write-Host " Le menu est l'interface : chaque panneau s'ouvre sur le « pourquoi »"
+  Write-Host " Le menu est l'interface : chaque panneau s'ouvre sur le pourquoi"
   Write-Host " puis delegue a l'outil existant (le portail ne reimplemente rien)."
   Write-Host (" Bundle   : {0}" -f $Root)
   Write-Host (" Config   : {0}" -f $(if ($null -ne $ConfigPath) { $ConfigPath } else { "(absente - panneau 1)" }))

@@ -494,7 +494,7 @@ function Cmd-Sync([bool]$forceHarness) {
   if ($ref -eq "") { $ref = "latest" }
   $b = Read-ConfLine $localf "assistant_local"
   if ($ref -ne "latest" -and (Test-Path (Join-Path $b "versions"))) { $b = Join-Path $b "versions/$ref" }
-  # Bundle valide : moteur (nouveau ou ancien nom) + marqueur version (nouveau ou ancien) - zéro breaking (11/12).
+  # Bundle valide : moteur (nouveau ou ancien nom) + marqueur version (nouveau ou ancien) - zero breaking (11/12).
   $bEngine = (Test-Path (Join-Path $b "kizuna.ps1")) -or (Test-Path (Join-Path $b "assistant.ps1"))
   $bMarker = (Test-Path (Join-Path $b ".openkizuna.version")) -or (Test-Path (Join-Path $b ".assistant.version"))
   $bValid = ($b -ne "") -and $bEngine -and $bMarker
@@ -607,19 +607,25 @@ function Cmd-Scan {
         else { $plain += $d }
       }
     }
+    # Affichage en tableau (12/12) : en-tete + colonnes alignees ; nom tronque a 38
+    # caracteres pour garder l'alignement (aucun caractere non ASCII - PS 5.1 ANSI).
     if (($mince.Count + $legacy.Count) -gt 0) {
       Write-Host "  [Assistes]"
+      Write-Host ("    {0,-38} {1,-14} {2,-8} {3}" -f "nom", "phase", "gate", "statut")
       foreach ($d in $mince) {
         $fm = Read-Frontmatter (Join-Path $d.FullName "projet.md")
-        Write-Host ("    + {0}  -  phase {1}, gate {2}   (mince)" -f $d.Name, $fm["phase"], $fm["gate_suivant"])
+        $nm = $d.Name; if ($nm.Length -gt 38) { $nm = $nm.Substring(0, 38) }
+        Write-Host ("    {0,-38} {1,-14} {2,-8} {3}" -f $nm, $fm["phase"], $fm["gate_suivant"], "mince")
       }
       foreach ($d in $legacy) {
         $fm = Read-Frontmatter (Join-Path $d.FullName "projet.md")
-        Write-Host ("    + {0}  -  phase {1}, gate {2}   (copie complete, pre-WP-0025)" -f $d.Name, $fm["phase"], $fm["gate_suivant"])
+        $nm = $d.Name; if ($nm.Length -gt 38) { $nm = $nm.Substring(0, 38) }
+        Write-Host ("    {0,-38} {1,-14} {2,-8} {3}" -f $nm, $fm["phase"], $fm["gate_suivant"], "copie complete, pre-WP-0025")
       }
     }
     if ($parts.Count -gt 0) {
       Write-Host "  [A completer]  (le numero sert a :  kizuna add <n>)"
+      Write-Host ("    {0,-4} {1,-34} {2}" -f "n", "nom", "detail")
       foreach ($d in $parts) {
         $candNum++
         $candChemin += $d.FullName
@@ -630,25 +636,30 @@ function Cmd-Scan {
         if ($hasM -and -not $hasP) { $detail = "projet sans code (ne contient que $mfScan) -> kizuna add" }
         elseif ($hasP -and -not $hasM) { $detail = "manque $mfScan/ -> kizuna add" }
         elseif ($hasA -and -not $hasP) { $detail = "copie du kit sans projet.md -> kizuna add" }
-        Write-Host ("    ~ {0,2}. {1}  -  {2}" -f $candNum, $d.Name, $detail)
+        $nm = $d.Name; if ($nm.Length -gt 34) { $nm = $nm.Substring(0, 33) + "..." }
+        Write-Host ("    {0,-4} {1,-34} {2}" -f $candNum, $nm, $detail)
       }
     }
     if ($pourrs.Count -gt 0) {
       Write-Host "  [Pourraient (signaux)]  (le numero sert a :  kizuna add <n>)"
+      Write-Host ("    {0,-4} {1,-34} {2}" -f "n", "nom", "signaux")
       foreach ($p in $pourrs) {
         $candNum++
         $candChemin += $p.Dir.FullName
         $s = $p.Sig
         if ($s.Count -gt 4) { $s = $s[0..3] + "..." }
-        Write-Host ("    ? {0,2}. {1}  -  {2}" -f $candNum, $p.Dir.Name, ($s -join ", "))
+        $nm = $p.Dir.Name; if ($nm.Length -gt 34) { $nm = $nm.Substring(0, 33) + "..." }
+        Write-Host ("    {0,-4} {1,-34} {2}" -f $candNum, $nm, ($s -join ", "))
       }
     }
     if ($plain.Count -gt 0) {
       Write-Host "  [Sans signal]  (le numero sert a :  kizuna add <n>)"
+      Write-Host ("    {0,-4} {1}" -f "n", "nom")
       foreach ($d in $plain) {
         $candNum++
         $candChemin += $d.FullName
-        Write-Host ("    . {0,2}. {1}" -f $candNum, $d.Name)
+        $nm = $d.Name; if ($nm.Length -gt 34) { $nm = $nm.Substring(0, 33) + "..." }
+        Write-Host ("    {0,-4} {1}" -f $candNum, $nm)
       }
     }
     $t_kit += ($mince.Count + $legacy.Count); $t_part += $parts.Count; $t_pour += $pourrs.Count; $t_plain += $plain.Count
@@ -904,7 +915,7 @@ function Cmd-Add([string]$path) {
   # Un numero = le numero d'un candidat du scan (N-040) : on reperes les candidats dans le
   # MEME ORDRE que le scan (par racine, puis [A completer] / [Pourraient] / [Sans signal]).
   if ($path -match '^\d+$') {
-    # Le n° est DETERMINISTE (re-scan dans l'ordre du scan) : il ne pose aucune question,
+    # Le numero est DETERMINISTE (re-scan dans l'ordre du scan) : il ne pose aucune question,
     # il fonctionne donc meme en mode non interactif (script/CI) - N-040.
     $n = [int]$path
     Write-Host ""
