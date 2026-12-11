@@ -569,6 +569,7 @@ cmd_scan() {
     if [ $((mi_n+le_n)) -gt 0 ]; then
       echo "  [Assistés]"
       printf '    %-38s %-14s %-8s %s\n' "nom" "phase" "gate" "statut"
+      printf '    %s %s %s\n' "--------------------------------------" "--------------" "--------"
       while IFS= read -r n; do
         [ -z "$n" ] && continue
         local fm_phase fm_gate
@@ -587,6 +588,7 @@ cmd_scan() {
     if [ $p_n -gt 0 ]; then
       echo "  [À compléter]  (le n° sert à :  kizuna add <n>)"
       printf '    %-4s %-34s %s\n' "n" "nom" "detail"
+      printf '    %s %s\n' "---" "----------------------------------"
       while IFS= read -r n; do
         [ -z "$n" ] && continue
         cand_num=$((cand_num+1)); cand_chemin+=("$r/$n")
@@ -606,6 +608,7 @@ cmd_scan() {
     if [ $po_n -gt 0 ]; then
       echo "  [Pourraient (signaux)]  (le n° sert à :  kizuna add <n>)"
       printf '    %-4s %-34s %s\n' "n" "nom" "signaux"
+      printf '    %s %s\n' "---" "----------------------------------"
       while IFS= read -r line; do
         [ -z "$line" ] && continue
         local nn ss; nn="${line%% :: *}"; ss="${line##* :: }"
@@ -617,6 +620,7 @@ cmd_scan() {
     if [ $pl_n -gt 0 ]; then
       echo "  [Sans signal]  (le n° sert à :  kizuna add <n>)"
       printf '    %-4s %-34s %s\n' "n" "nom" ""
+      printf '    %s %s\n' "---" "----------------------------------"
       while IFS= read -r n; do [ -n "$n" ] && { cand_num=$((cand_num+1)); cand_chemin+=("$r/$n"); if [ ${#n} -gt 34 ]; then n="${n:0:33}..."; fi; printf '    %-4s %s\n' "$cand_num" "$n"; }; done <<< "$plain"
     fi
     local total=$((mi_n+le_n+p_n+po_n+pl_n))

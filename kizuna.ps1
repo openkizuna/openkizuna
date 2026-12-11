@@ -612,6 +612,7 @@ function Cmd-Scan {
     if (($mince.Count + $legacy.Count) -gt 0) {
       Write-Host "  [Assistes]"
       Write-Host ("    {0,-38} {1,-14} {2,-8} {3}" -f "nom", "phase", "gate", "statut")
+      Write-Host ("    {0} {1} {2}" -f ("-" * 38), ("-" * 14), ("-" * 8))
       foreach ($d in $mince) {
         $fm = Read-Frontmatter (Join-Path $d.FullName "projet.md")
         $nm = $d.Name; if ($nm.Length -gt 38) { $nm = $nm.Substring(0, 38) }
@@ -626,6 +627,7 @@ function Cmd-Scan {
     if ($parts.Count -gt 0) {
       Write-Host "  [A completer]  (le numero sert a :  kizuna add <n>)"
       Write-Host ("    {0,-4} {1,-34} {2}" -f "n", "nom", "detail")
+      Write-Host ("    {0} {1}" -f ("-" * 3), ("-" * 34))
       foreach ($d in $parts) {
         $candNum++
         $candChemin += $d.FullName
@@ -643,6 +645,7 @@ function Cmd-Scan {
     if ($pourrs.Count -gt 0) {
       Write-Host "  [Pourraient (signaux)]  (le numero sert a :  kizuna add <n>)"
       Write-Host ("    {0,-4} {1,-34} {2}" -f "n", "nom", "signaux")
+      Write-Host ("    {0} {1}" -f ("-" * 3), ("-" * 34))
       foreach ($p in $pourrs) {
         $candNum++
         $candChemin += $p.Dir.FullName
@@ -655,6 +658,7 @@ function Cmd-Scan {
     if ($plain.Count -gt 0) {
       Write-Host "  [Sans signal]  (le numero sert a :  kizuna add <n>)"
       Write-Host ("    {0,-4} {1}" -f "n", "nom")
+      Write-Host ("    {0} {1}" -f ("-" * 3), ("-" * 34))
       foreach ($d in $plain) {
         $candNum++
         $candChemin += $d.FullName
