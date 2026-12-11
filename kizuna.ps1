@@ -607,27 +607,34 @@ function Cmd-Scan {
         else { $plain += $d }
       }
     }
-    # Affichage en tableau (12/12) : en-tete + colonnes alignees ; nom tronque a 38
-    # caracteres pour garder l'alignement (aucun caractere non ASCII - PS 5.1 ANSI).
+    # Affichage en tableau (12/12) : en-tete + ligne de separation + colonnes alignees ;
+    # la derniere colonne est de largeur variable -> la ligne de separation est calculee
+    # sur le max du contenu (lignes pre-constituees) ; nom tronque pour garder l'alignement
+    # (aucun caractere non ASCII - PS 5.1 ANSI).
     if (($mince.Count + $legacy.Count) -gt 0) {
       Write-Host "  [Assistes]"
-      Write-Host ("    {0,-38} {1,-14} {2,-8} {3}" -f "nom", "phase", "gate", "statut")
-      Write-Host ("    {0} {1} {2}" -f ("-" * 38), ("-" * 14), ("-" * 8))
+      $rows = @()
       foreach ($d in $mince) {
         $fm = Read-Frontmatter (Join-Path $d.FullName "projet.md")
         $nm = $d.Name; if ($nm.Length -gt 38) { $nm = $nm.Substring(0, 38) }
-        Write-Host ("    {0,-38} {1,-14} {2,-8} {3}" -f $nm, $fm["phase"], $fm["gate_suivant"], "mince")
+        $rows += ,@($nm, $fm["phase"], $fm["gate_suivant"], "mince")
       }
       foreach ($d in $legacy) {
         $fm = Read-Frontmatter (Join-Path $d.FullName "projet.md")
         $nm = $d.Name; if ($nm.Length -gt 38) { $nm = $nm.Substring(0, 38) }
-        Write-Host ("    {0,-38} {1,-14} {2,-8} {3}" -f $nm, $fm["phase"], $fm["gate_suivant"], "copie complete, pre-WP-0025")
+        $rows += ,@($nm, $fm["phase"], $fm["gate_suivant"], "copie complete, pre-WP-0025")
+      }
+      $w4 = "statut".Length
+      foreach ($x in $rows) { if ($x[3].Length -gt $w4) { $w4 = $x[3].Length } }
+      Write-Host ("    {0,-38} {1,-14} {2,-8} {3}" -f "nom", "phase", "gate", "statut")
+      Write-Host ("    {0} {1} {2} {3}" -f ("-" * 38), ("-" * 14), ("-" * 8), ("-" * $w4))
+      foreach ($x in $rows) {
+        Write-Host ("    {0,-38} {1,-14} {2,-8} {3}" -f $x[0], $x[1], $x[2], $x[3])
       }
     }
     if ($parts.Count -gt 0) {
       Write-Host "  [A completer]  (le numero sert a :  kizuna add <n>)"
-      Write-Host ("    {0,-4} {1,-34} {2}" -f "n", "nom", "detail")
-      Write-Host ("    {0} {1}" -f ("-" * 3), ("-" * 34))
+      $rows = @()
       foreach ($d in $parts) {
         $candNum++
         $candChemin += $d.FullName
@@ -639,31 +646,48 @@ function Cmd-Scan {
         elseif ($hasP -and -not $hasM) { $detail = "manque $mfScan/ -> kizuna add" }
         elseif ($hasA -and -not $hasP) { $detail = "copie du kit sans projet.md -> kizuna add" }
         $nm = $d.Name; if ($nm.Length -gt 34) { $nm = $nm.Substring(0, 33) + "..." }
-        Write-Host ("    {0,-4} {1,-34} {2}" -f $candNum, $nm, $detail)
+        $rows += ,@([string]$candNum, $nm, $detail)
+      }
+      $w3 = "detail".Length
+      foreach ($x in $rows) { if ($x[2].Length -gt $w3) { $w3 = $x[2].Length } }
+      Write-Host ("    {0,-4} {1,-34} {2}" -f "n", "nom", "detail")
+      Write-Host ("    {0} {1} {2}" -f ("-" * 4), ("-" * 34), ("-" * $w3))
+      foreach ($x in $rows) {
+        Write-Host ("    {0,-4} {1,-34} {2}" -f $x[0], $x[1], $x[2])
       }
     }
     if ($pourrs.Count -gt 0) {
       Write-Host "  [Pourraient (signaux)]  (le numero sert a :  kizuna add <n>)"
-      Write-Host ("    {0,-4} {1,-34} {2}" -f "n", "nom", "signaux")
-      Write-Host ("    {0} {1}" -f ("-" * 3), ("-" * 34))
+      $rows = @()
       foreach ($p in $pourrs) {
         $candNum++
         $candChemin += $p.Dir.FullName
         $s = $p.Sig
         if ($s.Count -gt 4) { $s = $s[0..3] + "..." }
         $nm = $p.Dir.Name; if ($nm.Length -gt 34) { $nm = $nm.Substring(0, 33) + "..." }
-        Write-Host ("    {0,-4} {1,-34} {2}" -f $candNum, $nm, ($s -join ", "))
+        $rows += ,@([string]$candNum, $nm, ($s -join ", "))
+      }
+      $w3 = "signaux".Length
+      foreach ($x in $rows) { if ($x[2].Length -gt $w3) { $w3 = $x[2].Length } }
+      Write-Host ("    {0,-4} {1,-34} {2}" -f "n", "nom", "signaux")
+      Write-Host ("    {0} {1} {2}" -f ("-" * 4), ("-" * 34), ("-" * $w3))
+      foreach ($x in $rows) {
+        Write-Host ("    {0,-4} {1,-34} {2}" -f $x[0], $x[1], $x[2])
       }
     }
     if ($plain.Count -gt 0) {
       Write-Host "  [Sans signal]  (le numero sert a :  kizuna add <n>)"
-      Write-Host ("    {0,-4} {1}" -f "n", "nom")
-      Write-Host ("    {0} {1}" -f ("-" * 3), ("-" * 34))
+      $rows = @()
       foreach ($d in $plain) {
         $candNum++
         $candChemin += $d.FullName
         $nm = $d.Name; if ($nm.Length -gt 34) { $nm = $nm.Substring(0, 33) + "..." }
-        Write-Host ("    {0,-4} {1}" -f $candNum, $nm)
+        $rows += ,@([string]$candNum, $nm)
+      }
+      Write-Host ("    {0,-4} {1}" -f "n", "nom")
+      Write-Host ("    {0} {1}" -f ("-" * 4), ("-" * 34))
+      foreach ($x in $rows) {
+        Write-Host ("    {0,-4} {1}" -f $x[0], $x[1])
       }
     }
     $t_kit += ($mince.Count + $legacy.Count); $t_part += $parts.Count; $t_pour += $pourrs.Count; $t_plain += $plain.Count

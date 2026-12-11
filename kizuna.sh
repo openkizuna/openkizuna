@@ -568,27 +568,34 @@ cmd_scan() {
 
     if [ $((mi_n+le_n)) -gt 0 ]; then
       echo "  [Assistés]"
-      printf '    %-38s %-14s %-8s %s\n' "nom" "phase" "gate" "statut"
-      printf '    %s %s %s\n' "--------------------------------------" "--------------" "--------"
+      local rows=""
       while IFS= read -r n; do
         [ -z "$n" ] && continue
         local fm_phase fm_gate
         fm_phase="$(awk '{sub(/\r$/,"")} /^---$/{c++;next} c==1{if(/^phase:/){sub(/^phase:[ \t]*/,""); gsub(/^"|"$/,""); print; exit}}' "$r/$n/projet.md")"
         fm_gate="$(awk '{sub(/\r$/,"")} /^---$/{c++;next} c==1{if(/^gate_suivant:/){sub(/^gate_suivant:[ \t]*/,""); gsub(/^"|"$/,""); print; exit}}' "$r/$n/projet.md")"
-        printf '    %-38s %-14s %-8s %s\n' "${n:0:38}" "${fm_phase:-?}" "${fm_gate:-?}" "mince"
+        rows="${rows}${n:0:38}|${fm_phase:-?}|${fm_gate:-?}|mince
+"
       done <<< "$mince"
       while IFS= read -r n; do
         [ -z "$n" ] && continue
         local fm_phase fm_gate
         fm_phase="$(awk '{sub(/\r$/,"")} /^---$/{c++;next} c==1{if(/^phase:/){sub(/^phase:[ \t]*/,""); gsub(/^"|"$/,""); print; exit}}' "$r/$n/projet.md")"
         fm_gate="$(awk '{sub(/\r$/,"")} /^---$/{c++;next} c==1{if(/^gate_suivant:/){sub(/^gate_suivant:[ \t]*/,""); gsub(/^"|"$/,""); print; exit}}' "$r/$n/projet.md")"
-        printf '    %-38s %-14s %-8s %s\n' "${n:0:38}" "${fm_phase:-?}" "${fm_gate:-?}" "copie complete, pre-WP-0025"
+        rows="${rows}${n:0:38}|${fm_phase:-?}|${fm_gate:-?}|copie complete, pre-WP-0025
+"
       done <<< "$legacy"
+      local w4; w4="$(printf '%s\n' "$rows" | awk -F'|' '{print $4}' | awk '{if(length($0)>m)m=length($0)} END{print (m>6)?m:6}')"
+      printf '    %-38s %-14s %-8s %s\n' "nom" "phase" "gate" "statut"
+      printf '    %s %s %s %s\n' "--------------------------------------" "--------------" "--------" "$(printf '%*s' "$w4" '' | tr ' ' '-')"
+      while IFS='|' read -r c1 c2 c3 c4; do
+        [ -z "$c1" ] && continue
+        printf '    %-38s %-14s %-8s %s\n' "$c1" "$c2" "$c3" "$c4"
+      done <<< "$rows"
     fi
     if [ $p_n -gt 0 ]; then
       echo "  [À compléter]  (le n° sert à :  kizuna add <n>)"
-      printf '    %-4s %-34s %s\n' "n" "nom" "detail"
-      printf '    %s %s\n' "---" "----------------------------------"
+      local rows=""
       while IFS= read -r n; do
         [ -z "$n" ] && continue
         cand_num=$((cand_num+1)); cand_chemin+=("$r/$n")
@@ -601,27 +608,47 @@ cmd_scan() {
         elif [ $hP -eq 1 ] && [ $hM -eq 0 ]; then detail="manque $META/ -> kizuna add"
         elif [ $hA -eq 1 ] && [ $hP -eq 0 ]; then detail="copie du kit sans projet.md -> kizuna add"
         fi
-        if [ ${#n} -gt 34 ]; then n="${n:0:33}..."; fi
-        printf '    %-4s %-34s %s\n' "$cand_num" "$n" "$detail"
+        local nn; if [ ${#n} -gt 34 ]; then nn="${n:0:33}..."; else nn="$n"; fi
+        rows="${rows}${cand_num}|${nn}|${detail}
+"
       done <<< "$parts"
+      local w3; w3="$(printf '%s\n' "$rows" | awk -F'|' '{print $3}' | awk '{if(length($0)>m)m=length($0)} END{print (m>6)?m:6}')"
+      printf '    %-4s %-34s %s\n' "n" "nom" "detail"
+      printf '    %s %s %s\n' "----" "----------------------------------" "$(printf '%*s' "$w3" '' | tr ' ' '-')"
+      while IFS='|' read -r c1 c2 c3; do
+        [ -z "$c1" ] && continue
+        printf '    %-4s %-34s %s\n' "$c1" "$c2" "$c3"
+      done <<< "$rows"
     fi
     if [ $po_n -gt 0 ]; then
       echo "  [Pourraient (signaux)]  (le n° sert à :  kizuna add <n>)"
-      printf '    %-4s %-34s %s\n' "n" "nom" "signaux"
-      printf '    %s %s\n' "---" "----------------------------------"
+      local rows=""
       while IFS= read -r line; do
         [ -z "$line" ] && continue
         local nn ss; nn="${line%% :: *}"; ss="${line##* :: }"
         cand_num=$((cand_num+1)); cand_chemin+=("$r/$nn")
         if [ ${#nn} -gt 34 ]; then nn="${nn:0:33}..."; fi
-        printf '    %-4s %-34s %s\n' "$cand_num" "$nn" "$ss"
+        rows="${rows}${cand_num}|${nn}|${ss}
+"
       done <<< "$pourrs"
+      local w3; w3="$(printf '%s\n' "$rows" | awk -F'|' '{print $3}' | awk '{if(length($0)>m)m=length($0)} END{print (m>7)?m:7}')"
+      printf '    %-4s %-34s %s\n' "n" "nom" "signaux"
+      printf '    %s %s %s\n' "----" "----------------------------------" "$(printf '%*s' "$w3" '' | tr ' ' '-')"
+      while IFS='|' read -r c1 c2 c3; do
+        [ -z "$c1" ] && continue
+        printf '    %-4s %-34s %s\n' "$c1" "$c2" "$c3"
+      done <<< "$rows"
     fi
     if [ $pl_n -gt 0 ]; then
       echo "  [Sans signal]  (le n° sert à :  kizuna add <n>)"
       printf '    %-4s %-34s %s\n' "n" "nom" ""
-      printf '    %s %s\n' "---" "----------------------------------"
-      while IFS= read -r n; do [ -n "$n" ] && { cand_num=$((cand_num+1)); cand_chemin+=("$r/$n"); if [ ${#n} -gt 34 ]; then n="${n:0:33}..."; fi; printf '    %-4s %s\n' "$cand_num" "$n"; }; done <<< "$plain"
+      printf '    %s %s\n' "----" "----------------------------------"
+      while IFS= read -r n; do
+        [ -z "$n" ] && continue
+        cand_num=$((cand_num+1)); cand_chemin+=("$r/$n")
+        if [ ${#n} -gt 34 ]; then n="${n:0:33}..."; fi
+        printf '    %-4s %s\n' "$cand_num" "$n"
+      done <<< "$plain"
     fi
     local total=$((mi_n+le_n+p_n+po_n+pl_n))
     printf '  -> %d dossiers : %d assistés, %d à compléter, %d pourraient, %d sans signal\n' "$total" "$((mi_n+le_n))" "$p_n" "$po_n" "$pl_n"
