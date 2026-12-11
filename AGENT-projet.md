@@ -102,3 +102,6 @@ Le repo est lui-même un projet PM². Quand on développe **le kit** (et non un 
 - Source de vérité méta : frontmatter de `_meta/fiche.md`.
 - Un travail à faire sur le kit = **1 WP** dans `_meta/backlog/` (format : `_meta/backlog/README.md`).
 - À chaque session, le statut inclut les WPs (statut / priorité / phase) en plus des artefacts.
+
+### 6.1 Le verrou de traitement `.lock` (multi-session, 08/12 — incident 08/12)
+1 fichier = 1 WP vaut aussi pour le **traitement** : avant de **traiter** un fichier de `_meta/` partagé (`fiche.md`, un WP de `backlog/`, une note de `registry/`, une note en vrac), la session **crée `<fichier>.lock`** (sessionID + horodatage + motif court) et **le retire en fin de traitement**. **Lock présent** → le fichier est traité par une autre session → **ne pas traiter** (signaler, attendre ou GO explicite après signalement). **Jamais supprimer un lock qui n'est pas le sien** ; lock orphelin (≥ 2 h) = signaler, l'humain tranche ; **procédure de nuit (11/12)** : les locks **> 4 h** sont **supprimés SANS IA** pendant la passation de nuit (décision 11/12 — incident 08/12 : 7 locks orphelins supprimés). Les `.lock` = état local de travail, jamais versionnés (`*.md.lock` déjà dans `.gitignore`). Détail du mécanisme : skill `lock-traitement` (global) · décision consignée 08/12 dans `registry/decisions.md`.

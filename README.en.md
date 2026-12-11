@@ -199,7 +199,7 @@ You can therefore **use it today as a PM² assistant**, while experimenting with
 ## Quick start
 
 ```text
-1. Run the installer script at the repo root:
+1. Run the **setup** at the repo root:
 
    install.ps1    Windows
    install.sh     macOS/Linux
@@ -210,7 +210,8 @@ You can therefore **use it today as a PM² assistant**, while experimenting with
    - your project roots (1..N folders);
    - the optional connections.
 
-   It NEVER reorganizes existing folders.
+   It NEVER reorganizes existing folders. **Re-runnable at any time** (idempotent):
+   every value already set is re-proposed, `Enter` = keep.
 
 2. Use the native menu, without AI:
 
@@ -240,13 +241,18 @@ You can therefore **use it today as a PM² assistant**, while experimenting with
 
    Create your first project.
 ```
+> **Missing an option? The assistant asks** (wizard — never a refusal): `new` asks the name, then the
+> root, then offers another name if the folder exists; `add` offers the folders that can be equipped;
+> `commence` / `statut` offer the project list; `remark` asks for the text; an unknown command offers
+> the available actions. Non-interactive mode (pipe, agent, CI): no question — `ASSISTANT_NO_WIZARD=1`
+> to force it, `ASSISTANT_WIZARD=oui` to force the questions.
 
 > Your projects are already organized, for example in `code/github/…` and `code/gitlab/…`?
 >
 > **Keep them that way.** The assistant works on multiple roots and does not ask you to move your projects into a centralized vault.
 
 Full walkthrough → [`docs/prise-en-main.md`](docs/prise-en-main.md)
-Detailed installation → [`docs/install.md`](docs/install.md)
+Detailed setup → [`docs/install.md`](docs/install.md)
 
 ---
 
@@ -297,7 +303,7 @@ assistant.ps1 / assistant.sh
     ← native engine: scan, statut, new, add, sync, bootstrap, commence
 
 install.ps1 / install.sh
-    ← installation and cross-cutting configuration
+    ← setup wizard (re-runnable at any time): cross-cutting config — re-proposes current values, Enter = keep
 
 .assistant.version
     ← the bundle version

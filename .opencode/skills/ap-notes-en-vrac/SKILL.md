@@ -22,7 +22,7 @@ description: "Traite le backlog « notes en vrac » (_meta/backlog/notes en vrac
 | # | Type | C'est quoi | Nom de fichier |
 |---|---|---|---|
 | 1° | **Journal quotidien** (intake) | facile à créer : 1 par jour, plusieurs points séparés par `----` — **chaque `----` = un prompt différent** ; le contenu **doit être dispatché** | `AAAA-MM-JJ.md` |
-| 2° | **Note individuelle** | « propre », **1 note = 1 prompt** (1 fil) — le résultat du dispatch ; frontmatter `note · categorie · statut · tags · wp · source · date · mis_a_jour` | `AAAA-MM-JJ-NN-slug-court.md` |
+| 2° | **Note individuelle** | « propre », **1 note = 1 prompt** (1 fil) — le résultat du dispatch ; frontmatter `note · categorie · statut · tags · wp · source · date · mis_a_jour` | `AAAA-MM-JJ--N-NNN--statut--slug.md` |
 | 3° | **Note à l'arrache** (vrac) | aurait pu aller dans le journal, faite à l'arrache — même vie (dispatchée en 2°), origine plus crue `[À confirmer : le support]` | — |
 
 ## Protocole de traitement (quand l'utilisateur dit « traite les notes »)
@@ -63,14 +63,17 @@ Pour chaque journal `AAAA-MM-JJ.md` du dossier qui contient des points **non enc
 dispatchés** (contenu entre `----`, pas encore couvert par la table de liens) :
 
 1. **Découper** sur `----` (1 marqueur = 1 prompt) ; **ne jamais écraser** le journal.
-2. Pour chaque point : créer `AAAA-MM-JJ-NN-slug-court.md` dans le **même dossier**
-   - `NN` = séquence dans le jour (2 chiffres, **stable, jamais réutilisée** — chercher
-     le max des `NN` existants pour ce jour) ;
+2. Pour chaque point : créer `AAAA-MM-JJ--N-NNN--statut--slug.md` dans le **même dossier**
+   (doubles tirets — le statut au dispatch = `nouvelle`) ;
+   - `N-NNN` = numéro de note **global** (chercher le **max des `N-NNN`** existants dans
+     le dossier — jamais réutilisé ; le segment `NN` local-au-jour n'est **plus** dans le
+     nom, règle 08/12 / N-035 — la séquence du jour reste dans `source:`) ;
+   - `statut` dans le nom = **translittéré** (sans accents — `nouvelle` / `classee` /
+     `en-cours` / `traitee` / `ecart`, N-027 P3) ;
    - `slug` = titre court minuscules-traits ;
-   - **frontmatter** : `note: N-NNN` (N-NNN = numéro de note **global**, jamais
-     réutilisé), `categorie:` (voir 2), `statut: nouvelle`, `tags: []`, `wp: ""`,
-     `source: notes en vrac AAAA-MM-JJ (point N)`, `date:` (jour d'origine),
-     `mis_a_jour:` (aujourd'hui).
+   - **frontmatter** : `note: N-NNN`, `categorie:` (voir 2), `statut: nouvelle`,
+     `tags: []`, `wp: ""`, `source: notes en vrac AAAA-MM-JJ (point N)`, `date:`
+     (jour d'origine), `mis_a_jour:` (aujourd'hui).
    - **corps** : `## Contenu` = le texte du point **verbatim** (zone « Contenu », jamais
      réécrite) + `## Notes IA (JJ/MM)` = l'analyse (section séparée — voir marquage
      des origines).
@@ -121,8 +124,12 @@ reste. **Le corps n'est lu que si tout passe.**
 
 ## Nommage & frontmatter (règles du README du dossier)
 
-- **Note individuelle** : `AAAA-MM-JJ-NN-slug-court.md` — jour d'origine, séquence du
-  jour, slug minuscules-traits (parité du schéma `WP-NNNN-slug-court.md` du backlog).
+- **Note individuelle** : `AAAA-MM-JJ--N-NNN--statut--slug.md` (doubles tirets, 4 segments —
+  jour d'origine · **clé `N-NNN`** globale stable (le `NN` local-au-jour est sorti du nom,
+  N-035) · **statut courant translittéré**, l'IA renomme à chaque transition (N-027) · slug
+  minuscules-traits, parité du schéma `WP-NNNN-slug-court.md` du backlog). Les **liens**
+  `[N-NNN](…)` des journaux pointent le nom de fichier courant : **l'IA les répare à chaque
+  renommage** (N-NNN = la clé stable, N-027 P1).
 - **Frontmatter note** : `note · categorie · statut · tags · wp · source · date ·
   mis_a_jour` — il doit suffire à trier **sans lire le corps**.
 - **Frontmatter registre** : « comme toujours » (`type: registre-ia` + `projet:` +
@@ -148,12 +155,34 @@ Une note individuelle a **4 zones** :
 | **Corps** | les deux | `## Contenu` = verbatim de l'humain, **jamais réécrit** ; les sections IA (`## Notes IA (JJ/MM)`, `## Traitement (IA — JJ/MM)`) |
 | **Commentaires** | **humain = bas / append** · **IA = au-dessus / améliore** | le **dialogue** sur la note : l'humain **ajoute des blocs en bas** (append, jamais réécrit) ; l'IA **répond en améliorant au-dessus** (amendements, analyses, réponses aux blocs — jamais en écrasant un bloc humain) |
 
-**Marquage des origines** : c'est la **position + la section** qui marque l'origine —
-l'origine **humaine** verbatim = `## Contenu` + la zone commentaires (bas) ; l'origine
-**IA** = les sections datées `## Notes IA (JJ/MM)` / `## Traitement (IA — JJ/MM)` (au-
-dessus). `## Commentaires` = la 4ᵉ zone, **terminale** (tout ce qui se passe après vit
-ici). `[À confirmer]` : le marqueur de séparation des blocs dans `## Commentaires`
-(ex. `-----`) — N-013 reste ouvert sur la forme exacte.
+**Marquage des origines** : **deux marqueurs** (règle 08/12, N-038) —
+- **Le marqueur premier = le fence** : le contenu **écrit par le LLM** dans une note est
+  entouré d'un **bloc code** dont l'étiquette indique **l'origine**, pas un langage :
+  ```` ```llm ```` … ```` ``` ```` (étiquette enrichie possible : ```llm:modèle``` /
+  ```llm:modèle#level```). Le **reste** de la note (sans fence) = **l'humain**.
+- **Le marqueur secondaire = la position + la section** (en compat) : l'origine **humaine**
+  verbatim = `## Contenu` + la zone commentaires (bas) ; l'origine **IA** = les sections
+  datées `## Notes IA (JJ/MM)` / `## Traitement (IA — JJ/MM)` (au-dessus). `## Commentaires`
+  = la 4ᵉ zone, **terminale** (tout ce qui se passe après vit ici).
+- **Séparateur de points** dans le **journal quotidien** (N-038) : **3 traits minimum**
+  (`---` et plus : `----`, `------` …) — on ne compte pas les traits, **3 = le minimum**.
+
+**Délimiteur de la zone 4** (règle 07/12, N-028) : un bloc = **1 décision**, séparé par
+**`-----`** ; l'humain **append** en bas, l'IA répond **au-dessus** (jamais d'écrasement
+d'un bloc humain). **Pré-remplissage IA** : à chaque note **classée**, l'IA crée
+`## Commentaires` avec un **premier bloc pré-rempli** listant les **points ouverts du
+corps** (chaque `[À trancher]` / `[À confirmer]` / `[À vérifier]` + le **routage
+proposé**) — **1 bloc par point** : en-tête `**P# — [réf] — question courte**` + la
+position IA éventuelle, séparés par **`-----`**, + un dernier bloc
+`**Annotation / autre**`. Les **décisions humaines** s'appendent ensuite (1 bloc = 1
+décision, en-tête `**Tranchage humain — JJ/MM — P#**` qui cite la **réf du point**
+pré-rempli) — la **réf `P#`** est le lien bloc-decision ↔ point-du-corps. **Réponse
+humaine dans un point pré-rempli `P#` : la ligne démarre par `==>`** (même ligne ou
+ligne suivante) — c'est le **marqueur d'origine** dans la zone 4 (le dossier n'étant
+pas versionné, l'origine se lit sur les conventions : sections **datées** pour l'IA,
+`==>` pour l'humain) ; **l'IA n'utilise jamais `==>`** (elle répond au-dessus, dans un
+bloc daté). À la passe de traitement, l'IA lit les réponses `==>` et **répond
+au-dessus** (amendement daté par P#).
 
 ## Limites
 
@@ -162,5 +191,5 @@ ici). `[À confirmer]` : le marqueur de séparation des blocs dans `## Commentai
 - **Jamais de suppression** : une note traitée reste (tag `archive`) ; une note écartée
   reste (traçabilité).
 - **Jamais inventer** : catégorie / tag / statut / WP = registre ou `[À confirmer]`.
-- **1 transition = 1 mise à jour du frontmatter** (`statut` + `mis_a_jour`) — le corps
-  n'est pas réécrit.
+- **1 transition = 1 mise à jour du frontmatter** (`statut` + `mis_a_jour`) **+ du nom
+  de fichier** (le segment `statut` du nom, translittéré) — le corps n'est pas réécrit.

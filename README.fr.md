@@ -206,7 +206,7 @@ Tu peux donc **le tester aujourd'hui comme assistant PM²**, tout en expériment
 ## Démarrage rapide
 
 ```text
-1. Lance le script d'installation à la racine du repo :
+1. Lance le **setup** à la racine du repo :
 
    install.ps1    Windows
    install.sh     macOS/Linux
@@ -217,7 +217,8 @@ Tu peux donc **le tester aujourd'hui comme assistant PM²**, tout en expériment
    - tes racines de projets (1..N dossiers) ;
    - les connexions optionnelles.
 
-   Il ne réorganise JAMAIS les dossiers existants.
+   Il ne réorganise JAMAIS les dossiers existants. **À relancer à tout moment** (idempotent) :
+   chaque valeur déjà posée est re-proposée, `Entrée` = conserver.
 
 2. Utilise le menu natif, sans IA :
 
@@ -536,10 +537,11 @@ Le contenu vit dans la doc — le readme pointe :
 
 ## Démarrage rapide
 ```
-1. Lance le script d'installation à la racine du repo :  install.ps1 (Windows) · install.sh (macOS/Linux)
+1. Lance le **setup** à la racine du repo :  install.ps1 (Windows) · install.sh (macOS/Linux)
    → il met en place la config transversale : ton environnement, opencode, tes racines de projets (1..N dossiers),
      et les connexions optionnelles (OpenProject, SuperProductivity, GitHub/GitLab Issues).
-   Il ne réorganise JAMAIS les dossiers existants. À la fin, il présente le menu natif + un conseil.
+   Il ne réorganise JAMAIS les dossiers existants. **À relancer à tout moment** (idempotent) :
+   chaque valeur déjà posée est re-proposée, `Entrée` = conserver. À la fin, il présente le menu natif + un conseil.
 2. Le menu natif (sans IA : rapide, gratuit) :  assistant.ps1 (Windows) · assistant.sh (macOS/Linux)
      scan               → tes projets existants : liste en 3 buckets (assistés mince / copie complète · pourraient · sans signal)
      statut <projet>    → où en est un projet (phase + gate + avancement)
@@ -557,6 +559,11 @@ Le contenu vit dans la doc — le readme pointe :
      « crée un projet <Nom> »     → nouveau projet MINCE (doc + phase Lancement ; l'outillage reste dans le bundle)
 4. Conseil : des projets existants ? commence par scan. Sinon : crée ton premier projet.
 ```
+> **Une option manquante ? L'assistant la demande** (wizard — jamais un refus) : `new` demande le nom,
+> puis la racine, puis propose un autre nom si le dossier existe ; `add` propose les dossiers équipables ;
+> `commence` / `statut` proposent la liste des projets ; `remark` demande le texte ; une commande inconnue
+> propose les actes. Mode non interactif (pipe, agent, CI) : aucune question — `ASSISTANT_NO_WIZARD=1`
+> pour le forcer, `ASSISTANT_WIZARD=oui` pour forcer les questions.
 > Tes projets sont déjà organisés (ex. `code/github/…` + `code/gitlab/…`) ? Garde-les ainsi :
 > l'assistant travaille sur des **racines de projets** (plusieurs dossiers), il ne demande pas de coffre monolithe.
 
@@ -565,7 +572,7 @@ Le contenu vit dans la doc — le readme pointe :
 ## Le bundle (arborescence)
 ```
 assistant.ps1 / assistant.sh ← LE MOTEUR natif du bundle (sans IA, sans dépendance) : scan, statut, menu, new, add, sync, bootstrap, commence
-install.ps1 / install.sh     ← wizard d'installation (1×) : config transversale (env, opencode, racines, connexions)
+install.ps1 / install.sh     ← wizard de setup (re-lançable à volonté) : config transversale (env, opencode, racines, connexions) — re-proposes les valeurs courantes, Entrée = conserver
 .assistant.version           ← la version du bundle (le marqueur que le bootstrap cherche sur disque)
 versions/                    ← les versions figées du bundle (assistant_ref: <version> → versions/<version>/)
 AGENT-projet.md              ← LA note de routage IA — le projet mince la pointe via son opencode.json
