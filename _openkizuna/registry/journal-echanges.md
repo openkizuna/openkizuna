@@ -303,10 +303,11 @@
 - **Contexte** : le wizard 1/3 (racines) de `install.ps1`/`install.sh` affiche la liste des « Déjà retenu » + « Ajouter des dossiers (candidats) » **d'un coup** — la géométrie de la détection (ancêtres du kit + voisins) est opaque : l'utilisateur ne sait pas pourquoi tel dossier est proposé. **Demande verbatim 12/12** : « on peut donner plus d'info au départ — donc quand je choisis le 1, on affiche un panneau qui explique » — avec un **texte fourni par l'utilisateur** : « Ici on est dans le dispatcher et le centre documentaire. On va commencer par chercher tous les dossiers qui contiennent un espace de travail, un dépôt de fichier. Si vous avez un dossier qui contient plusieurs de ces espaces, ça sera suffisant. » Rattache le fil : la détection **par signaux + agrégation sur le parent** (WP-0098 « dossiers repérés ») devient la base ; l'explication se joue au moment du **choix du numéro** (le panneau s'ouvre, puis la sélection reprend).
 - **Question** : où poser l'explication — panneau au choix d'un numéro (verbatim) / en tête de la liste / dans `docs/install.md` — et le texte « dispatcher et centre documentaire » : est-il le **positionnement définitif** du kit (à transposer dans la doc « pourquoi » / README) ou une formulation d'écran ?
 - **Source** : session du 12/12/2026
-- **Tag** : draft
+- **Tag** : traité
 - **Réponse** :
-  >
+  > **Formulation d'écran** (le panneau du wizard) — pas le positionnement définitif du kit ; la doc « pourquoi » / README garde ses formulations. Le **panneau reste dans WP-0098** (implémenté avec la v2, pas séparément). *(Question 12/12, 2 options validées.)*
 - *IA — 12/12 (traitement partiel — intégration dans WP-0098)* : amendement porté dans **WP-0098** (explication par candidat + fondation détection par signaux) ; le « dispatcher + centre documentaire » n'est **pas** encore transposé dans la doc produit — en attente du tranchage ci-dessus.
+- *IA — 12/12 (tranchement traité)* : tranchement consigné dans **WP-0098** § « Le panneau d'explication » (texte verbatim du panneau + tranchement 032) + critère de réalisation ; la doc produit **n'est pas** touchée (formulation d'écran). Journal 032 → traité.
 
 ### 033 — Renommage du portefeuille : `portefeuille-assistant` → `portefeuille-local`
 - **Contexte** : session 12/12 — l'utilisateur déclare : « Le nom du repo n'a plus trop de sens. Ça ne devrait pas être portefeuille assistant, mais quelque chose comme portefeuille local. » (« assistant » = vocabulaire supplanté 11/12 par **openkizuna** ; le portefeuille est **local** — vs le portefeuille entreprise votre organisation « technos »). État vérifié : repo git **local sans remote** (commit 4ee64e7 du 30/11) → le renommage = déplacement de dossier, pas de recâblage forge.

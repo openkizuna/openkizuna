@@ -10,7 +10,7 @@ sp_id: ""
 op_id: ""
 source: "session du 06/12/2026 (verbatim) — « est-ce qu'il n'est pas logique de d'abord montrer la question (1/2 où sont les projets ?), expliquer, puis montrer ce qui est déjà configuré ; puis montrer en disant “dossiers repérés” ; et dire “rescan, browse, ajout chemin, fin, ignore” » + décision 07/12 : **renommage install → setup** groupé ici (phase 2 du choix « setup en 2 temps » — journal 026)"
 créé: 2026-12-06
-mis_a_jour: "2026-12-10 (nom cible du renommage remis en cause : « setup » (07/12) → le portail d'entrée s'appelle maintenant `configure` (10/12, WP-0101) — le wizard machine garde `install` tant que non tranché ; voir WP-0101) — 2026-12-12 (session 12/12, utilisateur verbatim) : **explication des candidats par panneau interactif** — quand l'utilisateur choisit un numéro de candidat, le wizard affiche d'abord un court texte explicatif (rôle du kit = dispatcher + centre documentaire ; la détection cherche les espaces de travail / dépôts de fichiers ; un dossier parent qui contient plusieurs espaces suffit), puis reprend la sélection ; la détection par signaux reste la fondation"
+mis_a_jour: "2026-12-10 (nom cible du renommage remis en cause : « setup » (07/12) → le portail d'entrée s'appelle maintenant `configure` (10/12, WP-0101) — le wizard machine garde `install` tant que non tranché ; voir WP-0101) — 2026-12-12 (session 12/12, utilisateur verbatim) : **explication des candidats par panneau interactif** — quand l'utilisateur choisit un numéro de candidat, le wizard affiche d'abord un court texte explicatif (rôle du kit = dispatcher + centre documentaire ; la détection cherche les espaces de travail / dépôts de fichiers ; un dossier parent qui contient plusieurs espaces suffit), puis reprend la sélection ; la détection par signaux reste la fondation) — **tranchement 032** : le texte du panneau = **formulation d'écran** (pas le positionnement définitif — la doc « pourquoi » garde ses formulations) · le **panneau reste dans ce WP** (implémenté avec la v2) ; texte verbatim consigné en § « Le panneau d'explication »"
 ---
 
 # WP-0098 — Wizard racines v2 : l'ordre de l'écran et un vocabulaire de commandes
@@ -40,6 +40,24 @@ Cible : **question → explication → état actuel → dossiers repérés → c
              ignore <n> · fin · create        (? = aide)
 >
 ```
+
+### Le panneau d'explication (032 — tranché 12/12)
+
+Quand l'utilisateur **choisit un numéro de candidat**, le wizard ouvre **d'abord un
+panneau court** qui explique la détection, puis reprend la sélection. **Le texte du
+panneau est fourni par l'utilisateur (verbatim 12/12)** :
+
+> « Ici on est dans le **dispatcher** et le **centre documentaire**. On va commencer par
+> chercher tous les dossiers qui contiennent un **espace de travail**, un **dépôt de
+> fichier**. Si vous avez un dossier qui contient plusieurs de ces espaces, ça sera
+> suffisant. »
+
+**Tranchement 032 (question 12/12, options validées)** :
+- **C'est une formulation d'écran** (le panneau du wizard) — **pas** le positionnement
+  définitif du kit : la doc « pourquoi » / README « Et l'assistance dans tout ça ? »
+  **garde** ses formulations actuelles (on ne fige pas le positionnement sur un texte d'UI).
+- **Le panneau reste dans ce WP (WP-0098)** — implémenté avec la v2 complète, pas séparément.
+  (Le « dispatcher + centre documentaire » n'est **pas** transposé dans la doc produit.)
 
 ## Commandes
 
@@ -83,6 +101,7 @@ Cible : **question → explication → état actuel → dossiers repérés → c
 - [ ] Détection par signaux + agrégation sur le parent + tri par nombre de projets + exclusions
 - [ ] `rescan` (borné) / `rescan tout` (confirmé) / `browse` / `ajout <chemin>` / `ignore <n>` (persistant) / `fin` / `create`
 - [ ] Alias `A`, `V`, `0` conservés ; `?` affiche l'aide
+- [ ] **Panneau d'explication** (032) : au choix d'un numéro de candidat, afficher le texte verbatim (dispatcher + centre documentaire / espaces de travail / dépôt de fichier / un parent suffit) **avant** de reprendre la sélection — formulation d'écran seulement (pas de transposition doc)
 - [ ] Parité `install.ps1` (ASCII) + `install.sh` ; parse AST + `bash -n` + runs isolés comme WP-0097
 - [ ] `docs/install.md` §5 à jour
 - [ ] **Rénommage `install` → `setup`** (décision 07/12, journal 026 — phase 2 du choix « setup en 2 temps ») : `setup.ps1` / `setup.sh` (git mv), ~60 références dans les docs/README/`_meta` (hors WP faits = historique), bandeau + `docs/install.md` → `docs/setup.md` à décider ; le texte « SETUP — re-lançable à volonté » est **déjà en place** (phase 1, 07/12)
