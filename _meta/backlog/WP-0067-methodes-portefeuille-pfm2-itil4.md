@@ -10,7 +10,7 @@ sp_id: ""
 op_id: "PROJET-235"
 source: "session du 29/11/2026 — verbatim : « ce ne sont pas les phases d'un portefeuille mais d'un projet donc elles ne sont pas correctes. mais on va améliorer ca, il faut ajouter les méthodos gestion de portefeuille PfM2 et ITIL4 et Portefolio de l'assistant » (décision 29/11 dans decisions.md)"
 créé: 2026-11-29
-mis_a_jour: "2026-11-29 (tracé — 2 squelettes créés dans le kit : `methode/PfM2/fr/referentiel-portefeuille-PfM2.md` + `methode/ITIL4/fr/referentiel-portefeuille-ITIL4.md`) (miroir CSV 02/12)"
+mis_a_jour: "2026-11-29 (tracé — 2 squelettes créés dans le kit : `methode/PfM2/fr/referentiel-portefeuille-PfM2.md` + `methode/ITIL4/fr/referentiel-portefeuille-ITIL4.md`) (miroir CSV 02/12) — 2026-12-12 (session 12/12) : **réserve utilisateur sur PfM²** (verbatim, en réponse au tranchement du nom du portefeuille → `portefeuille-local`) : « mon problème de choisir PFM², c'est que PfM² est fait pour regrouper des projets PM² et PM² Agile, mais pas pour tout ce qui peut se présenter comme activité » → le choix de la **méthode du portefeuille** est remis en cause : PfM² ne couvre que les flux PM²/PM²-Agile ; le portefeuille local regroupe aussi des activités sans méthode (pratiques, opérations, chantiers non PM²) — à trancher dans ce WP"
 op_id_doublon: [PROJET-94, PROJET-163]
 op_id_closed: []
 op_url: https://projet.example.org/work_packages/PROJET-235
@@ -48,7 +48,7 @@ phases, gates, artefacts, rôles — qui n'est **pas** celle d'un projet PM² (c
       **méthode maison** (« marque locale » 27/11 — ex. `methode/PortefolioAssistant/fr/`)
       ou le **bénéficiaire** des 2 méthodes (le portefeuille de l'assistant tel qu'instancié
       29/11)
-- [ ] **Consommation** : le chantier `portefeuille-assistant` adopte la structure PfM²
+- [ ] **Consommation** : le chantier `portefeuille-local` (ex. `portefeuille-assistant`, renommé 12/12) adopte la structure PfM²
       (`projet.md` §3 + frontmatter `phase`/`gate_suivant` remplis) — le moteur (WP-0066)
       créera les dossiers de phase **d'un portefeuille** à partir des noms lus dans
       `methode/PfM2/fr/` (source unique — convention WP-0040), comme il le fait déjà pour
@@ -59,6 +59,15 @@ phases, gates, artefacts, rôles — qui n'est **pas** celle d'un projet PM² (c
 
 ## Notes
 
+- **Réserve 12/12 (verbatim utilisateur)** : « mon problème de choisir PFM², c'est que
+  PfM² est fait pour regrouper des projets **PM² et PM² Agile**, mais **pas pour tout ce qui
+  peut se présenter comme activité** » → le **défaut `methode: PfM2` du portefeuille est
+  remis en cause** : PfM² couvre les flux PM²/PM²-Agile, pas les activités sans méthode
+  (pratiques, opérations, chantiers non PM²). Options à trancher dans ce WP : (a) PfM² pour
+  la sous-partie PM² + une méthode de portefeuille plus générale pour le reste · (b) une
+  méthode de portefeuille neutre qui **référence** PfM² pour les sous-portefeuilles PM² ·
+  (c) garder PfM² et documenter la limite. Conséquence immédiate : le frontmatter
+  `methode: PfM2` du chantier `portefeuille-local` reste **à confirmer** tant que non tranché.
 - **Règle de non-mélange (29/11)** : un chantier = sa méthode de **projet** (PM²…) ; le
   portefeuille = sa méthode de **portefeuille** (PfM² + ITIL4) — la méthode est attachée
   au **contexte**, pas au « projet » (décision 27/11).

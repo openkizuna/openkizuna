@@ -38,7 +38,7 @@ Le projet est déclaré **« double »** au portefeuille : **2 portées = 2 proj
 - **Flux unidirectionnel** (décision 17/11) : GitHub public → fork de votre organisation ; **jamais de remontée** vers le public.
 - **Portée 1** : **licence opensource** (30/11) — **MIT + clause de nom/origine recommandée** `[À confirmer — GO sponsor]` (WP-0069 · journal 019).
 - **Portée 2** : objet d'une **demande d'initialisation** à destination du **portefeuille « technos »** (votre organisation) — préparation à faire. `[À confirmer]`
-- Les deux sont à **déclarer en compagnons** dans le portefeuille local (`portefeuille-assistant/chantiers/`).
+- Les deux sont à **déclarer en compagnons** dans le portefeuille local (`portefeuille-local/chantiers/` — renommé 12/12, ex. `portefeuille-assistant`).
 (source : session du 30/11/2026 — déclaration du sponsor ; noms validés, journal 018)
 
 ## 2. Les 4 rôles piliers

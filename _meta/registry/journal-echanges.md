@@ -307,3 +307,13 @@
 - **Réponse** :
   >
 - *IA — 12/12 (traitement partiel — intégration dans WP-0098)* : amendement porté dans **WP-0098** (explication par candidat + fondation détection par signaux) ; le « dispatcher + centre documentaire » n'est **pas** encore transposé dans la doc produit — en attente du tranchage ci-dessus.
+
+### 033 — Renommage du portefeuille : `portefeuille-assistant` → `portefeuille-local`
+- **Contexte** : session 12/12 — l'utilisateur déclare : « Le nom du repo n'a plus trop de sens. Ça ne devrait pas être portefeuille assistant, mais quelque chose comme portefeuille local. » (« assistant » = vocabulaire supplanté 11/12 par **openkizuna** ; le portefeuille est **local** — vs le portefeuille entreprise votre organisation « technos »). État vérifié : repo git **local sans remote** (commit 4ee64e7 du 30/11) → le renommage = déplacement de dossier, pas de recâblage forge.
+- **Question** : le nom exact est `portefeuille-local` (avec tiret) — et exécuter le renommage maintenant (dossier + références actives) ?
+- **Source** : session du 12/12/2026
+- **Tag** : traité
+- **Réponse** :
+  > « portefeuille-local, maintenant » (option 1 de la question IA, validée).
+  > *IA — 12/12 (exécution)* : **contenu renommé** — `projet.md` (frontmatter + titre + trace du renommage) · `_meta/fiche.md` · frontmatter des **29 fiches** `chantiers/*.md` (`portefeuille: portefeuille-local`) · référence active du kit (`openkizuna/projet.md` §1bis) · le repo committe (f19afa0 + c411bd6). **Le déplacement du dossier** `portefeuille-assistant` → `portefeuille-local` est **à faire** (dossier verrouillé par un processus au moment du tranchement — contenu déjà déplacé via robocopy, seul l'ancien dossier vide reste à retirer). L'historique (journal, decisions, WPs) garde « portefeuille-assistant » comme fait historique.
+  > **Réserve liée (même session, verbatim)** : « mon problème de choisir PFM², c'est que PfM² est fait pour regrouper des projets PM² et PM² Agile, mais pas pour tout ce qui peut se présenter comme activité » → portée vers **WP-0067** (le choix de la **méthode du portefeuille** est remis en cause — PfM² ne couvre que les flux PM²/PM²-Agile ; options a/b/c tracées dans le WP ; le `methode: PfM2` du frontmatter reste **à confirmer** tant que non tranché).
