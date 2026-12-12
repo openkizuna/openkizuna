@@ -1,6 +1,6 @@
 ---
 name: "ap-op-sync — Synchroniser les WPs avec OpenProject"
-description: "Synchronise les WPs du chantier (_meta/backlog/, 1 fichier = 1 WP) avec OpenProject via l'outil isolé tools/op_sync/op_sync.py (v0.3) : crée les work packages manquants, écrit le miroir op_* du ticket dans le frontmatter **en espace d'id lisible** (op_id = PROJET-NNN + op_id_num en trace), met le contenu de la note dans la description du ticket, reconnaît par op_id/op_id_num ou par le token WP-NNNN du sujet, signale les WPs à 2+ tickets (à réconcilier → rebuild-sync), ne supprime JAMAIS côté OpenProject. À utiliser quand l'utilisateur demande de synchroniser / connecter / publier les WPs ou le backlog vers OpenProject, ou de vérifier l'état de la connexion OpenProject."
+description: "Synchronise les WPs du chantier (_openkizuna/backlog/, 1 fichier = 1 WP) avec OpenProject via l'outil isolé tools/op_sync/op_sync.py (v0.3) : crée les work packages manquants, écrit le miroir op_* du ticket dans le frontmatter **en espace d'id lisible** (op_id = PROJET-NNN + op_id_num en trace), met le contenu de la note dans la description du ticket, reconnaît par op_id/op_id_num ou par le token WP-NNNN du sujet, signale les WPs à 2+ tickets (à réconcilier → rebuild-sync), ne supprime JAMAIS côté OpenProject. À utiliser quand l'utilisateur demande de synchroniser / connecter / publier les WPs ou le backlog vers OpenProject, ou de vérifier l'état de la connexion OpenProject."
 ---
 
 # ap-op-sync — Synchronisation des WPs avec OpenProject
@@ -38,7 +38,7 @@ description: "Synchronise les WPs du chantier (_meta/backlog/, 1 fichier = 1 WP)
    signalés. Lecture seule — c'est le diagnostic de l'incident 3×72 (la lecture
    « aveugle » y saute aux yeux : 0 ticket vu alors que le projet en a).
 4. **`sync`** (après GO) : les `op_id` sont écrits dans les frontmatter des WPs
-   (jamais le reste) + 1 ligne de log dans `_meta/registry/connexions.md`.
+   (jamais le reste) + 1 ligne de log dans `_openkizuna/registry/connexions.md`.
    Annoncer le récap (N créés / N ok / N à réconcilier / N échecs).
    **v0.3** : le miroir est en **espace d'id lisible** — `op_id` =
    `PROJET-NNN` (le `identifier` du ticket, visible dans l'UI), `op_id_num`
@@ -108,5 +108,5 @@ description: "Synchronise les WPs du chantier (_meta/backlog/, 1 fichier = 1 WP)
 
 L'outil est **isolé par conception** (`tools/op_sync/` ne référence rien en dehors)
 — le passage en plugin = copier `tools/op_sync/` + ce skill et adapter les 3
-sources de config (`.openkizuna.config` / `.openkizuna-projet.env` / `_meta/`).
+sources de config (`.openkizuna.config` / `.openkizuna-projet.env` / `_openkizuna/`).
 Voir `tools/op_sync/README.md` §5.

@@ -64,7 +64,7 @@ Le Scrum Team est **généralement ≤ 10 personnes** (1 PO + 1 SM + les Develop
 - **Business analyst / architecte** : des Developers qui exercent leur métier ; pas de rôle
   séparé.
 
-**Lien décision 27/11 (audit de collision)** — `_meta/registry/decisions.md` :
+**Lien décision 27/11 (audit de collision)** — `_openkizuna/registry/decisions.md` :
 
 - « **sprint / épique / feature** » = **proscrits** du vocabulaire **neutre** du kit →
   **réservés à Scrum** : « en collision, **le kit cède, la méthode garde son nom** ». Un
@@ -258,7 +258,7 @@ analysts, scientists, and other specialists do the work » — Scrum Guide 2020)
 **Lien WP-0054 (flux itératifs)** : le flux itératif Scrum est **déjà anticipé** par la
 convention « phases = pointeurs de flux » — affichage canonique du compteur :
 **`Flux-Scrum/Sprint-2`** (1 seul niveau de compteur, vs SAFe `Itération-3-Sprint-2`) —
-voir [`../../../_meta/backlog/WP-0054-phases-pointeurs-de-flux.md`](../../../_meta/backlog/WP-0054-phases-pointeurs-de-flux.md) §2.4. Quand Scrum entrera dans `methode/`
+voir [`../../../_openkizuna/backlog/WP-0054-phases-pointeurs-de-flux.md`](../../../_openkizuna/backlog/WP-0054-phases-pointeurs-de-flux.md) §2.4. Quand Scrum entrera dans `methode/`
 avec un référentiel, **le flux Scrum = la position itérative « Sprint » + le compteur** —
 c'est l'un des « 2ᵉ flux réel » que le WP attend (PM² = linéaire, Scrum = itératif).
 

@@ -58,18 +58,23 @@ mis_a_jour: "2026-12-04"
 """
 
 
-def build_sandbox(tmp: Path):
-    (tmp / "_meta" / "backlog").mkdir(parents=True)
-    (tmp / "_meta" / "registry").mkdir(parents=True)
+DEFAULT_FILES = {
+    "WP-0001": ("SAND-1", "101", "SAND-901"),      # 3 tickets : 901, 902 (doublons)
+    "WP-0002": ("SAND-2", "102", "SAND-902"),      # 2 tickets : 902, 903
+    "WP-0003": ("SAND-3", "103", None),            # 1 ticket unique
+}
+
+
+def build_sandbox(tmp: Path, meta: str = "_meta", files=None):
+    # `meta` = le nom du dossier kit : `_meta` (legacy) OU `_openkizuna` (neuf) —
+    # le multi-noms de op_sync doit lire/écrire les deux de façon identique.
+    if files is None:
+        files = DEFAULT_FILES
+    (tmp / meta / "backlog").mkdir(parents=True)
+    (tmp / meta / "registry").mkdir(parents=True)
     (tmp / "projet.md").write_text(FICHE, encoding="utf-8")
-    # 2 WPs à 2+ tickets (1 lot de 2) + 1 WP à ticket unique (ne doit pas être touché)
-    files = {
-        "WP-0001": ("SAND-1", "101", "SAND-901"),      # 3 tickets : 901, 902 (doublons)
-        "WP-0002": ("SAND-2", "102", "SAND-902"),      # 2 tickets : 902, 903
-        "WP-0003": ("SAND-3", "103", None),            # 1 ticket unique
-    }
     for wp, (oid, onum, _d) in files.items():
-        (tmp / "_meta" / "backlog" / f"{wp}-slug.md").write_text(
+        (tmp / meta / "backlog" / f"{wp}-slug.md").write_text(
             WP_TPL.format(wp=wp, op_id=oid, op_num=onum), encoding="utf-8")
     cfg = tmp / ".openkizuna.config"
     cfg.write_text("openproject_url = __URL__\n"
@@ -230,8 +235,8 @@ def run(tmp, *extra):
     return r.returncode, r.stdout + r.stderr
 
 
-def fm(tmp, wp):
-    p = next((tmp / "_meta" / "backlog").glob(f"{wp}-*.md"))
+def fm(tmp, wp, meta="_meta"):
+    p = next((tmp / meta / "backlog").glob(f"{wp}-*.md"))
     text = p.read_text(encoding="utf-8")
     m = re.search(r"^---\n(.*?)\n---", text, re.S)
     return dict(re.match(r"^(\w+):\s*(.*)$", l).groups() for l in m.group(1).splitlines())
@@ -350,6 +355,42 @@ def main():
               f1["op_id"].strip('"') == "SAND-1000", f1)
         check("miroir re-rangé : l'ancien doublon actif (SAND-1) → op_id_doublon",
               "SAND-1" in f1["op_id_doublon"], f1)
+
+        # h. variante dossier kit `_openkizuna` (nom neuf) — même lecture +
+        # écriture miroir, prouve le multi-noms du chemin de kit.
+        print("— h. variante `_openkizuna` (dossier kit au nom neuf) —")
+        # repli de l'état OP (f/g l'ont modifié) à l'état initial de c
+        WORLD.tickets = {
+            101: {"id": 101, "subject": "WP-0001 — titre v1", "status": {"name": "Nouveau"},
+                   "createdAt": "2026-12-01", "updatedAt": "2026-12-01", "type": {"name": "Tâche", "id": 1}},
+            102: {"id": 102, "subject": "WP-0002 — titre v1", "status": {"name": "Nouveau"},
+                   "createdAt": "2026-12-01", "updatedAt": "2026-12-01", "type": {"name": "Tâche", "id": 1}},
+            901: {"id": 901, "subject": "WP-0001 — titre v1", "status": {"name": "Nouveau"},
+                   "createdAt": "2026-12-02", "updatedAt": "2026-12-02", "type": {"name": "Tâche", "id": 1}},
+            902: {"id": 902, "subject": "WP-0002 — titre v1", "status": {"name": "Nouveau"},
+                   "createdAt": "2026-12-02", "updatedAt": "2026-12-02", "type": {"name": "Tâche", "id": 1}},
+            903: {"id": 903, "subject": "WP-0002 — titre v1", "status": {"name": "Clôturé"},
+                   "createdAt": "2026-12-02", "updatedAt": "2026-12-02", "type": {"name": "Tâche", "id": 1}},
+        }
+        WORLD.identifiers = {101: "SAND-1", 102: "SAND-2", 901: "SAND-901",
+                             902: "SAND-902", 903: "SAND-903"}
+        WORLD.next_id = 1000
+        WORLD.writes.clear()
+        tmp2 = Path(tempfile.mkdtemp(prefix="op_sync_rebuild_ok_"))
+        try:
+            build_sandbox(tmp2, meta="_openkizuna")
+            rc, out = run(tmp2, "rebuild-sync", "--conflit", "skip")
+            check("openkizuna rc 0", rc == 0, out[-800:])
+            f1o = fm(tmp2, "WP-0001", meta="_openkizuna")
+            check("openkizuna : lecture du backlog `_openkizuna/` (op_id = SAND-901)",
+                  f1o["op_id"].strip('"') == "SAND-901", f1o)
+            check("openkizuna : écriture miroir dans `_openkizuna/` (doublon SAND-1)",
+                  "SAND-1" in f1o["op_id_doublon"], f1o)
+            rc, out = run(tmp2, "rebuild-sync", "--conflit", "skip")
+            check("openkizuna : 2ᵉ passe idempotente (aucun écrit OP)",
+                  rc == 0 and len(WORLD.writes) == 0, WORLD.writes)
+        finally:
+            shutil.rmtree(tmp2, ignore_errors=True)
 
         # la passe d'après : le nouveau ticket (SAND-1000) est vu par la clé
         # op_id_doublon → groupe 2 tickets → pas encore stable ; l'audit le verrait.

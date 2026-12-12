@@ -17,7 +17,7 @@ source: "session du 29/11/2026 — dossier de méthode (WP-0068) : synthèse du 
 > **Marque blanche** (cohérent avec GIH — décision 20/11) : description en connaissances
 > générales, **aucun** texte exact du livre, **aucun** nom de modèle propriétaire.
 > **Statut dans le kit** : squelette créé le 29/11
-> ([WP-0067](../../../_meta/backlog/WP-0067-methodes-portefeuille-pfm2-itil4.md)) —
+> ([WP-0067](../../../_openkizuna/backlog/WP-0067-methodes-portefeuille-pfm2-itil4.md)) —
 > **à compléter en mode B** ; pas encore de templates de pratiques → **pas de skills
 > générées**.
 
@@ -120,7 +120,7 @@ mode B ; les objectifs sont cités d'après les ITIL 4 Practice Guides) :
 ### 4.3 Écarts = WPs de templates à créer
 
 Les écarts = les **pratiques retenues par le mode B** du
-[WP-0067](../../../_meta/backlog/WP-0067-methodes-portefeuille-pfm2-itil4.md) :
+[WP-0067](../../../_openkizuna/backlog/WP-0067-methodes-portefeuille-pfm2-itil4.md) :
 détailler *IT portfolio management* · trancher les candidates (stratégie / budget /
 demande / amélioration continue) · créer 1 template par pratique retenue · versionner
 (ITIL 4 2019 + convention WP-0045). Questions listées en fin de ce dossier (§ « Matière
@@ -184,7 +184,7 @@ pilotage par la valeur, amélioration continue.
 | **Axelos resource hub** | [axelos.com/resource-hub](https://www.axelos.com/resource-hub) | white papers gratuits (*The ITIL Story*, *Managing for Value*, ITIL 4 & AI…) |
 | **ITSM.tools** (récap 34 pratiques) | [itsm.tools/34-itil-4-management-practices](https://itsm.tools/34-itil-4-management-practices) | les objectifs officiels en synthèse (source secondaire — à recouper) |
 | **SysAid blog** (book portfolio) | [sysaid.com](https://www.sysaid.com/blog/itil/what-you-need-to-know-about-the-itil-4-book-portfolio) | panorama du livre + accès aux pratiques en ligne |
-| **Le kit** | [décisions](../../../_meta/registry/decisions.md) · [squelette ITIL4](referentiel-portefeuille-ITIL4.md) · [WP-0067](../../../_meta/backlog/WP-0067-methodes-portefeuille-pfm2-itil4.md) | **source de vérité** du kit (marque blanche) |
+| **Le kit** | [décisions](../../../_openkizuna/registry/decisions.md) · [squelette ITIL4](referentiel-portefeuille-ITIL4.md) · [WP-0067](../../../_openkizuna/backlog/WP-0067-methodes-portefeuille-pfm2-itil4.md) | **source de vérité** du kit (marque blanche) |
 
 ## 9. Skills & MCP « utiles »
 

@@ -71,8 +71,18 @@ function Get-RacinesCfg([string]$cfg) {
 }
 function Get-MetaFolderCfg([string]$cfg) {
   $v = Get-ConfValue $cfg "meta_folder"
-  if ($v -eq "") { return "_meta" }
+  if ($v -eq "") { return "_openkizuna" }
   return $v
+}
+# Les noms du dossier kit reconnus par lecture (WP-0112, 12/12 — compat zéro-breaking).
+function Get-MetaNamesCfg([string]$cfg) {
+  $names = @()
+  $cur = (Get-MetaFolderCfg $cfg)
+  if ($cur -ne "") { $names += $cur }
+  foreach ($n in @("_openkizuna","_meta","_projet")) {
+    if ($names -notcontains $n) { $names += $n }
+  }
+  return $names
 }
 function Read-FrontmatterKey([string]$file, [string]$key) {
   if (-not (Test-Path $file)) { return "" }
@@ -148,15 +158,16 @@ function Show-Pourquoi([int]$n, [string]$titre) {
   }
 }
 function Get-Chantiers {
-  # Un chantier = un sous-dossier d'une racine avec un marqueur (projet.md ou <meta>/fiche.md).
+  # Un chantier = un sous-dossier d'une racine avec un marqueur (projet.md ou <dossier-kit>/fiche.md).
   $res = @(); $seen = @{}
-  $mf = Get-MetaFolderCfg $ConfigPath
+  $mfs = Get-MetaNamesCfg $ConfigPath
   foreach ($r in (Get-RacinesCfg $ConfigPath)) {
     if (-not (Test-Path $r -PathType Container)) { continue }
     foreach ($d in (Get-ChildItem $r -Directory -Force -ErrorAction SilentlyContinue)) {
       if ($d.Name -like ".*") { continue }
       $hasP = Test-Path (Join-Path $d.FullName "projet.md")
-      $hasM = Test-Path (Join-Path $d.FullName "$mf/fiche.md")
+      $hasM = $false
+      foreach ($mf in $mfs) { if (Test-Path (Join-Path $d.FullName "$mf/fiche.md")) { $hasM = $true; break } }
       if (-not ($hasP -or $hasM)) { continue }
       $full = (Resolve-Path $d.FullName).Path
       if ($seen.ContainsKey($full)) { continue }
@@ -170,13 +181,15 @@ function Get-Candidats {
   # Un candidat = un sous-dossier d'une racine SANS marqueur (l'openkizuna n'y est pas).
   # Meme logique que les candidats de `kizuna.ps1 add` (sans argument) - batch.
   $res = @(); $seen = @{}
-  $mf = Get-MetaFolderCfg $ConfigPath
+  $mfs = Get-MetaNamesCfg $ConfigPath
   foreach ($r in (Get-RacinesCfg $ConfigPath)) {
     if (-not (Test-Path $r -PathType Container)) { continue }
     foreach ($d in (Get-ChildItem $r -Directory -Force -ErrorAction SilentlyContinue)) {
       if ($d.Name -like ".*") { continue }
       if (Test-Path (Join-Path $d.FullName "projet.md")) { continue }
-      if (Test-Path (Join-Path $d.FullName "$mf/fiche.md")) { continue }
+      $hasM = $false
+      foreach ($mf in $mfs) { if (Test-Path (Join-Path $d.FullName "$mf/fiche.md")) { $hasM = $true; break } }
+      if ($hasM) { continue }
       $full = (Resolve-Path $d.FullName).Path
       if ($seen.ContainsKey($full)) { continue }
       $seen[$full] = $true

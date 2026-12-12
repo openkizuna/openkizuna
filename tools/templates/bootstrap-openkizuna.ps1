@@ -5,7 +5,7 @@
 #   - explique tout a l'utilisateur et demande confirmation AVANT chaque action,
 #   - propose : pointer <chemin> | chercher <dossier...> | installer (git clone de la config partagee),
 #   - puis propose la meme operation pour le harness opencode (la couche IA).
-# L'emplacement de l'assistant est ecrit dans _meta/registry/connexions.local.md (machine, gitignore).
+# L'emplacement de l'assistant est ecrit dans <dossier-kit>/registry/connexions.local.md (machine, gitignore).
 # Jamais d'ecrasement : seules la ligne assistant_local de la config machine (et les fichiers
 # ABSENTS du harness) sont ecrits.
 $ErrorActionPreference = "Stop"
@@ -51,7 +51,11 @@ function Confirm-Action([string]$what) {
 }
 
 # --- Etat (detection, lecture seule) -------------------------------------------
-$mf = "_meta"
+# Multi-noms (WP-0112, 12/12) : le 1er registry existant gagne (_openkizuna / _meta / _projet).
+$mf = "_openkizuna"
+foreach ($mn in @("_openkizuna","_meta","_projet")) {
+  if (Test-Path (Join-Path $proj "$mn/registry/connexions.md")) { $mf = $mn; break }
+}
 $shared = Join-Path $proj "$mf/registry/connexions.md"
 $localf = Join-Path $proj "$mf/registry/connexions.local.md"
 $mfCfg = Read-ConfLine $shared "meta_folder"

@@ -4,7 +4,7 @@
 > **C'est la note que l'IA lit EN PREMIÈRE dans ce projet.** Elle dit : dans quelle phase on est, quels artefacts sont dus, quelles checklists sont ouvertes, quelles connexions sont actives.
 > **Règle d'or** : l'assistant **interroge pour remplir**, il ne présume jamais. Chaque question posée correspond à **un champ d'un template PM²** (voir `methode/PM2/fr/referentiel-templates-PM2.md`).
 > **Règle des phases** : **le gate bloque**. Tant que la checklist de sortie (PM2-27) de la phase courante n'est pas verte, l'assistant ne propose **aucun** artefact de la phase suivante.
-> **Projet mince (WP-0025)** : cette note est lue **depuis le bundle** (le repo assistant) — l'`opencode.json` du projet pointe dessus par chemin absolu. Le projet = la **data** (`projet.md`, `01..05`, `_meta`) ; l'**outillage** (templates, checklists, docs, harness) = le bundle. La connexion projet ↔ bundle : `<projet>/_meta/registry/connexions.md` (partagée, voyage : `assistant_git`, `assistant_ref`) + `connexions.local.md` (machine, gitignorée : `assistant_local` = le bundle sur CETTE machine).
+> **Projet mince (WP-0025)** : cette note est lue **depuis le bundle** (le repo assistant) — l'`opencode.json` du projet pointe dessus par chemin absolu. Le projet = la **data** (`projet.md` + le dossier kit `_openkizuna/` : l'état + les phases `01..05`) ; l'**outillage** (templates, checklists, docs, harness) = le bundle. La connexion projet ↔ bundle : `<projet>/_openkizuna/registry/connexions.md` (partagée, voyage : `assistant_git`, `assistant_ref`) + `connexions.local.md` (machine, gitignorée : `assistant_local` = le bundle sur CETTE machine).
 
 ## 1. État du projet (frontmatter du `projet.md` — source de vérité)
 ```yaml
@@ -23,16 +23,16 @@ op_id: <id>             # connexion OpenProject (optionnel)
 ## 2. Où chercher quoi (routage du projet)
 | Besoin | Aller chercher dans |
 |---|---|
-| **Les artefacts de la phase** | `01 Lancement/` · `02 Planification/` · `03 Exécution/` · `04 Suivi-Controle/` · `05 Cloture/` (dans le projet) |
+| **Les artefacts de la phase** | **`_openkizuna/`** du projet : `01 Lancement/` · `02 Planification/` · `03 Exécution/` · `04 Suivi-Controle/` · `05 Cloture/` — **1 seul dossier kit par projet** (l'état + les artefacts, WP-0112 12/12) |
 | **Un template vierge (que remplir)** | `methode/PM2/fr/referentiel-templates-PM2.md` (mapping) + le template MD correspondant (`methode/PM2/fr/01 Lancement/…`) — **dans le bundle** (le repo de cette note) |
 | **La checklist du gate en cours** | `methode/PM2/fr/checklists/gate-<RfP\|RfE\|RfC>.md` — **dans le bundle** |
 | **La checklist du rôle** | `methode/PM2/fr/checklists/role-<sponsor\|bm\|cp>.md` — **dans le bundle** |
 | **Une autre méthode** | `methode/<M>/<lang>/` (PfM2, PMFLEX, SAFe, Scrum, PRINCE2, PMP, Lean… à venir) — **dans le bundle** |
 | **Un type interméthode** (tâche, livrable, risque, … définis dans plusieurs méthodes) | la fiche du **nom interméthode** : `methode/generique/fr/objets/<slug>.md` — la transversalité + pointeurs vers les fiches spécialisées de chaque méthode (**dans le bundle** — pas une méthode : pas de flux, pas de skills ; décision 01/12) |
-| **Les PV / le reporting** | `04 Suivi-Controle/` (PM2-19/22, dans le projet) |
+| **Les PV / le reporting** | `_openkizuna/04 Suivi-Controle/` (PM2-19/22, dans le projet) |
 | **L'état de la phase** | frontmatter `phase` + `gate_suivant` de `projet.md` |
-| **La connexion au bundle** | `<projet>/_meta/registry/connexions.md` (partagée) + `connexions.local.md` (machine : `assistant_local`) |
-| **Les WPs de développement du repo** (inception) | `_meta/backlog/` (1 fichier = 1 WP) — état dans `_meta/fiche.md` |
+| **La connexion au bundle** | `<projet>/_openkizuna/registry/connexions.md` (partagée) + `connexions.local.md` (machine : `assistant_local`) |
+| **Les WPs de développement du repo** (inception) | `_openkizuna/backlog/` (1 fichier = 1 WP) — état dans `_openkizuna/fiche.md` |
 
 ## 3. Le comportement de l'assistant (protocole)
 ### 3.1 Les 3 modes d'alimentation
@@ -63,7 +63,7 @@ op_id: <id>             # connexion OpenProject (optionnel)
 ### 3.4 Journal des échanges (réponses différées)
 
 Quand **une question est posée en discussion** (mode B, « à creuser » d'un ticket, …), l'assistant
-la **copie dans le journal** : `<projet>/_meta/registry/journal-echanges.md` — 1 entrée par
+la **copie dans le journal** : `<projet>/_openkizuna/registry/journal-echanges.md` — 1 entrée par
 question, **jamais d'écrasement** (on ajoute, on n'édite pas le passé) :
 
 ```
@@ -95,13 +95,17 @@ question, **jamais d'écrasement** (on ajoute, on n'édite pas le passé) :
 Tutoiement (ou vouvoiement selon l'équipe), langue du projet, concis. L'assistant est un **méthodologue/PSO** : coach, pas contrôleur — *« mon rôle = donner le regard, la vue sur ce qui pourrait être amélioré »*. Chaque question a une **raison** (le champ PM² qu'elle remplit).
 
 ## 5. Liens
-- `projet.md` (fiche projet — template) · `methode/PM2/fr/referentiel-templates-PM2.md` (templates PM² FR) · `docs/prise-en-main.md` (mode d'emploi) · `docs/guide.md` (guide 6 chapitres : exemples, installation, perspectives, personnalisation, connexions, méthodes) · `_meta/` (développement du repo : fiche + backlog de WPs)
+- `projet.md` (fiche projet — template) · `methode/PM2/fr/referentiel-templates-PM2.md` (templates PM² FR) · `docs/prise-en-main.md` (mode d'emploi) · `docs/guide.md` (guide 6 chapitres : exemples, installation, perspectives, personnalisation, connexions, méthodes) · `_openkizuna/` (développement du repo : fiche + backlog de WPs)
 
-## 6. La couche méta `_meta/` (inception)
+## 6. La couche kit `_openkizuna/` (inception)
 Le repo est lui-même un projet PM². Quand on développe **le kit** (et non un projet client) :
-- Source de vérité méta : frontmatter de `_meta/fiche.md`.
-- Un travail à faire sur le kit = **1 WP** dans `_meta/backlog/` (format : `_meta/backlog/README.md`).
+- **La règle d'or (WP-0112, 12/12) : 1 seul dossier kit par projet** — le dossier qui porte
+  la couche kit (fiche, backlog, journal, connexions) **et** les artefacts de phase `01..05`
+  s'appelle `_openkizuna` (le nom du kit). La racine du projet = la data (projet.md + le contenu).
+  Le legacy `_meta` reste lu par le moteur (multi-noms) tant qu'un projet n'est pas migré.
+- Source de vérité méta : frontmatter de `_openkizuna/fiche.md`.
+- Un travail à faire sur le kit = **1 WP** dans `_openkizuna/backlog/` (format : `_openkizuna/backlog/README.md`).
 - À chaque session, le statut inclut les WPs (statut / priorité / phase) en plus des artefacts.
 
 ### 6.1 Le verrou de traitement `.lock` (multi-session, 08/12 — incident 08/12)
-1 fichier = 1 WP vaut aussi pour le **traitement** : avant de **traiter** un fichier de `_meta/` partagé (`fiche.md`, un WP de `backlog/`, une note de `registry/`, une note en vrac), la session **crée `<fichier>.lock`** (sessionID + horodatage + motif court) et **le retire en fin de traitement**. **Lock présent** → le fichier est traité par une autre session → **ne pas traiter** (signaler, attendre ou GO explicite après signalement). **Jamais supprimer un lock qui n'est pas le sien** ; lock orphelin (≥ 2 h) = signaler, l'humain tranche ; **procédure de nuit (11/12)** : les locks **> 4 h** sont **supprimés SANS IA** pendant la passation de nuit (décision 11/12 — incident 08/12 : 7 locks orphelins supprimés). Les `.lock` = état local de travail, jamais versionnés (`*.md.lock` déjà dans `.gitignore`). Détail du mécanisme : skill `lock-traitement` (global) · décision consignée 08/12 dans `registry/decisions.md`.
+1 fichier = 1 WP vaut aussi pour le **traitement** : avant de **traiter** un fichier de `_openkizuna/` partagé (`fiche.md`, un WP de `backlog/`, une note de `registry/`, une note en vrac), la session **crée `<fichier>.lock`** (sessionID + horodatage + motif court) et **le retire en fin de traitement**. **Lock présent** → le fichier est traité par une autre session → **ne pas traiter** (signaler, attendre ou GO explicite après signalement). **Jamais supprimer un lock qui n'est pas le sien** ; lock orphelin (≥ 2 h) = signaler, l'humain tranche ; **procédure de nuit (11/12)** : les locks **> 4 h** sont **supprimés SANS IA** pendant la passation de nuit (décision 11/12 — incident 08/12 : 7 locks orphelins supprimés). Les `.lock` = état local de travail, jamais versionnés (`*.md.lock` déjà dans `.gitignore`). Détail du mécanisme : skill `lock-traitement` (global) · décision consignée 08/12 dans `registry/decisions.md`.

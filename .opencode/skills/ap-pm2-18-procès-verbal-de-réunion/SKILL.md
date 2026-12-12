@@ -14,7 +14,7 @@ description: "Remplir / relire le PM2-18.E Procès-verbal de réunion (03 Exécu
 
 - **Phase** : 03 Exécution · **Gate** : —
 - **Dans le cycle** : PM2-18
-- **Dans le projet** : `03 Exécution/PM2-18.E-*.md` (1 projet = 1 folder ; les templates vivent dans le bundle).
+- **Dans le projet** : `_openkizuna/03 Exécution/PM2-18.E-*.md` (1 projet = 1 folder ; les templates vivent dans le bundle).
   Absent du projet → le **créer depuis le template du bundle** (copie) ; présent → on
   **complète** (jamais d'écrasement).
 

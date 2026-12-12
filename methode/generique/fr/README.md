@@ -27,7 +27,7 @@
 | **1ʳᵉ occurrence** | **nom complet (interméthode)** — règle pédagogique 10/11 (WP-0035) |
 | **Définition** | le type est **défini dans CHAQUE méthode** (les propriétés y vivent) ; la fiche interméthode **ne définit rien de plus** — elle dit **ce qui est commun** et **pointe** vers les fiches spécialisées **en présentant les nuances** |
 | **Jamais de drifte** | la fiche interméthode **cite** les fiches de méthode, ne les réécrit pas — source de vérité = les fiches spécialisées (même discipline que `docs/synthese-methodes.md`) |
-| **Comportement** | quand on travaille un objet **sans méthode active** (un WP du `_meta` du kit, un chantier « projet-générique »), c'est **cette fiche** qui s'applique |
+| **Comportement** | quand on travaille un objet **sans méthode active** (un WP du `_openkizuna` du kit, un chantier « projet-générique »), c'est **cette fiche** qui s'applique |
 
 ## Lien avec l'espace des normes (WP-0048)
 
@@ -45,7 +45,7 @@ par objet, 6 troncs communs).
 
 | Note interméthode | Définit dans | Pointe vers |
 |---|---|---|
-| [Paquet de travail](objets/paquet-de-travail.md) | kit (`_meta/backlog/`) | PM² plan de travail (PM2-06) · Scrum user story · PMBOK WBS · PRINCE2 WBS · ISO 21502 |
+| [Paquet de travail](objets/paquet-de-travail.md) | kit (`_openkizuna/backlog/`) | PM² plan de travail (PM2-06) · Scrum user story · PMBOK WBS · PRINCE2 WBS · ISO 21502 |
 
 > **1ʳᵉ note** : *paquet de travail* (01/12 — discussion « types de WP »). Les autres types
 > (livrable, risque, partie prenante, problème, décision, …) = **1 note chacun au besoin**,

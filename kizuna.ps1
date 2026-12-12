@@ -6,9 +6,9 @@
 #     ASSISTANT_NO_WIZARD=1 -> jamais de question (script/CI) ; ASSISTANT_WIZARD=oui -> toujours.
 #
 # ARCHITECTURE (WP-0025) : le projet est MINCE.
-#   - la data = projet.md, 01..05, _meta (le fruit du travail) - elle voyage (sync chez un tiers).
+#   - la data = projet.md + le dossier kit (_openkizuna/ : l'etat + les phases 01..05) - elle voyage (sync chez un tiers).
 #   - l'outillage = ce repo (le "bundle") : moteur, protocole, templates, checklists, harness opencode.
-#   - la config de connexion = _meta/registry/connexions.md (partagee, voyage) + connexions.local.md (machine).
+#   - la config de connexion = <dossier-kit>/registry/connexions.md (partagee, voyage) + connexions.local.md (machine).
 #   - le bootstrap (bootstrap.ps1/.sh, dans le projet) retablit le bundle SANS IA : pointer/chercher/installer,
 #     en annoncant + confirmant avant chaque action, puis propose le harness opencode.
 #
@@ -33,7 +33,10 @@ $ErrorActionPreference = "Stop"
 # PSScriptRoot (et pas $MyInvocation.MyCommand.Path) : robuste quel que soit le mode d'appel
 # (-File, & depuis un autre script, dot-sourcing). = le dossier qui contient ce script.
 $Root = $PSScriptRoot
-$RegDir = Join-Path $Root "_meta/registry"
+# Registre du kit lui-meme (inception) : le dossier kit = _openkizuna (12/12, WP-0112) ;
+# le fallback _meta = le kit avant migration (zéro breaking pendant la passe).
+$RegDir = Join-Path $Root "_openkizuna/registry"
+if (-not (Test-Path $RegDir)) { $RegDir = Join-Path $Root "_meta/registry" }
 $OldConn = Join-Path $RegDir "connexions.md"   # registre ANCIEN (fallback de transition)
 
 # Config machine a la racine du kit (WP-0017) : 1er des 6 noms qui existe (3 nouveaux + 3 legacy 11/12).
@@ -42,7 +45,7 @@ foreach ($cn in @(".openkizuna.config", "openkizuna.config", "openkizuna.config.
   if (Test-Path (Join-Path $Root $cn)) { $Config = Join-Path $Root $cn; break }
 }
 
-# Nom du dossier meta (defaut _meta) - lu de la config s'il existe.
+# Nom du dossier meta (defaut _openkizuna - 12/12, WP-0112) - lu de la config s'il existe.
 function Get-MetaFolder {
   if ($null -ne $Config -and (Test-Path $Config)) {
     foreach ($l in (Get-Content $Config -Encoding UTF8)) {
@@ -52,9 +55,34 @@ function Get-MetaFolder {
       }
     }
   }
-  return "_meta"
+  return "_openkizuna"
 }
 $MetaFolder = Get-MetaFolder
+
+# Les noms du dossier kit reconnus par lecture (WP-0112, 12/12 - compat zéro-breaking) :
+# le NEUF = _openkizuna ; les anciens = _meta / _projet (les projets non migrés restent
+# visibles dans scan/add/statut - la migration est faite WP-0112, pas le moteur qui juge).
+function Get-MetaNames {
+  $names = @()
+  $cur = (Get-MetaFolder)
+  if ($cur -ne "") { $names += $cur }
+  foreach ($n in @("_openkizuna", "_meta", "_projet")) {
+    if ($names -notcontains $n) { $names += $n }
+  }
+  return $names
+}
+
+# Source de verite d'un projet (WP-0019) : projet.md sinon <dossier-kit>/fiche.md
+# (multi-noms WP-0112 : _openkizuna / _meta / _projet - les projets non migres restent lisibles).
+function Get-ProjetSource([string]$p) {
+  $pm = Join-Path $p "projet.md"
+  if (Test-Path $pm) { return $pm }
+  foreach ($mn in (Get-MetaNames)) {
+    $f = Join-Path $p "$mn/fiche.md"
+    if (Test-Path $f) { return $f }
+  }
+  return $pm
+}
 
 # Lit une ligne "key = value" de la config machine (vide si absente).
 function Get-ConfigKey([string]$key) {
@@ -128,10 +156,13 @@ function Read-ConfLine([string]$file, [string]$key) {
 }
 
 function Test-ProjectDir([string]$dir) {
-  $mf = (Get-MetaFolder)
+  # Un projet = projet.md OU <dossier-kit>/fiche.md (multi-noms WP-0112 : _openkizuna/_meta/_projet).
   $hasP = Test-Path (Join-Path $dir "projet.md")
-  $hasM = Test-Path (Join-Path $dir "$mf/fiche.md")
-  return ($hasP -or $hasM)
+  if ($hasP) { return $true }
+  foreach ($mf in (Get-MetaNames)) {
+    if (Test-Path (Join-Path $dir "$mf/fiche.md")) { return $true }
+  }
+  return $false
 }
 
 function Find-Project([string]$name) {
@@ -247,7 +278,7 @@ function Ask-Projet([string]$q) {
 # Depot MINCE du projet (WP-0025) : la data + la config de connexion + le lanceur mince + le bootstrap.
 # L'outillage (protocole, templates, checklists, docs, tools, .opencode) NE PART PAS : il vit
 # dans le bundle (ce repo), pointe par la config. $nom = nom du projet (pre-remplissage projet.md + fiche).
-# Ne copie JAMAIS les donnees d'inception du kit (_meta/fiche.md du kit, backlog/WP-*, logs/*, registry local).
+# Ne copie JAMAIS les donnees d'inception du kit (<dossier-kit>/fiche.md du kit, backlog/WP-*, logs/*, registry local).
 # Jamais d'ecrasement : un fichier/dossier pre-existant est signale et ignore.
 function Deploy-Kit([string]$target, [string]$nom) {
   $date = Get-Date -Format "yyyy-MM-dd"
@@ -276,12 +307,13 @@ function Deploy-Kit([string]$target, [string]$nom) {
     $copied += 1
   }
 
-  # 2) Dossiers de phases (01..05) VIDES : la data s'y ecrit, l'outillage n'y vit plus.
+  # 2) Dossiers de phases (01..05) VIDES DANS LE DOSSIER KIT (WP-0112, 12/12) :
+  #    un projet = projet.md + son contenu + UN seul dossier _openkizuna (l'etat + les artefacts).
   # Noms des phases = la methode PM2 FR du bundle (WP-0040 : methode/PM2/fr/).
   # (v2 : la methode du projet (frontmatter methode:) choisira l'arbo methode/<M>/<lang>/)
   $dirs = @(Get-ChildItem -Path (Join-Path $Root "methode/PM2/fr") -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^0[0-9] ' } | ForEach-Object { $_.Name })
   foreach ($d in $dirs) {
-    $t = Join-Path $target $d
+    $t = Join-Path $target "$MetaFolder/$d"
     if (Test-Path $t) { $skipped += "$d/" }
     else {
       New-Item -ItemType Directory -Force -Path $t | Out-Null
@@ -481,9 +513,13 @@ function Cmd-Sync([bool]$forceHarness) {
     return
   }
   # Config de connexion du projet (partagee + machine) - meme logique que le lanceur mince.
-  $shared = Join-Path $p "$MetaFolder/registry/connexions.md"
-  $localf = Join-Path $p "$MetaFolder/registry/connexions.local.md"
-  $meta = $MetaFolder
+  # Multi-noms (WP-0112) : le 1er registry existant gagne (_openkizuna / _meta / _projet).
+  $shared = ""; $localf = ""; $meta = $MetaFolder
+  foreach ($mn in (Get-MetaNames)) {
+    $c = Join-Path $p "$mn/registry/connexions.md"
+    if (Test-Path $c) { $shared = $c; $localf = Join-Path $p "$mn/registry/connexions.local.md"; $meta = $mn; break }
+  }
+  if ($shared -eq "") { $shared = Join-Path $p "$MetaFolder/registry/connexions.md"; $localf = Join-Path $p "$MetaFolder/registry/connexions.local.md" }
   $mfCfg = Read-ConfLine $shared "meta_folder"
   if ($mfCfg -ne "") {
     $meta = $mfCfg
@@ -591,10 +627,12 @@ function Cmd-Scan {
     if ($dirs.Count -eq 0) { Write-Host "  (vide)"; continue }
     $mince = @(); $legacy = @(); $parts = @(); $pourrs = @(); $plain = @()
     $mfScan = (Get-MetaFolder)
+    $mfNames = @(Get-MetaNames)
     foreach ($d in $dirs) {
       $hasP = Test-Path (Join-Path $d.FullName "projet.md")
       $hasA = Test-Path (Join-Path $d.FullName "AGENT-projet.md")
-      $hasM = Test-Path (Join-Path $d.FullName $mfScan)
+      $hasM = $false
+      foreach ($mn in $mfNames) { if (Test-Path (Join-Path $d.FullName $mn)) { $hasM = $true; break } }
       if ($hasP -and $hasM) {
         # Assiste (WP-0025) : la data (projet.md) + la couche meta.
         # "mince" = l'outillage est dans le bundle ; "copie complete" = legacy (l'outillage est copie dans le projet).
@@ -723,9 +761,7 @@ function Cmd-Scan {
 function Show-ProjetListe([bool]$full = $false) {
   $rows = @()
   foreach ($d in @(Get-Projets)) {
-    $mf = (Get-MetaFolder)
-    $src = Join-Path $d.Chemin "projet.md"
-    if (-not (Test-Path $src)) { $src = Join-Path $d.Chemin "$mf/fiche.md" }
+    $src = Get-ProjetSource $d.Chemin
     $fm = Read-Frontmatter $src
     $meth = $fm["methode"]
     if ($meth -eq "") { $meth = "methode non declaree" }
@@ -774,11 +810,11 @@ function Cmd-Statut([string]$name) {
       $p = $x.Chemin
     }
   }
-  # Source de verite : projet.md sinon _meta/fiche.md (projet sans code - WP-0019).
-  $mf = (Get-MetaFolder)
-  $srcFile = Join-Path $p "projet.md"
-  $srcLabel = "projet.md"
-  if (-not (Test-Path $srcFile)) { $srcFile = Join-Path $p "$mf/fiche.md"; $srcLabel = "$mf/fiche.md" }
+  # Source de verite : projet.md sinon <dossier-kit>/fiche.md (projet sans code - WP-0019,
+  # multi-noms WP-0112).
+  $srcFile = Get-ProjetSource $p
+  $srcLabel = (Split-Path $srcFile -Leaf)
+  if ($srcLabel -eq "fiche.md") { $srcLabel = (Split-Path (Split-Path $srcFile -Parent) -Leaf) + "/fiche.md" }
   $fm = Read-Frontmatter $srcFile
   Write-Host ""
   Write-Host "=== Statut : $(Split-Path $p -Leaf) ==="
@@ -887,10 +923,12 @@ function Cmd-New([string]$name, [string]$rootOverride, [bool]$doc) {
     else { Write-Host "  Annule : rien n'a ete cree."; return }
   }
   if ($doc) {
-    # Projet sans code (WP-0019) : SEUL le dossier meta est cree (fiche + squelette), pas le kit.
+    # Projet sans code (WP-0019) : SEUL le dossier kit est cree (fiche + squelette + phases), pas le kit.
     $date = Get-Date -Format "yyyy-MM-dd"
     $utf8 = New-Object System.Text.UTF8Encoding($false)
-    New-Item -ItemType Directory -Force -Path "$target/$MetaFolder/backlog","$target/$MetaFolder/logs","$target/$MetaFolder/report","$target/$MetaFolder/registry" | Out-Null
+    $phaseDirs = @(Get-ChildItem -Path (Join-Path $Root "methode/PM2/fr") -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^0[0-9] ' } | ForEach-Object { "$target/$MetaFolder/$($_.Name)" })
+    New-Item -ItemType Directory -Force -Path (@("$target/$MetaFolder/backlog","$target/$MetaFolder/logs","$target/$MetaFolder/report","$target/$MetaFolder/registry") + $phaseDirs) | Out-Null
+    foreach ($pd in $phaseDirs) { [System.IO.File]::WriteAllText((Join-Path $pd ".gitkeep"), "", $utf8) }
     $fiche = [System.IO.File]::ReadAllText((Join-Path $Root "tools/templates/fiche-projet.md"), [System.Text.Encoding]::UTF8)
     $fiche = $fiche.Replace("{{NOM}}", $name).Replace("{{DATE}}", $date)
     [System.IO.File]::WriteAllText((Join-Path $target "$MetaFolder/fiche.md"), $fiche, $utf8)
@@ -898,7 +936,7 @@ function Cmd-New([string]$name, [string]$rootOverride, [bool]$doc) {
     [System.IO.File]::WriteAllText((Join-Path $target "$MetaFolder/report/.gitkeep"), "", $utf8)
     Write-Host ""
     Write-Host "Projet documentaire cree (sans kit) : $target"
-    Write-Host ("  {0}/ a l etat (fiche + squelette) - le repo ne contient que la couche meta." -f $MetaFolder)
+    Write-Host ("  {0}/ a l etat (fiche + squelette + phases 01..05) - le repo ne contient que la couche kit." -f $MetaFolder)
     Write-Host ""
     Write-Host "  Plus tard, si le kit complet est utile : kizuna add <nom>  (zero ecrasement, $MetaFolder conserve)"
     Write-Host "  Prochain pas :"
@@ -913,7 +951,7 @@ function Cmd-New([string]$name, [string]$rootOverride, [bool]$doc) {
   Write-Host ("  {0} elements copies, {1} ignores." -f $res.Copied, $res.Skipped.Count)
   foreach ($s in $res.Skipped) { Write-Host ("  - ignore (pre-existant) : {0}" -f $s) }
   Write-Host ""
-  Write-Host "  Le projet est MINCE : la doc (projet.md, 01..05, _meta) + la config de connexion + le lanceur + le bootstrap."
+  Write-Host "  Le projet est MINCE : la doc (projet.md + $MetaFolder/ : l'etat, les phases 01..05, la config de connexion) + le lanceur + le bootstrap."
   Write-Host "  L'outillage (protocole, templates, checklists, harness) vit dans le bundle (le repo assistant), pointe par $MetaFolder/registry/connexions.md."
   Write-Host ""
   Write-Host "  PM2 : 4 phases (Lancement -> Planification -> Execution -> Cloture), chacune cloturee par un gate (checklist)."
@@ -952,6 +990,7 @@ function Cmd-Add([string]$path) {
     Write-Host ("  Le numero {0} vient du scan : je reperes les candidats..." -f $n)
     $cand = @()
     $mfAdd = (Get-MetaFolder)
+    $mfNamesAdd = @(Get-MetaNames)
     foreach ($r in (Get-Racines)) {
       if (-not (Test-Path $r -PathType Container)) { continue }
       $dirs = @(Get-ChildItem -Path $r -Directory -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike '.*' })
@@ -959,7 +998,8 @@ function Cmd-Add([string]$path) {
       foreach ($d in $dirs) {
         $hasP = Test-Path (Join-Path $d.FullName "projet.md")
         $hasA = Test-Path (Join-Path $d.FullName "AGENT-projet.md")
-        $hasM = Test-Path (Join-Path $d.FullName $mfAdd)
+        $hasM = $false
+        foreach ($mn in $mfNamesAdd) { if (Test-Path (Join-Path $d.FullName $mn)) { $hasM = $true; break } }
         if ($hasP -and $hasM) { continue }
         elseif ($hasP -or $hasA -or $hasM) { $pCat += $d }
         elseif (@(Get-Signaux $d.FullName).Count -gt 0) { $oCat += $d }
@@ -1031,7 +1071,7 @@ function Cmd-Add([string]$path) {
   foreach ($s in $res.Skipped) { Write-Host ("  - ignore (pre-existant) : {0}" -f $s) }
   $leaf = Split-Path $target -Leaf
   Write-Host ""
-  Write-Host "  Le projet est MINCE : la doc (projet.md, 01..05, _meta) + la config de connexion + le lanceur + le bootstrap."
+  Write-Host "  Le projet est MINCE : la doc (projet.md + $MetaFolder/ : l'etat, les phases 01..05, la config de connexion) + le lanceur + le bootstrap."
   Write-Host "  L'outillage (protocole, templates, checklists, harness) vit dans le bundle (le repo assistant), pointe par $MetaFolder/registry/connexions.md."
   Write-Host ""
   Write-Host "  PM2 : 4 phases (Lancement -> Planification -> Execution -> Cloture), chacune cloturee par un gate (checklist)."
@@ -1087,7 +1127,7 @@ function Cmd-Commence([string]$name) {
   }
   Write-Host ""
   Write-Host "Handoff vers l'agent : demarrage de '$name' dans opencode."
-  Write-Host "  (l'agent lit AGENT-projet.md ou _meta/fiche.md -> annonce la phase -> propose le prochain artefact)"
+  Write-Host "  (l'agent lit AGENT-projet.md ou $MetaFolder/fiche.md -> annonce la phase -> propose le prochain artefact)"
   Push-Location $p
   try { opencode } finally { Pop-Location }
 }
@@ -1099,8 +1139,7 @@ function Cmd-Commence([string]$name) {
 # Meme regle que statut/scan : lecture determinee, source unique dans le moteur.
 function Get-ProjetEtat([string]$p, [bool]$lite = $false) {
   $st = @{ phase = ""; gate = ""; gateCell = ""; avancement = ""; roles = ""; aConfirmer = 0; wps = 0; wpsHautes = ""; dirty = -1 }
-  $srcFile = Join-Path $p "projet.md"
-  if (-not (Test-Path $srcFile)) { $srcFile = Join-Path $p "$MetaFolder/fiche.md" }
+  $srcFile = Get-ProjetSource $p
   if (-not (Test-Path $srcFile)) { return $st }
   $fm = Read-Frontmatter $srcFile
   $st["phase"] = "$($fm["phase"])"; $st["gate"] = "$($fm["gate_suivant"])"
@@ -1123,12 +1162,19 @@ function Get-ProjetEtat([string]$p, [bool]$lite = $false) {
     }
   }
   if ($lite) { return $st }
-  # [A confirmer] dans les artefacts de phase : les dossiers 0* de la racine ET (WP-0040)
-  # le kit lui-meme tient les siens sous methode/<M>/<lang>/0*.
+  # [A confirmer] dans les artefacts de phase : les dossiers 0* de la racine (rétro-compat),
+  # dans le dossier kit (WP-0112 : _openkizuna/01..05) ET (WP-0040) le kit lui-meme
+  # tient les siens sous methode/<M>/<lang>/0*.
   $n = 0
   $pat = '[\u00C0A] confirmer'
   # NB: -like matche la chaine ENTIERE (pas un prefixe) -> le * est obligatoire.
   $phaseDirs = @(Get-ChildItem $p -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -like '0[0-9] *' })
+  foreach ($mn in (Get-MetaNames)) {
+    $pd2 = Join-Path $p $mn
+    if (Test-Path $pd2) {
+      $phaseDirs += @(Get-ChildItem $pd2 -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -like '0[0-9] *' })
+    }
+  }
   $mroot = Join-Path $p "methode"
   if (Test-Path $mroot) {
     $phaseDirs += @(Get-ChildItem $mroot -Directory -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.Name -like '0[0-9] *' })
@@ -1139,9 +1185,13 @@ function Get-ProjetEtat([string]$p, [bool]$lite = $false) {
     }
   }
   $st["aConfirmer"] = $n
-  # WPs ouverts (si le dossier est aussi un kit : <meta>/backlog).
-  $bl = Join-Path $p "$MetaFolder/backlog"
-  if (Test-Path $bl) {
+  # WPs ouverts (si le dossier est aussi un kit : <dossier-kit>/backlog - multi-noms WP-0112).
+  $bl = ""
+  foreach ($mn in (Get-MetaNames)) {
+    $c = Join-Path $p "$mn/backlog"
+    if (Test-Path $c) { $bl = $c; break }
+  }
+  if ($bl -ne "") {
     $open = 0; $haut = @()
     foreach ($w in (Get-ChildItem $bl -Filter 'WP-*.md' -File -ErrorAction SilentlyContinue)) {
       $wfm = Read-Frontmatter $w.FullName
@@ -1183,7 +1233,7 @@ function Cmd-Menu {
     if ([int]$st["aConfirmer"] -gt 0) { $prop += "Valider les $($st["aConfirmer"]) items [A confirmer] (preuve, pas invention - chacun a sa source)" }
     if ($st["roles"] -eq "") { $prop += "Identifier les 4 roles piliers (sponsor / bm / cp / moe) - requis pour le gate" }
     if ([int]$st["wps"] -gt 0) {
-      $w = "WPs ouverts : $($st["wps"])  (_meta/backlog/)"
+      $w = "WPs ouverts : $($st["wps"])  ($MetaFolder/backlog/)"
       if ($st["wpsHautes"] -ne "") { $w += "   haute priorite : $($st["wpsHautes"])" }
       $prop += $w
     }
@@ -1349,7 +1399,7 @@ function Show-Menu {
   Write-Host "  liste                les chantiers (nom + methode + phase + gate)"
   Write-Host "  liste full           idem + le scan complet (les candidats a installer)"
   Write-Host "  statut <projet>      phase + gate + avancement d'un projet par son nom"
-  Write-Host "  new <nom> [racine] [-doc]   creer un projet MINCE  (-doc = SEUL _meta, sans outillage : projet sans code)"
+  Write-Host "  new <nom> [racine] [-doc]   creer un projet MINCE  (-doc = SEUL $MetaFolder, sans outillage : projet sans code)"
   Write-Host "  add <dossier>        ajouter l'assistant (mince) a un dossier existant (ou  add <n> = le numero d'un candidat du scan)   (jamais d'ecrasement)"
   Write-Host "  install.ps1          (re)initialiser la config transversale (racines, connexions)"
   Write-Host ""

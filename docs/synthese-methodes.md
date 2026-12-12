@@ -15,7 +15,7 @@ source: "session du 29/11/2026 — synthèse transversale des 13 dossiers de mé
 > vérité par méthode, ce document est la vue **depuis** les 13.
 > **Discipline** : matière = les 13 dossiers + `decisions.md` (aucune re-recherche web) ;
 > tout fait externe absent de la matière est marqué `[À confirmer]`, jamais inventé.
-> **Émis** : passe 7 du [WP-0068](../_meta/backlog/WP-0068-dossiers-methodes.md) —
+> **Émis** : passe 7 du [WP-0068](../_openkizuna/backlog/WP-0068-dossiers-methodes.md) —
 > emplacement `docs/` **[À confirmer : décision G7]** (`docs/` vs `methode/`).
 
 **Comment lire la carte** — 3 axes orthogonaux (décision 27/11, dimensions de l'interaction) :
@@ -263,9 +263,9 @@ skill candidate (`ap-pm2-23…26`) + 3 checklists de rôle manquantes (`role-spo
   [PRINCE2](../methode/PRINCE2/fr/dossier.md) · [PMP](../methode/PMP/fr/dossier.md) ·
   [PMFLEX](../methode/PMFLEX/fr/dossier.md) · [Lean](../methode/Lean/fr/dossier.md) ·
   [Lean6Sigma](../methode/Lean6Sigma/fr/dossier.md)
-- **WP-0068** : [WP-0068-dossiers-methodes.md](../_meta/backlog/WP-0068-dossiers-methodes.md)
-- **Décisions structurantes** : [decisions.md](../_meta/registry/decisions.md)
+- **WP-0068** : [WP-0068-dossiers-methodes.md](../_openkizuna/backlog/WP-0068-dossiers-methodes.md)
+- **Décisions structurantes** : [decisions.md](../_openkizuna/registry/decisions.md)
 - **Connexions & outillage** : [guide.md §5](guide.md) (OpenProject MCP v17.9) · [guide.md §6](guide.md) (méthodes)
-- **WP liés** : [WP-0067](../_meta/backlog/WP-0067-methodes-portefeuille-pfm2-itil4.md) (mode B portefeuille — 5 questions G4) ·
-  [WP-0028](../_meta/backlog/WP-0028-scope-portefeuille-multi-niveaux.md) (scope multi-niveaux pf/pgm/prj/prd/srv/vs) ·
-  [WP-0054](../_meta/backlog/WP-0054-phases-pointeurs-de-flux.md) (compteurs imbriqués `Itération-3-Sprint-2`)
+- **WP liés** : [WP-0067](../_openkizuna/backlog/WP-0067-methodes-portefeuille-pfm2-itil4.md) (mode B portefeuille — 5 questions G4) ·
+  [WP-0028](../_openkizuna/backlog/WP-0028-scope-portefeuille-multi-niveaux.md) (scope multi-niveaux pf/pgm/prj/prd/srv/vs) ·
+  [WP-0054](../_openkizuna/backlog/WP-0054-phases-pointeurs-de-flux.md) (compteurs imbriqués `Itération-3-Sprint-2`)

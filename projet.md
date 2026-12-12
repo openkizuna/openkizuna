@@ -18,11 +18,11 @@ mis_a_jour: "2026-11-30"
 > **Méthode** : PM² · **Phase courante** : Lancement · **Gate suivant** : RfP
 > **Créé le** : 2026-10-26 (inception) · **GO RfP** donné le 2026-11-09 (sponsor le porteur).
 > **La fiche = l'identification 1 page** (QUI/QUOIL, outil portefeuille/arbitrage) ; le **pourquoi** (valeur, vivant) vit dans le **business case** (PM2-02), le **comment** dans les artefacts PM² de phase.
-> **Source de vérité méta** : `_meta/fiche.md` (WPs dans `_meta/backlog/`).
+> **Source de vérité méta** : `_openkizuna/fiche.md` (WPs dans `_openkizuna/backlog/`).
 
 ## 1. Résumé
-- **Pourquoi** (le besoin) : fournir un **kit Markdown + protocole agent** pour constituer et mener un projet selon PM² (templates, gates, un assistant qui **interroge pour remplir**). (source : `_meta/fiche.md` §1)
-- **Le résultat attendu** (la valeur livrée) : un **kit clonable** (1 projet = 1 folder) + un **projet de démonstration** mené de bout en bout avec le kit. (source : `_meta/fiche.md` §1)
+- **Pourquoi** (le besoin) : fournir un **kit Markdown + protocole agent** pour constituer et mener un projet selon PM² (templates, gates, un assistant qui **interroge pour remplir**). (source : `_openkizuna/fiche.md` §1)
+- **Le résultat attendu** (la valeur livrée) : un **kit clonable** (1 projet = 1 folder) + un **projet de démonstration** mené de bout en bout avec le kit. (source : `_openkizuna/fiche.md` §1)
 - **Le périmètre** : templates PM², checklists (gates + rôles), agent (`AGENT-projet.md`), outillage natif (`kizuna.ps1`/`.sh`). **Hors périmètre** : les données entreprise votre organisation (repo public). (source : `fiche.md` §1 + PM2-02 §2-3)
 - **Les contraintes majeures** : repo **public** → pas de données entreprise ; langue **FR** ; pas d'enveloppe monétaire (temps porteur + challengers, tokens IA). (source : `fiche.md` §1 + PM2-02 §5)
 
@@ -51,7 +51,7 @@ Le projet est déclaré **« double »** au portefeuille : **2 portées = 2 proj
 
 - **Cumul de 4 casquettes** sur la **Portée 1 (github/perso)** : sponsor / BM / CP / MOE-Fournisseur = **le porteur** (déclaration 30/11, verbatim : « pour ce qui est dans github/perso je cumule les casquettes pm/bm/sponsor/fournisseur »). La **contrainte protectrice** s'applique (casquette déclarée à chaque décision) — direction : **séparer les personnes physiques au plus vite**. **Portée 2 (votre organisation)** : casquettes à définir (journal 020). **Challengers** (06/11) : rôle exact `[À confirmer]` (PM2-02 §6 · PM2-03 §3). (source : `fiche.md` §2 + décisions 06/11, 09/11 + déclaration 30/11)
 
-**Recommandés** : CM · SPO · QAM → à identifier (`_meta/registry/roles.md` à la 1re confirmation — WP-0034)
+**Recommandés** : CM · SPO · QAM → à identifier (`_openkizuna/registry/roles.md` à la 1re confirmation — WP-0034)
 
 ## 3. État de la phase (mode rattrapage — audit « ce qui existe déjà », 30/11)
 
@@ -130,7 +130,7 @@ frictions entre la checklist générique et la réalité d'un projet solo déjà
 | PM2-09 Transition | | |
 | PM2-10 Mise en œuvre | | |
 | PM2-08 Acceptation livrables | | |
-| (hors catalogue) Décisions | **utilisé** | `_meta/registry/decisions.md` (consigné depuis 11/01) |
+| (hors catalogue) Décisions | **utilisé** | `_openkizuna/registry/decisions.md` (consigné depuis 11/01) |
 
 ## 5. Connexions
 | Outil | Id | État |
@@ -139,7 +139,7 @@ frictions entre la checklist générique et la réalité d'un projet solo déjà
 | OpenProject | `op_id: 1234` (PROJET « Assistant de maturation de projet ») | ✅ lecture + écriture (vérifié 25/11) |
 | OpenProject MCP (17.9) | — | ☐ (plus tard) |
 
-(source : `_meta/registry/connexions.md` — vérifié le 25/11/2026)
+(source : `_openkizuna/registry/connexions.md` — vérifié le 25/11/2026)
 
 ## Liens
-- [[AGENT-projet|Note de routage IA de ce projet]] · [[referentiel-templates-PM2|Templates]] · [[_meta/fiche|Fiche méta (source de vérité)]]
+- [[AGENT-projet|Note de routage IA de ce projet]] · [[referentiel-templates-PM2|Templates]] · [[_openkizuna/fiche|Fiche méta (source de vérité)]]

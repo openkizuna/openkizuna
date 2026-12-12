@@ -14,7 +14,7 @@ description: "Remplir / relire le PM2-13.P Plan de gestion des risques (02 Plani
 
 - **Phase** : 02 Planification · **Gate** : —
 - **Dans le cycle** : PM2-11 · PM2-12 · PM2-13 · PM2-14 · PM2-15 · PM2-16 ; suivi dans les phases Planification et Suivi & Contrôle
-- **Dans le projet** : `02 Planification/PM2-13.P-*.md` (1 projet = 1 folder ; les templates vivent dans le bundle).
+- **Dans le projet** : `_openkizuna/02 Planification/PM2-13.P-*.md` (1 projet = 1 folder ; les templates vivent dans le bundle).
   Absent du projet → le **créer depuis le template du bundle** (copie) ; présent → on
   **complète** (jamais d'écrasement).
 

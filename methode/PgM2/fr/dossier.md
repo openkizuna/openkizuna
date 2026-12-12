@@ -34,9 +34,9 @@ source: "session du 29/11/2026 — dossier de méthode (WP-0068) : synthèse du 
 > les **rôles** (les **modèles officiels PM²-PgM** existent — §1/§2/§4 — mais **le kit définit
 > son flux** — marque locale).
 > **Ambiguïté source** : le verbatim de l'utilisateur du 18/11 dit à la fois « PgM² pour **les
-> programmes** » (`_meta/registry/decisions.md` 18/11) et « PgM² pour **les projets** »
-> ([`_meta/backlog/WP-0045-activation-methodes.md`](../../../_meta/backlog/WP-0045-activation-methodes.md)) —
-> point ouvert tracé dans [`_meta/backlog/WP-0042-doc-comment-commencer.md`](../../../_meta/backlog/WP-0042-doc-comment-commencer.md) ;
+> programmes** » (`_openkizuna/registry/decisions.md` 18/11) et « PgM² pour **les projets** »
+> ([`_openkizuna/backlog/WP-0045-activation-methodes.md`](../../../_openkizuna/backlog/WP-0045-activation-methodes.md)) —
+> point ouvert tracé dans [`_openkizuna/backlog/WP-0042-doc-comment-commencer.md`](../../../_openkizuna/backlog/WP-0042-doc-comment-commencer.md) ;
 > ce dossier suit l'interprétation **programmes** (cohérente avec la famille PfM²/PM²/PgM² et le
 > niveau `pgm` de WP-0028).
 > **À documenter** : cette posture (intro + §4.3) — **méthode maison = le kit DÉFINIT un flux
@@ -118,7 +118,7 @@ qui serviront aussi de matière d'entretien :
 | **Programme Management Office (PMO / PPMO)** | Structure qui standardise les processus de gouvernance du programme, facilite le partage de ressources/méthodes/outils, supporte formation et reporting (source : PMI §1.9) | `[À confirmer]` — dans le domaine c'est une **structure**, pas un rôle ; à trancher si PgM2 l'artefactualise |
 | **Program Team** | L'équipe de programme (membre du programme ou de projets composants — ISO 21503 §5.5.4 « programme management team ») | `[À confirmer]` |
 
-- **Lien décision 27/11** ([`_meta/registry/decisions.md`](../../../_meta/registry/decisions.md) —
+- **Lien décision 27/11** ([`_openkizuna/registry/decisions.md`](../../../_openkizuna/registry/decisions.md) —
   « Les rôles = 2 types ») : le **vocabulaire des casquettes est fourni par la méthode active** —
   ce tableau alimentera un futur `roles.md` **PgM2** (rôles *templates*, RACI des livrables) —
   les rôles *effectifs* par chantier viendront ensuite par délégation.
@@ -160,7 +160,7 @@ optimisation des ressources/coûts/délais/qualité, risques, alignement straté
    rôles / indicateurs du programme, comme pour PfM²
    ([`../../PfM2/fr/referentiel-portefeuille-PfM2.md`](../../PfM2/fr/referentiel-portefeuille-PfM2.md)).
 3. **Le chantier programme** : un chantier « programme » porterait un `projet.md` avec
-   `methode: PgM2` + `_meta/` — sa structure (pas les `01..05` de PM²) serait **définie par le
+   `methode: PgM2` + `_openkizuna/` — sa structure (pas les `01..05` de PM²) serait **définie par le
    référentiel PgM2** (règle 29/11 : la structure d'un chantier est définie par **sa** méthode).
 4. **`[À confirmer]`** : les **étapes** d'adoption PgM2 (la constitution du programme, le **choix
    des projets** qui entrent dans le programme, la **gouvernance** (qui décide quoi — board,
@@ -319,7 +319,7 @@ reporting/bénéfices) `[À confirmer : à détailler selon les fiches métier F
   (PM²/Scrum…), le programme les **pilote ensemble** pour le bénéfice commun ;
 - **PfM2** (portefeuille) : le portefeuille **contient** les programmes (et les projets) —
   l'arbitrage est au niveau portefeuille, le pilotage au niveau programme ;
-- **scope multi-niveaux** ([`_meta/backlog/WP-0028-scope-portefeuille-multi-niveaux.md`](../../../_meta/backlog/WP-0028-scope-portefeuille-multi-niveaux.md)) :
+- **scope multi-niveaux** ([`_openkizuna/backlog/WP-0028-scope-portefeuille-multi-niveaux.md`](../../../_openkizuna/backlog/WP-0028-scope-portefeuille-multi-niveaux.md)) :
   **pf → pgm → prj** → prd → srv → vs — PgM2 = le niveau **pgm** ;
 - **GIH** (GestionImpactHumain) : transverse — s'applique aussi au chantier programme
   (cf. `../../GestionImpactHumain/fr/dossier.md` §10, ligne PgM2).

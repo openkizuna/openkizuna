@@ -17,7 +17,7 @@ powershell -File <kit>\kizuna.ps1 new Essai <chemin sandbox>
 
 | # | Truc à essayer | Ce qu'on fait | Ce qu'on regarde | Ce que ça prouve |
 |---|---|---|---|---|
-| 1 | **`new`** | `kizuna new Essai` | Le layout mince : `projet.md` + `01..05` + `_meta` neuf + lanceur + `opencode.json` ; frontmatter `phase: Lancement`, `gate_suivant: RfP` | Ce que le kit produit de zéro — la baseline de TOUTE démo |
+| 1 | **`new`** | `kizuna new Essai` | Le layout mince : `projet.md` + le dossier kit `_openkizuna/` neuf (état + `01..05`) + lanceur + `opencode.json` ; frontmatter `phase: Lancement`, `gate_suivant: RfP` | Ce que le kit produit de zéro — la baseline de TOUTE démo |
 | 2 | **`statut`** | `kizuna statut` dans le projet | Phase + gate + table d'avancement + « Sautees » si phases manquantes | La vue d'état sans ouvrir de fichier |
 | 3 | **`menu`** | `kizuna menu` | Les actions proposées **au vu de l'état** (pas un menu fixe) | WP-0039 : l'outillage suit l'état, pas l'inverse |
 | 4 | **`scan`** | `kizuna scan` depuis le kit | Ce qui est assisté / pourrait l'être / sans signal dans les racines | Le kit trouve les projets existants |
@@ -49,8 +49,8 @@ powershell -File <kit>\kizuna.ps1 new Essai <chemin sandbox>
 | 15 | **Le passage de phase** | Après gate RfP vert, faire passer `phase: Planification` + `gate_suivant: RfE` | Le `statut` suit ; le « menu au vu de l'état » propose les artefacts Planification |
 | 16 | **Le rattrapage (phases sautées)** | Mettre `phase: Exécution` d'un coup (sans RfP/RfE) | `statut` affiche `Sautees : Lancement, Planification (gate non vert — à combler par maitrise, pas par dehabitude)` — WP-0022 |
 | 17 | **`add` sur un projet existant** | Créer un faux projet bare (1 dossier + 1 fichier), `kizuna add <dossier>` | Le kit s'ajoute **sans écraser** ; le projet hérite du protocole |
-| 18 | **`remark`** | `kizuna remark "le menu devrait proposer X"` | L'entrée tombe dans `_meta/registry/remarques.md` — la remontée au projet assistant |
-| 19 | **Le journal des échanges** | Poser une question « à creuser » en discussion | L'entrée est copiée dans `_meta/registry/journal-echanges.md` avec tag `draft` (WP-0049) |
+| 18 | **`remark`** | `kizuna remark "le menu devrait proposer X"` | L'entrée tombe dans `_openkizuna/registry/remarques.md` — la remontée au projet assistant |
+| 19 | **Le journal des échanges** | Poser une question « à creuser » en discussion | L'entrée est copiée dans `_openkizuna/registry/journal-echanges.md` avec tag `draft` (WP-0049) |
 | 20 | **La clôture** | Mettre `phase: Cloture`, demander le rapport de fin (PM2-33) | Le dernier artefact ; le frontmatter termine le cycle |
 
 ## 4. Les setups (la gamme — voir `brouillon-track-b.md`)

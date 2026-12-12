@@ -20,7 +20,7 @@ source: "session du 01/12/2026 — discussion « types de WP » : 1 note par typ
 - **Un porteur** : quelqu'un ou quelque chose y est **assigné** (rôle effectif, délégation).
 - **Un état de vie** : à faire / en cours / fait / bloqué / annulé (cycle léger).
 - **Une taille honnête** : la granularité est fixée par le chantier, pas par la méthode —
-  « un WP = une tâche faisable, pas un livrable entier » (`_meta/backlog/README.md`).
+  « un WP = une tâche faisable, pas un livrable entier » (`_openkizuna/backlog/README.md`).
 - **Traçabilité** : une source (d'où il vient) et une date de création — jamais de
   suppression, jamais de réutilisation d'identifiant.
 
@@ -28,7 +28,7 @@ source: "session du 01/12/2026 — discussion « types de WP » : 1 note par typ
 
 | Méthode | Nom local | Fiche | Nuance présentée |
 |---|---|---|---|
-| **kit** (gouvernance `_meta`, agnostique) | **WP — package de travail** | `_meta/backlog/README.md` | l'unité du **déploiement** du kit (un fichier = 1 WP, frontmatter = ticket machine) ; `type` = **livrable / amélioration / fix** — une **orientation valeur**, pas une nature d'objet |
+| **kit** (gouvernance `_openkizuna`, agnostique) | **WP — package de travail** | `_openkizuna/backlog/README.md` | l'unité du **déploiement** du kit (un fichier = 1 WP, frontmatter = ticket machine) ; `type` = **livrable / amélioration / fix** — une **orientation valeur**, pas une nature d'objet |
 | **PM²** | *unité du* [Plan de travail (PM2-06)](../../PM2/fr/02%20Planification/PM2-06.P-plan-de-travail.md) · *livrable* (PM2-08) | le **plan de travail** est le catalogue des **activités** (WBS) du projet ; la **planification** (délais, jalons) est un artefact séparé — et le **livrable** (PM2-08) est l'objet **accepté** à l'issue : le paquet de travail **mène** au livrable, il n'en est pas |
 | **Scrum** | [user story](../../Scrum/fr/dossier.md) · *task* | le **backlog** est **ordré par valeur** (le PO ordonne, la développe pas) ; le **sprint** est le cadenceur — la taille se juge à l'**estimation relative** (story points), pas aux critères de fini du plan de travail |
 | **PMBOK (+PMBOK 8ᵉ)** | [WBS — Work Breakdown Structure](../../PMP/fr/dossier.md) | la décomposition est **au service du livrable** (100 % rule) ; le paquet de travail = la **feuille** de la WBS (work package) — la méthode décrit la **connaissance** (non prescriptive), le flux reste au choix |
@@ -53,6 +53,6 @@ source: "session du 01/12/2026 — discussion « types de WP » : 1 note par typ
 ## Liens
 
 - [README de l'espace](../README.md) · [synthèse transversale des 13 méthodes](../../../../docs/synthese-methodes.md)
-- [WP-0048 — espace des normes](../../../../_meta/backlog/WP-0048-normes-objets-metiers.md)
+- [WP-0048 — espace des normes](../../../../_openkizuna/backlog/WP-0048-normes-objets-metiers.md)
   (le passage « note de langage → norme validée ») · [Work Structure Dictionary](https://github.com/Moosh-be/projet-personnel-8/)
   (dictionnaire existant — `26-workpackages` y est déjà un objet)

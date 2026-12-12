@@ -14,7 +14,7 @@ description: "Remplir / relire le PM2-33.C Rapport de fin de projet (05 Cloture,
 
 - **Phase** : 05 Cloture · **Gate** : RfC
 - **Dans le cycle** : PM2-33
-- **Dans le projet** : `05 Cloture/PM2-33.C-*.md` (1 projet = 1 folder ; les templates vivent dans le bundle).
+- **Dans le projet** : `_openkizuna/05 Cloture/PM2-33.C-*.md` (1 projet = 1 folder ; les templates vivent dans le bundle).
   Absent du projet → le **créer depuis le template du bundle** (copie) ; présent → on
   **complète** (jamais d'écrasement).
 

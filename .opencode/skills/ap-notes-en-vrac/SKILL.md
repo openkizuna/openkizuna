@@ -1,13 +1,13 @@
 ---
 name: "ap-notes-en-vrac — Backlog de notes : dispatch, classement, routage"
-description: "Traite le backlog « notes en vrac » (_meta/backlog/notes en vrac/) : dispatcher le journal quotidien en notes individuelles, classer (registres categorie/statut/tag), faire évoluer le cycle de vie et router note → WP. À utiliser quand l'utilisateur demande de traiter / dispatcher / trier les « notes en vrac », une note du jour, ou une note individuelle du dossier."
+description: "Traite le backlog « notes en vrac » (_openkizuna/backlog/notes en vrac/) : dispatcher le journal quotidien en notes individuelles, classer (registres categorie/statut/tag), faire évoluer le cycle de vie et router note → WP. À utiliser quand l'utilisateur demande de traiter / dispatcher / trier les « notes en vrac », une note du jour, ou une note individuelle du dossier."
 ---
 
 # ap-notes-en-vrac — le backlog de notes en vrac
 
 > **Skill comportemental du kit** (pas un skill de document de méthode — hors générateur
 > `tools/gen_skills.py`, comme `ap-convergence-perso`).
-> **Source de vérité** : `_meta/backlog/notes en vrac/README.md` (les 3 types, le flux,
+> **Source de vérité** : `_openkizuna/backlog/notes en vrac/README.md` (les 3 types, le flux,
 > les règles) + les registres du dossier — `categorie.md` · `statut.md` · `tag.md`.
 > Le skill **réfère** aux registres, il ne les duplique pas : un changement de registre
 > se fait dans le registre.

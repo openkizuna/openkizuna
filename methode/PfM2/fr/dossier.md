@@ -22,7 +22,7 @@ source: "session du 29/11/2026 — dossier de méthode (WP-0068) : synthèse du 
 > officiel de la famille M², à la manière dont la méthode `PM2` du kit s'appuie sur
 > PM² (officiel) — **marque locale en flux maison** : le kit **aligne** son flux sur le
 > modèle officiel **sans le recopier** ([À confirmer] avec le sponsor).
-> **Statut dans le kit** : squelette créé le 29/11 ([WP-0067](../../../_meta/backlog/WP-0067-methodes-portefeuille-pfm2-itil4.md)) —
+> **Statut dans le kit** : squelette créé le 29/11 ([WP-0067](../../../_openkizuna/backlog/WP-0067-methodes-portefeuille-pfm2-itil4.md)) —
 > **à compléter en mode B** (entretien avec le gestionnaire de portefeuille) ; pas encore
 > de catalogue d'artefacts → **pas de skills générées** (`tools/gen_skills.py` ne détecte
 > que `referentiel*.md` + catalogue).
@@ -45,7 +45,7 @@ officielle du domaine** (la même source de confiance que PM² officiel pour la 
 | **ISO 21504:2022** — *Guidance on portfolio management* (2ᵉ éd., remplace 2015) | EN/FR | norme | [iso.org](https://www.iso.org/standard/82867.html) | © ISO (achat ; aperçu gratuit) | référence internationale des principes : critères de sélection/priorisation des composants, gouvernance, performance — voisines : ISO 21503 (programmes), ISO 21505 (gouvernance), ISO 21500 (contexte) |
 | **ITIL4 — pratique *Portfolio management*** | EN | pratique (marque blanche) | [dossier ITIL4](../../ITIL4/fr/dossier.md) | © PeopleCert (non copié) | la pratique qui **soutient** le flux PfM² (lien doux) — voir §10 |
 | **Littérature** (ouvrages portefeuille/PMO) | — | livre | [À confirmer — choisir en mode B] | — | ex. autour de PMI/PRINCE2 ; à trancher avec le gestionnaire |
-| **Le kit = source de vérité** | FR | référentiel | [referentiel-portefeuille-PfM2.md](referentiel-portefeuille-PfM2.md) + [décisions 27-29/11](../../../_meta/registry/decisions.md) | CC BY-SA 4.0 (repo) | définition du portefeuille, contraintes fixes (`chantiers/`, 1 owner, zéro écrasement, frontière espace perso), pédagogie |
+| **Le kit = source de vérité** | FR | référentiel | [referentiel-portefeuille-PfM2.md](referentiel-portefeuille-PfM2.md) + [décisions 27-29/11](../../../_openkizuna/registry/decisions.md) | CC BY-SA 4.0 (repo) | définition du portefeuille, contraintes fixes (`chantiers/`, 1 owner, zéro écrasement, frontière espace perso), pédagogie |
 
 ## 2. Récap des rôles
 
@@ -76,11 +76,11 @@ Comment une organisation met en place la gouvernance de son portefeuille avec Pf
 (**hypothèses du squelette** — [À confirmer] en mode B) :
 
 1. **Constitution** — créer le portefeuille (kit : 1ʳᵉ action de l'assistant = vérifier/
-   créer le portefeuille « général », [WP-0066](../../../_meta/backlog/WP-0066-portefeuille-general-demarrage.md)) ;
+   créer le portefeuille « général », [WP-0066](../../../_openkizuna/backlog/WP-0066-portefeuille-general-demarrage.md)) ;
    identifier les chantiers (emplacement, git, statut, rôle `owner`/`identification`) —
    **zéro écrasement**, **jamais de scan de l'espace perso** (frontière `espace_perso`,
    29/11) ; le portefeuille est lui-même un chantier assisté (chantier n°1 :
-   `projet.md` + `_meta/`).
+   `projet.md` + `_openkizuna/`).
 2. **Arbitrage** — définir les critères de priorisation (alignement stratégie, valeur,
    coût, risque, ressources — même vocabulaire que la pratique ITIL4 *Portfolio
    management* : « le bon mix de programmes, projets, produits et services dans les
@@ -156,7 +156,7 @@ officiel PM²-PfM sans le recopier :
 
 ### 4.3 Écarts = WPs de templates à créer
 
-= les **questions de mode B** du [WP-0067](../../../_meta/backlog/WP-0067-methodes-portefeuille-pfm2-itil4.md),
+= les **questions de mode B** du [WP-0067](../../../_openkizuna/backlog/WP-0067-methodes-portefeuille-pfm2-itil4.md),
 listées en fin de ce dossier (§ « Matière du WP-0067 »). Chaque artefact validé = 1
 template `methode/PfM2/fr/<phase>/PfM2-XX-<nom>.md` + 1 skill générée.
 
@@ -209,7 +209,7 @@ template `methode/PfM2/fr/<phase>/PfM2-XX-<nom>.md` + 1 skill générée.
 | PeopleCert — PRINCE2 Portfolio (MoP) + P3O | [peoplecert.org](https://www.peoplecert.org/browse-certifications/project-programme-and-portfolio-management) | méthode + certifications du portefeuille de changement et des offices PPM |
 | ISO — famille 21500 | [ISO 21504:2022](https://www.iso.org/standard/82867.html) (+ 21503/21505) | les principes normalisés (gouvernance, critères de priorisation) |
 | itil.com — site officiel ITIL | [itil.com](https://www.itil.com) | pratiques (dont *Portfolio management*), white papers gratuits, ITIL (Version 5) |
-| Le kit | [décisions](../../../_meta/registry/decisions.md) · [squelette PfM2](referentiel-portefeuille-PfM2.md) · [WP-0067](../../../_meta/backlog/WP-0067-methodes-portefeuille-pfm2-itil4.md) | **source de vérité** de la méthode |
+| Le kit | [décisions](../../../_openkizuna/registry/decisions.md) · [squelette PfM2](referentiel-portefeuille-PfM2.md) · [WP-0067](../../../_openkizuna/backlog/WP-0067-methodes-portefeuille-pfm2-itil4.md) | **source de vérité** de la méthode |
 
 ## 9. Skills & MCP « utiles »
 

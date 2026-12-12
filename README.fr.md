@@ -274,8 +274,7 @@ Le **bundle porte l'outillage**.
 Un projet créé par l'assistant contient donc essentiellement :
 
 - `projet.md` ;
-- les phases `01..05` ;
-- `_meta/` ;
+- le dossier kit `_openkizuna/` (l'état + les phases `01..05` dedans) ;
 - sa configuration de connexion ;
 - un lanceur mince ;
 - un bootstrap.
@@ -340,7 +339,7 @@ tools/
 docs/
     ← prise en main et installation
 
-_meta/
+_openkizuna/
     ← ce repo géré comme son propre projet
 ```
 
@@ -354,7 +353,7 @@ _meta/
 
 Ce bundle constitue également un exemple réel de son modèle.
 
-Le dossier `_meta/` contient l'état du repo lorsqu'il est considéré lui-même comme une activité/projet :
+Le dossier `_openkizuna/` contient l'état du repo lorsqu'il est considéré lui-même comme une activité/projet :
 
 - `fiche.md` — propriétés structurantes du repo ;
 - `backlog/` — **1 fichier = 1 package de travail** ;
@@ -453,7 +452,7 @@ Les connecteurs matérialisent progressivement le principe selon lequel **les ob
 
 - **SuperProductivity** : 1 WP = 1 tâche, avec tag `pm2` et `sp_id` en frontmatter ;
 - **OpenProject** : artefacts importables comme documents, WPs comme packages de travail ; lecture/écriture MCP envisagée ;
-- **GitHub Issues / GitLab Issues** : les WPs Markdown de `_meta/backlog/` peuvent être transformés en tickets.
+- **GitHub Issues / GitLab Issues** : les WPs Markdown de `_openkizuna/backlog/` peuvent être transformés en tickets.
 
 ### Connexions envisagées
 
@@ -529,7 +528,7 @@ Le contenu vit dans la doc — le readme pointe :
 -------------------------
 # openkizuna — assistant de constitution de projet PM² (le bundle — projets minces)
 
-> **Ce que c'est** : un **assistant Markdown + protocole d'agent IA** qui t'aide à **constituer et mener un projet selon PM²** (v3.0.1). **Le projet est MINCE** : le projet = la **data** (un dossier : `projet.md`, les phases `01..05`, `_meta`) ; l'**outillage** (templates, checklists, protocole, harness agent) = **ce repo, le « bundle »**, pointé par la config de connexion du projet. Un projet sync chez un tiers ne porte que la doc + la config + un lanceur mince + un bootstrap qui retablit le lien vers le bundle **sans IA** (pointer / chercher / installer, annonce + confirmation à chaque action).
+> **Ce que c'est** : un **assistant Markdown + protocole d'agent IA** qui t'aide à **constituer et mener un projet selon PM²** (v3.0.1). **Le projet est MINCE** : le projet = la **data** (un dossier : `projet.md` + le dossier kit `_openkizuna/` : l'état + les phases `01..05`) ; l'**outillage** (templates, checklists, protocole, harness agent) = **ce repo, le « bundle »**, pointé par la config de connexion du projet. Un projet sync chez un tiers ne porte que la doc + la config + un lanceur mince + un bootstrap qui retablit le lien vers le bundle **sans IA** (pointer / chercher / installer, annonce + confirmation à chaque action).
 >
 > **L'idée** : l'assistant **te pose les questions** (phase par phase) pour que les artefacts PM² se remplissent — et, au fil du temps, **écoute tes échanges** (mails, réunions, conversations) pour **proposer** quoi mettre où. *Poser la question, c'est aussi t'apprendre à te la poser.*
 >
@@ -586,19 +585,19 @@ projet.md                    ← template de la fiche projet (pré-rempli à la 
 methode/                     ← les MÉTHODES : methode/<M>/<lang>/ — PM2/fr : les phases 01..05 (ici : la data du projet méta ; dans un projet créé : vides, la data s'y écrit) + checklists (par gate RfP/RfE/RfC et par rôle) + referentiel des templates ; à venir : PfM2, PMFLEX, SAFe, Scrum, PRINCE2, PMP, Lean, Lean6Sigma
 tools/                       ← templates/ (les gabarits des projets minces : lanceur, bootstrap, gitignore, fiche) + gen_templates.py
 docs/                        ← prise en main + installation (marteau / coffre) + guide (6 chapitres)
-_meta/                       ← INCEPTION : le repo mené comme son propre projet PM²
+_openkizuna/                 ← INCEPTION : le repo mené comme son propre projet PM² (fiche + backlog + journal + registry)
 ```
-> ⭐ **Le projet est MINCE** : `kizuna new` crée un projet qui ne contient que la **doc** (`projet.md`, `01..05`, `_meta`), la **config de connexion** (`_meta/registry/connexions.md` partagée + `connexions.local.md` machine), le **lanceur mince** (`kizuna.ps1/.sh`) et le **bootstrap** (`bootstrap.ps1/.sh`). Le reste — templates, checklists, protocole, harness `.opencode/` — **reste dans le bundle**. C'est pour ça qu'un projet sync chez un tiers reste lisible, et c'est pour ça que le bootstrap existe : **sans IA**, il retablit le lien vers le bundle (pointer / chercher / installer), en **annonçant + confirmant chaque action**, puis propose le harness opencode.
+> ⭐ **Le projet est MINCE** : `kizuna new` crée un projet qui ne contient que la **doc** (`projet.md` + le dossier kit `_openkizuna/` : l'état **et** les phases `01..05`), la **config de connexion** (`_openkizuna/registry/connexions.md` partagée + `connexions.local.md` machine), le **lanceur mince** (`kizuna.ps1/.sh`) et le **bootstrap** (`bootstrap.ps1/.sh`). Le reste — templates, checklists, protocole, harness `.opencode/` — **reste dans le bundle**. C'est pour ça qu'un projet sync chez un tiers reste lisible, et c'est pour ça que le bootstrap existe : **sans IA**, il retablit le lien vers le bundle (pointer / chercher / installer), en **annonçant + confirmant chaque action**, puis propose le harness opencode.
 > **Versionnage** : pas de breaking change. Si un jour un changement cassant est inévitable, le bundle porte **toutes** les versions (`versions/<ref>/`, les anciennes = rétro-compat) et chaque projet migre **quand il le sent** (`assistant_ref: <version>` dans sa config partagée).
-> Préfixe `_` = artefact « méta » du repo, pas un dossier de phase PM².
+> Préfixe `_` = le dossier kit du repo (l'état + les artefacts de phase), pas un dossier de phase PM².
 > ⚠️ **Règle de nom** : la note de routage IA s'appelle délibérément `AGENT-projet.md`, **jamais `AGENTS.md`** — dans les écosystèmes d'outils agent, un `AGENTS.md` est auto-chargé et capturerait tout ton contexte global. Le skill/protocole lit `AGENT-projet.md` explicitement.
 
-## La couche inception (`_meta/`)
-> ⭐ **Ce bundle s'utilise lui-même** (inception). Dans `_meta/` vous retrouvez **exactement ce qui se passe quand on utilise l'assistant sur un projet** : la fiche, le backlog (1 fichier = 1 WP), le journal des sessions, les registres. C'est le bundle qui remplit sa propre documentation — un exemple réel, pas une maquette.
+## La couche kit (`_openkizuna/`)
+> ⭐ **Ce bundle s'utilise lui-même** (inception). Dans `_openkizuna/` vous retrouvez **exactement ce qui se passe quand on utilise l'assistant sur un projet** : la fiche, le backlog (1 fichier = 1 WP), le journal des sessions, les registres — et les phases `01..05` (la data des artefacts) au même endroit. C'est le bundle qui remplit sa propre documentation — un exemple réel, pas une maquette.
 
-`_meta/` tient l'état du repo vu comme projet :
-- `fiche.md` — fiche du repo (frontmatter = vérité pour la couche méta)
-- `backlog/` — **1 fichier = 1 package de travail** (frontmatter universel, transformable en ticket — voir `_meta/backlog/README.md`)
+`_openkizuna/` tient l'état du repo vu comme projet :
+- `fiche.md` — fiche du repo (frontmatter = vérité pour la couche kit)
+- `backlog/` — **1 fichier = 1 package de travail** (frontmatter universel, transformable en ticket — voir `_openkizuna/backlog/README.md`)
 - `logs/` · `report/` · `registry/` — journal de session, rapports périodiques, registres
 
 ## Les 3 modes d'utilisation (dégradation résiliente)
@@ -606,7 +605,7 @@ L'assistant se pilote à **3 niveaux**, **chacun fonctionnel seul** — on perd 
 
 | Mode | A besoin de | Ce que ça fait |
 |---|---|---|
-| **1 — Fichier** | rien (un simple drive suffit) | la data seule : templates du bundle copiés à la main, `projet.md` / `01..05` / `_meta` remplis à la main |
+| **1 — Fichier** | rien (un simple drive suffit) | la data seule : templates du bundle copiés à la main, `projet.md` + le dossier kit `_openkizuna/` (état + `01..05`) remplis à la main |
 | **2 — Exécution natif** | le bundle + PowerShell/bash (**sans IA, sans internet**) | le lanceur mince du projet (le « relai ») délègue au moteur du bundle : `scan`, `statut`, `liste`, `new`, `add`, `sync`, `remark`, `bootstrap` |
 | **3 — IA** | opencode (ou tout agent qui lit le dossier) | la session agent applique le protocole `AGENT-projet.md` — **synchrone** (chat) ou **asynchrone** (notes en fichiers texte → discussions isolées, WP-0027) |
 
@@ -637,7 +636,7 @@ L'assistant se pilote à **3 niveaux**, **chacun fonctionnel seul** — on perd 
 **Actuellement implémentées** :
 - **SuperProductivity** : 1 WP = 1 tâche (tag `pm2`, frontmatter `sp_id`)
 - **OpenProject** : artefacts = docs à importer ; WPs = packages de travail ; **sync des WPs** : outil isolé `tools/op_sync/` (1 WP = 1 work package, jamais de suppression côté OP) + skill `ap-op-sync` (mode d'emploi `tools/op_sync/README.md`)
-- **GitHub Issues / GitLab Issues** : les WPs du backlog (`_meta/backlog/`, 1 fichier = 1 WP) sont transformables en tickets (`op_id` / `sp_id` en frontmatter)
+- **GitHub Issues / GitLab Issues** : les WPs du backlog (`_openkizuna/backlog/`, 1 fichier = 1 WP) sont transformables en tickets (`op_id` / `sp_id` en frontmatter)
 
 **Idées de connexions (non implémentées)** — à proposer dans l'issue :
 - **Notion** : les artefacts PM² (fiches, PV, rapports) en pages Notion pour une équipe non-Obsidian
@@ -647,8 +646,4 @@ L'assistant se pilote à **3 niveaux**, **chacun fonctionnel seul** — on perd 
 - **CSV / Excel** : export du tableau d'avancement (section 3 de `projet.md`) pour un reporting managé
 - **API Obsidian Local REST** : requêtes directes sur le vault depuis l'agent
 
-> 📬 **Une idée de connexion ? Propose-la** : [issue de suggestions →](https://github.com/Moosh-be/openkizuna/issues/1) (outil, usage PM², direction import/export/bidirectionnel, lien API/SDK).
-
-## Forks
-- **Ce repo = l'original PUBLIC** (contribution PM² générique, pas de données entreprise).
-- **Fork de votre organisation (privé, GitLab)** : adapte chaque template aux templates Word votre organisation v3.0
+> 📬 **Une idée de connexion ? Propose-la** : [issue de suggestions →](https://github.com/Moosh-be/openkizuna/issues/1) (outil, usage PM², direction import/export/bidirectionnel, li

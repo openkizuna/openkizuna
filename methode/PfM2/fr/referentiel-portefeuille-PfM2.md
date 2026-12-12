@@ -38,7 +38,7 @@ arrêter — et **gouverner** (la vue, le reporting, les choix).
 - **1 seul owner par chantier** (décisions + budget) ; les autres portefeuilles sont
   « identifiés pour information » (jamais l'inverse).
 - **Le portefeuille est lui-même un chantier assisté** (chantier n°1) : `projet.md` +
-  `_meta/` — sa structure est **définie par ce référentiel**, pas par PM².
+  `_openkizuna/` — sa structure est **définie par ce référentiel**, pas par PM².
 - **Zéro écrasement** : le portefeuille identifie, ne possède pas, ne duplique pas.
 - **Frontière espace perso** (29/11) : le portefeuille **ne scanne JAMAIS** l'espace
   perso de contribution (config `espace_perso`) — direction stricte perso → chantier

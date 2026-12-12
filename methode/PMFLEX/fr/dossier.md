@@ -27,7 +27,7 @@ source: "session du 29/11/2026 — dossier de méthode (WP-0068) : synthèse du 
 > + les pages des 4 guides + blog adesso 02/06/2025 + blog Projektron 30/10/2024).
 >
 > **Statut dans le kit** : **place réservée** (décision 17/11 — arborescence multi-méthodes,
-> `methode/PMFLEX/fr/` dans la liste « à venir » — `../../../_meta/registry/decisions.md`).
+> `methode/PMFLEX/fr/` dans la liste « à venir » — `../../../_openkizuna/registry/decisions.md`).
 > **2 concurrences directes** : (1) le guide PMflex **Portfoliomanagement** ↔ **PfM2** (la
 > méthode portefeuille du kit — 3ᵉ source avec le PM²-PfM officiel UE) ; (2) le guide
 > PMflex **Agil** ↔ le dossier **Scrum** (l'adaptation **DE** du pont officiel UE **PM²-Agile
@@ -415,6 +415,6 @@ générées, effet WP-0045).
 - Référentiel PM2 (le socle) : `../../PM2/fr/referentiel-templates-PM2.md`
 - Squelette PfM2 (le concurrent principal) : `../../PfM2/fr/referentiel-portefeuille-PfM2.md`
 - Squelette ITIL4 portefeuille : `../../ITIL4/fr/referentiel-portefeuille-ITIL4.md`
-- Décisions structurantes (17/11 arborescence · 27/11 dimensions/rôles/vocabulaire · 29/11 portefeuille) : `../../../_meta/registry/decisions.md`
-- WP-0068 (dossiers de méthodes) : `../../../_meta/backlog/WP-0068-dossiers-methodes.md`
+- Décisions structurantes (17/11 arborescence · 27/11 dimensions/rôles/vocabulaire · 29/11 portefeuille) : `../../../_openkizuna/registry/decisions.md`
+- WP-0068 (dossiers de méthodes) : `../../../_openkizuna/backlog/WP-0068-dossiers-methodes.md`
 - Protocole du kit : `../../../AGENT-projet.md`

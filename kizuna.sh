@@ -7,9 +7,9 @@
 #     ASSISTANT_NO_WIZARD=1 → jamais de question (script/CI) ; ASSISTANT_WIZARD=oui → toujours.
 #
 # ARCHITECTURE (WP-0025) : le projet est MINCE.
-#   - la data = projet.md, 01..05, _meta (le fruit du travail) — elle voyage (sync chez un tiers).
+#   - la data = projet.md + le dossier kit (_openkizuna/ : l'état + les phases 01..05) — elle voyage (sync chez un tiers).
 #   - l'outillage = ce repo (le « bundle ») : moteur, protocole, templates, checklists, harness opencode.
-#   - la config de connexion = _meta/registry/connexions.md (partagée, voyage) + connexions.local.md (machine).
+#   - la config de connexion = <dossier-kit>/registry/connexions.md (partagée, voyage) + connexions.local.md (machine).
 #   - le bootstrap (bootstrap.sh, dans le projet) rétablit le bundle SANS IA : pointer/chercher/installer,
 #     en annonçant + confirmant avant chaque action, puis propose le harness opencode.
 #
@@ -41,7 +41,10 @@ conf_path() {
     *) printf '%s' "$1" ;;
   esac
 }
-REG_DIR="$ROOT/_meta/registry"
+# Registre du kit lui-même (inception) : le dossier kit = _openkizuna (12/12, WP-0112) ;
+# le fallback _meta = le kit avant migration (zéro breaking pendant la passe).
+REG_DIR="$ROOT/_openkizuna/registry"
+[ -d "$REG_DIR" ] || REG_DIR="$ROOT/_meta/registry"
 OLD_CONN="$REG_DIR/connexions.md"   # registre ANCIEN (fallback de transition)
 
 # Config machine à la racine du kit (WP-0017) : 1er des 6 noms qui existe (3 nouveaux + 3 legacy 11/12).
@@ -50,16 +53,62 @@ for c in .openkizuna.config openkizuna.config openkizuna.config.md .assistant.co
   [ -f "$ROOT/$c" ] && { CONFIG="$ROOT/$c"; break; }
 done
 
-# Nom du dossier méta (défaut _meta) — lu de la config s'il existe.
+# Nom du dossier méta (défaut _openkizuna — 12/12, WP-0112) — lu de la config s'il existe.
 get_meta_folder() {
   if [ -n "$CONFIG" ] && [ -f "$CONFIG" ]; then
     local v
     v="$(grep -m1 '^[[:space:]]*meta_folder[[:space:]]*=' "$CONFIG" 2>/dev/null | sed -E 's/^[[:space:]]*meta_folder[[:space:]]*=[[:space:]]*//' | sed 's/[[:space:]]*$//')"
     [ -n "$v" ] && { printf '%s' "$v"; return; }
   fi
-  printf '_meta'
+  printf '_openkizuna'
 }
 META="$(get_meta_folder)"
+
+# Les noms du dossier kit reconnus par lecture (WP-0112, 12/12 — compat zéro-breaking) :
+# le NEUF = _openkizuna ; les anciens = _meta / _projet (les projets non migrés restent
+# visibles — la migration est faite WP-0112, pas le moteur qui juge).
+get_meta_names() {
+  local cur n out=""
+  cur="$(get_meta_folder)"
+  [ -n "$cur" ] && out="$cur"
+  for n in _openkizuna _meta _projet; do
+    case " $out " in
+      *" $n "*) : ;;
+      *) out="${out:+$out }$n" ;;
+    esac
+  done
+  printf '%s' "$out"
+}
+
+# Le dossier kit d'un projet (WP-0112, multi-noms) : le 1er EXISTANT parmi les noms
+# reconnus (_openkizuna / _meta / _projet) ; vide si aucun.
+meta_folder_for() {
+  local dir="$1" mn
+  for mn in $META $(get_meta_names); do
+    [ -d "$dir/$mn" ] && { printf '%s' "$mn"; return; }
+  done
+  printf ''
+}
+
+# is_projet <dir> → 0 si c'est un projet (projet.md OU <dossier-kit>/fiche.md — multi-noms WP-0112).
+is_projet() {
+  local d="$1" mn
+  [ -f "$d/projet.md" ] && return 0
+  for mn in $META $(get_meta_names); do
+    [ -f "$d/$mn/fiche.md" ] && return 0
+  done
+  return 1
+}
+
+# Source de vérité d'un projet (WP-0019) : projet.md sinon <dossier-kit>/fiche.md (multi-noms WP-0112).
+projet_source() {
+  local dir="$1" mn
+  [ -f "$dir/projet.md" ] && { printf '%s' "$dir/projet.md"; return; }
+  for mn in $META $(get_meta_names); do
+    [ -f "$dir/$mn/fiche.md" ] && { printf '%s' "$dir/$mn/fiche.md"; return; }
+  done
+  printf '%s' "$dir/projet.md"
+}
 
 # Lit une ligne "key = value" de la config machine (vide si absente).
 get_config_key() {
@@ -120,19 +169,21 @@ get_signaux() { # get_signaux <dir> → un signal par ligne
     [ -f "$d/$f" ] && echo "$f"
   done
   [ -d "$d/src" ] && echo "src/"
-  [ -d "$d/$META" ] && echo "$META/"
+  local mn
+  for mn in $META $(get_meta_names); do [ -d "$d/$mn" ] && { echo "$mn/"; return 0; }
+  done
   return 0
 }
 
-find_project() { # find_project <nom> → chemin du projet (projet.md OU <meta>/fiche.md) ou rien
+find_project() { # find_project <nom> → chemin du projet (projet.md OU <dossier-kit>/fiche.md) ou rien
   local name="$1" c
-  c="$ROOT/$name"; { [ -f "$c/projet.md" ] || [ -f "$c/$META/fiche.md" ]; } && { cd "$c" && pwd; return; }
-  c="$(pwd)/$name"; { [ -f "$c/projet.md" ] || [ -f "$c/$META/fiche.md" ]; } && { cd "$c" && pwd; return; }
+  c="$ROOT/$name"; is_projet "$c" && { cd "$c" && pwd; return; }
+  c="$(pwd)/$name"; is_projet "$c" && { cd "$c" && pwd; return; }
   local r
   while IFS= read -r r; do
     [ -z "$r" ] && continue
     c="$r/$name"
-    { [ -f "$c/projet.md" ] || [ -f "$c/$META/fiche.md" ]; } && { cd "$c" && pwd; return; }
+    is_projet "$c" && { cd "$c" && pwd; return; }
   done < <(get_racines)
   return 1
 }
@@ -217,7 +268,7 @@ projets_paths() { # projets_paths -> 1 chemin de projet par ligne (projet.md ou 
     for d in "$r"/*/; do
       [ -d "$d" ] || continue
       d="${d%/}"
-      { [ -f "$d/projet.md" ] || [ -f "$d/$META/fiche.md" ]; } || continue
+      is_projet "$d" || continue
       case "$seen" in *" $d "*) continue ;; esac
       seen="$seen$d "
       printf '%s\n' "$d"
@@ -262,7 +313,8 @@ deploy_kit() {
     copied=$((copied+1))
   fi
 
-  # 2) Dossiers de phases (01..05) VIDES : la data s'y écrit, l'outillage n'y vit plus.
+  # 2) Dossiers de phases (01..05) VIDES DANS LE DOSSIER KIT (WP-0112, 12/12) :
+  #    un projet = projet.md + son contenu + UN seul dossier _openkizuna (l'état + les artefacts).
   # Noms des phases = la méthode PM2 FR du bundle (WP-0040 : methode/PM2/fr/).
   # (v2 : la méthode du projet (frontmatter methode:) choisira l'arbo methode/<M>/<lang>/)
   local d base t
@@ -273,7 +325,7 @@ deploy_kit() {
       0*) ;;  # dossier de phase "01 Lancement" etc.
       *) continue ;;
     esac
-    t="$target/$base"
+    t="$target/$META/$base"
     if [ -e "$t" ]; then skipped+=("$base/")
     else
       mkdir -p "$t"
@@ -396,14 +448,21 @@ deploy_harness() {
 cmd_sync() {
   local force="${1:-}"
   local p; p="$(pwd)"
-  if [ ! -f "$p/projet.md" ] && [ ! -f "$p/$META/fiche.md" ]; then
-    echo "Tu n'es pas dans un projet (relancer depuis le dossier d'un projet — avec projet.md ou $META/)."
-    return
-  fi
+  is_projet "$p" || { echo "Tu n'es pas dans un projet (relancer depuis le dossier d'un projet — avec projet.md ou un dossier kit)."; return; }
   # Config de connexion du projet (partagée + machine) - même logique que le lanceur mince.
+  # Multi-noms (WP-0112) : le 1er registry existant gagne (_openkizuna / _meta / _projet).
   local meta="$META"
-  local shared="$p/$meta/registry/connexions.md"
-  local localf="$p/$meta/registry/connexions.local.md"
+  local shared localf mn
+  shared=""; localf=""
+  for mn in $META $(get_meta_names); do
+    if [ -f "$p/$mn/registry/connexions.md" ]; then
+      shared="$p/$mn/registry/connexions.md"
+      localf="$p/$mn/registry/connexions.local.md"
+      meta="$mn"
+      break
+    fi
+  done
+  [ -z "$shared" ] && { shared="$p/$meta/registry/connexions.md"; localf="$p/$meta/registry/connexions.local.md"; }
   local mfcfg; mfcfg="$(grep -m1 -E '^[[:space:]]*meta_folder:' "$shared" 2>/dev/null | sed -E 's/^[[:space:]]*meta_folder:[[:space:]]*//')"
   if [ -n "$mfcfg" ]; then
     meta="$mfcfg"
@@ -502,10 +561,7 @@ cmd_sync() {
 # pointer / chercher / installer + le harness opencode).
 cmd_bootstrap() {
   local p; p="$(pwd)"
-  if [ ! -f "$p/projet.md" ] && [ ! -f "$p/$META/fiche.md" ]; then
-    echo "Tu n'es pas dans un projet (relancer depuis le dossier d'un projet)."
-    return
-  fi
+  is_projet "$p" || { echo "Tu n'es pas dans un projet (relancer depuis le dossier d'un projet)."; return; }
   if [ -f "$p/bootstrap.sh" ]; then
     bash "$p/bootstrap.sh" "$@"
   else
@@ -536,10 +592,11 @@ cmd_scan() {
     while IFS= read -r d; do
       [ -z "$d" ] && continue
       local n; n="$(basename "$d")"
-      local hasP=0 hasA=0 hasM=0
+      local hasP=0 hasA=0 hasM=0 mn
       [ -f "$d/projet.md" ] && hasP=1
       [ -f "$d/AGENT-projet.md" ] && hasA=1
-      [ -d "$d/$META" ] && hasM=1
+      for mn in $META $(get_meta_names); do [ -d "$d/$mn" ] && { hasM=1; break; }
+      done
       if [ $hasP -eq 1 ] && [ $hasM -eq 1 ]; then
         # Assiste (WP-0025) : data (projet.md) + meta.
         # "mince" = l'outillage est dans le bundle ; "copie complete" = legacy (pre-WP-0025).
@@ -604,10 +661,12 @@ cmd_scan() {
         local hP=0 hA=0 hM=0
         [ -f "$r/$n/projet.md" ] && hP=1
         [ -f "$r/$n/AGENT-projet.md" ] && hA=1
-        [ -d "$r/$n/$META" ] && hM=1
-        local detail="partiel (projet.md + $META/ attendus)"
-        if [ $hM -eq 1 ] && [ $hP -eq 0 ]; then detail="projet sans code (ne contient que $META) -> kizuna add"
-        elif [ $hP -eq 1 ] && [ $hM -eq 0 ]; then detail="manque $META/ -> kizuna add"
+        local mn
+        for mn in $META $(get_meta_names); do [ -d "$r/$n/$mn" ] && { hM=1; break; }
+        done
+        local detail="partiel (projet.md + un dossier kit attendus)"
+        if [ $hM -eq 1 ] && [ $hP -eq 0 ]; then detail="projet sans code (ne contient que le dossier kit) -> kizuna add"
+        elif [ $hP -eq 1 ] && [ $hM -eq 0 ]; then detail="manque le dossier kit -> kizuna add"
         elif [ $hA -eq 1 ] && [ $hP -eq 0 ]; then detail="copie du kit sans projet.md -> kizuna add"
         fi
         local nn; if [ ${#n} -gt 34 ]; then nn="${n:0:33}..."; else nn="$n"; fi
@@ -698,10 +757,10 @@ liste_projects() {
     for d in "$r"/*/; do
       [ -d "$d" ] || continue
       d="${d%/}"
-      { [ -f "$d/projet.md" ] || [ -f "$d/$META/fiche.md" ]; } || continue
+      is_projet "$d" || continue
       case "$seen" in *"|$d|"*) continue ;; esac
       seen="$seen|$d|"
-      src="$d/projet.md"; [ -f "$src" ] || src="$d/$META/fiche.md"
+      src="$(projet_source "$d")"
       meth="$(fm_val "$src" methode)"
       [ -z "$meth" ] && meth="méthode non déclarée"
       ph="$(fm_val "$src" phase)"
@@ -731,7 +790,7 @@ cmd_statut() {
   if [ -z "$name" ]; then
     # Sans argument : le projet du dossier courant (si c'en est un) — pour le /ap-statut-projet depuis le projet.
     # Hors projet : la liste des projets (WP-0024), puis on demande lequel (WP-0106).
-    if [ -f "$(pwd)/projet.md" ] || [ -f "$(pwd)/$META/fiche.md" ]; then p="$(pwd)"
+    if is_projet "$(pwd)"; then p="$(pwd)"
     else
       liste_projects
       [ "$nowiz" -eq 1 ] && return
@@ -750,9 +809,9 @@ cmd_statut() {
       [ -z "$p" ] && return
     fi
   fi
-  # Source de vérité : projet.md sinon <meta>/fiche.md (projet sans code — WP-0019).
-  local src="$p/projet.md"
-  [ -f "$src" ] || src="$p/$META/fiche.md"
+  # Source de vérité : projet.md sinon <dossier-kit>/fiche.md (projet sans code — WP-0019,
+  # multi-noms WP-0112 : _openkizuna / _meta / _projet).
+  local src; src="$(projet_source "$p")"
   echo ""; echo "=== Statut : $(basename "$p") ==="
   echo "  (source : $(basename "$src"))"
   local phase gate sp op spon bm cp moe
@@ -878,15 +937,20 @@ cmd_new() {
     esac
   done
   if [ "$doc" = "1" ]; then
-    # Projet sans code (WP-0019) : SEUL le dossier méta est créé (fiche + squelette), pas le kit.
+    # Projet sans code (WP-0019) : SEUL le dossier kit est créé (fiche + squelette + phases), pas le kit.
     local date; date="$(date +%F)"
     mkdir -p "$target/$META/backlog" "$target/$META/logs" "$target/$META/report" "$target/$META/registry"
+    local pd
+    for pd in "$ROOT"/methode/PM2/fr/*; do
+      [ -d "$pd" ] || continue
+      case "$(basename "$pd")" in 0*) mkdir -p "$target/$META/$(basename "$pd")"; : > "$target/$META/$(basename "$pd")/.gitkeep";; esac
+    done
     sed -e "s/{{NOM}}/$name/g" -e "s/{{DATE}}/$date/g" \
       "$ROOT/tools/templates/fiche-projet.md" > "$target/$META/fiche.md"
     : > "$target/$META/logs/.gitkeep"
     : > "$target/$META/report/.gitkeep"
     echo ""; echo "Projet documentaire créé (sans kit) : $target"
-    echo "  $META/ à l'état (fiche + squelette) — le repo ne contient que la couche méta."
+    echo "  $META/ à l'état (fiche + squelette + phases 01..05) — le repo ne contient que la couche kit."
     echo ""; echo "  Plus tard, si le kit complet est utile : kizuna add <nom>  (zéro écrasement, $META conservé)"
     echo "  Prochain pas :"
     echo "    avec l'agent : kizuna add <nom>  puis  cd $target  +  opencode  (test : il annonce la phase)"
@@ -903,7 +967,7 @@ cmd_new() {
   while IFS= read -r s; do [ -n "$s" ] && echo "  - ignoré (pré-existant) : $s"; done < "$skipfile"
   rm -f "$skipfile"
   echo ""
-  echo "  Le projet est MINCE : la doc (projet.md, 01..05, _meta) + la config de connexion + le lanceur + le bootstrap."
+  echo "  Le projet est MINCE : la doc (projet.md + $META/ : l'état, les phases 01..05, la config de connexion) + le lanceur + le bootstrap."
   echo "  L'outillage (protocole, templates, checklists, harness) vit dans le bundle (le repo assistant), pointé par $META/registry/connexions.md."
   echo ""
   echo "  Méthode PM2 : 4 phases (Lancement → Planification → Exécution → Clôture), chacune clôturée par un gate (checklist)."
@@ -952,7 +1016,9 @@ cmd_add() {
           local hP=0 hA=0 hM=0
           [ -f "$d/projet.md" ] && hP=1
           [ -f "$d/AGENT-projet.md" ] && hA=1
-          [ -d "$d/$META" ] && hM=1
+          local mn
+          for mn in $META $(get_meta_names); do [ -d "$d/$mn" ] && { hM=1; break; }
+          done
           if [ $hP -eq 1 ] && [ $hM -eq 1 ]; then continue
           elif [ $hP -eq 1 ] || [ $hA -eq 1 ] || [ $hM -eq 1 ]; then parts2="${parts2}${d}
 "
@@ -982,7 +1048,7 @@ cmd_add() {
       for d in "$r"/*/; do
         [ -d "$d" ] || continue
         d="${d%/}"
-        { [ -f "$d/projet.md" ] || [ -f "$d/$META/fiche.md" ]; } && continue
+        is_projet "$d" && continue
         cands+=("$(basename "$d")  ->  $d"); chemins+=("$d")
       done
     done < <(get_racines)
@@ -1033,7 +1099,7 @@ cmd_add() {
   while IFS= read -r s; do [ -n "$s" ] && echo "  - ignoré (pré-existant) : $s"; done < "$skipfile"
   rm -f "$skipfile"
   echo ""
-  echo "  Le projet est MINCE : la doc (projet.md, 01..05, _meta) + la config de connexion + le lanceur + le bootstrap."
+  echo "  Le projet est MINCE : la doc (projet.md + $META/ : l'état, les phases 01..05, la config de connexion) + le lanceur + le bootstrap."
   echo "  L'outillage (protocole, templates, checklists, harness) vit dans le bundle (le repo assistant), pointé par $META/registry/connexions.md."
   echo ""
   echo "  Méthode PM2 : 4 phases (Lancement → Planification → Exécution → Clôture), chacune clôturée par un gate (checklist)."
@@ -1091,7 +1157,7 @@ cmd_commence() {
     return
   fi
   echo ""; echo "Handoff vers l'agent : démarrage de '$name' dans opencode."
-  echo "  (l'agent lit AGENT-projet.md ou _meta/fiche.md → annonce la phase → propose le prochain artefact)"
+  echo "  (l'agent lit AGENT-projet.md ou $META/fiche.md → annonce la phase → propose le prochain artefact)"
   ( cd "$p" && exec opencode )
 }
 
@@ -1100,9 +1166,9 @@ cmd_remark() {
   local msg="$1" nowiz=0 l lignes
   wizard_on || nowiz=1
   local p; p="$(pwd)"
-  if [ ! -f "$p/projet.md" ] && [ ! -f "$p/$META/fiche.md" ]; then
+  if ! is_projet "$p"; then
     if [ "$nowiz" -eq 1 ]; then
-      echo "Tu n'es pas dans un projet (relancer depuis le dossier d'un projet — avec projet.md ou $META/)."
+      echo "Tu n'es pas dans un projet (relancer depuis le dossier d'un projet — avec projet.md ou un dossier kit)."
       return
     fi
     ask_projet "Tu n'es pas dans un projet : noter la remarque dans quel projet ?"
@@ -1122,7 +1188,9 @@ cmd_remark() {
     [ -z "$lignes" ] && { echo "  Annulé : rien n'a été noté."; return; }
     msg="$lignes"
   fi
-  local dir="$p/$META/registry"; mkdir -p "$dir"
+  local dir="$p/$(meta_folder_for "$p")/registry"
+  [ -z "$(meta_folder_for "$p")" ] && dir="$p/$META/registry"
+  mkdir -p "$dir"
   local f="$dir/remarques.md"
   local date; date="$(date +%F)"
   local line="- [$date] $msg"
@@ -1146,8 +1214,8 @@ cmd_remark() {
 # projet_etat <dossier> [lite] : écrit l'état au format clé=valeur (1 par ligne)
 projet_etat() {
   local p="$1" lite="${2:-}"
-  local src="$p/projet.md"
-  [ -f "$src" ] || src="$p/$META/fiche.md"
+  local src
+  src="$(projet_source "$p")"
   if [ ! -f "$src" ]; then
     printf 'phase=\ngate=\ngatecell=\navancement=\nroles=\naconfirmer=0\nwps=0\nwps_hautes=\ndirty=-1\n'
     return
@@ -1176,18 +1244,30 @@ projet_etat() {
     printf 'aconfirmer=0\nwps=0\nwps_hautes=\ndirty=-1\n'
     return
   fi
-  # [À confirmer] dans les artefacts de phase : les dossiers 0* de la racine ET (WP-0040)
-  # le kit lui-même tient les siens sous methode/<M>/<lang>/0*.
-  local n=0 f d
+  # [À confirmer] dans les artefacts de phase : les dossiers 0* de la racine (rétro-compat),
+  # dans le dossier kit (WP-0112 : _openkizuna/01..05) ET (WP-0040) le kit lui-même
+  # tient les siens sous methode/<M>/<lang>/0*.
+  local n=0 f d mn
   for d in "$p"/0* "$p"/methode/*/*/0*; do
     [ -d "$d" ] || continue
     n=$((n + $(find "$d" -name '*.md' -not -path '*node_modules*' -type f -exec grep -ohE 'À confirmer|A confirmer' {} + 2>/dev/null | wc -l)))
   done
+  for mn in $META $(get_meta_names); do
+    [ -d "$p/$mn" ] || continue
+    for d in "$p/$mn"/0*; do
+      [ -d "$d" ] || continue
+      n=$((n + $(find "$d" -name '*.md' -not -path '*node_modules*' -type f -exec grep -ohE 'À confirmer|A confirmer' {} + 2>/dev/null | wc -l)))
+    done
+  done
   printf 'aconfirmer=%s\n' "$n"
-  # WPs ouverts (si le dossier est aussi un kit : <meta>/backlog)
+  # WPs ouverts (si le dossier est aussi un kit : <dossier-kit>/backlog - multi-noms WP-0112)
   local w=0 wh="" whn=0 wf ws wprio
-  if [ -d "$p/$META/backlog" ]; then
-    for wf in "$p/$META/backlog"/WP-*.md; do
+  local bl=""
+  for mn in $META $(get_meta_names); do
+    [ -d "$p/$mn/backlog" ] && { bl="$p/$mn/backlog"; break; }
+  done
+  if [ -n "$bl" ]; then
+    for wf in "$bl"/WP-*.md; do
       [ -f "$wf" ] || continue
       ws="$(awk '{sub(/\r$/,"")} /^---$/{c++;next} c==1{if(/^statut:/){sub(/^statut:[ \t]*/,""); gsub(/^"|"$/,""); print; exit}}' "$wf")"
       wprio="$(awk '{sub(/\r$/,"")} /^---$/{c++;next} c==1{if(/^priorite:/){sub(/^priorite:[ \t]*/,""); gsub(/^"|"$/,""); print; exit}}' "$wf")"
@@ -1213,7 +1293,7 @@ projet_etat() {
 cmd_menu() {
   local p; p="$(pwd)"
   local ok1="☑" ok2="✅" dash="—"
-  if [ -f "$p/projet.md" ] || [ -f "$p/$META/fiche.md" ]; then
+  if is_projet "$p"; then
     local phase="" gate="" gatecell="" avancement="" roles="" aconf=0 wps=0 whautes="" dirty=-1
     while IFS='=' read -r k v; do
       case "$k" in
@@ -1248,7 +1328,7 @@ cmd_menu() {
       n=$((n+1)); echo "  $n. Identifier les 4 rôles piliers (sponsor / bm / cp / moe) — requis pour le gate"
     fi
     if [ "${wps:-0}" -gt 0 ] 2>/dev/null; then
-      wt="WPs ouverts : $wps  (_meta/backlog/)"
+      wt="WPs ouverts : $wps  ($META/backlog/)"
       [ -n "$whautes" ] && wt="$wt   haute priorité : $whautes"
       n=$((n+1)); echo "  $n. $wt"
     fi
@@ -1273,7 +1353,7 @@ cmd_menu() {
         [ -d "$r" ] || continue
         while IFS= read -r d; do
           [ -z "$d" ] && continue
-          [ -f "$d/projet.md" ] || [ -f "$d/$META/fiche.md" ] || continue
+          is_projet "$d" || continue
           local et ph gt gc st
           et="$(projet_etat "$d" lite)"
           ph="$(printf '%s\n' "$et" | sed -n 's/^phase=//p')"
@@ -1361,8 +1441,10 @@ cmd_journal_watch() {
   local p root
   p="$(pwd)"
   root="$p"
-  [ ! -f "$p/projet.md" ] && [ ! -f "$p/$META/fiche.md" ] && root="$ROOT"
-  j="$root/$META/registry/journal-echanges.md"
+  is_projet "$p" || root="$ROOT"
+  local rootmf; rootmf="$(meta_folder_for "$root")"
+  [ -z "$rootmf" ] && rootmf="$META"
+  j="$root/$rootmf/registry/journal-echanges.md"
   # pidfile déterministe : hash du chemin CANNONIQUE du journal (partagé entre PS et bash)
   local jw hash tmpdir
   jw="$(conf_path "$j")"
@@ -1451,7 +1533,7 @@ show_menu() {
   liste                les chantiers (nom + méthode + phase + gate)
   liste full           idem + le scan complet (les candidats à installer)
   statut <projet>      phase + gate + avancement d'un projet par son nom
-  new <nom> [racine] [-doc]   créer un projet MINCE  (-doc = SEUL _meta, sans outillage : projet sans code)
+  new <nom> [racine] [-doc]   créer un projet MINCE  (-doc = SEUL $META, sans outillage : projet sans code)
   add <dossier>        ajouter l'assistant (mince) à un projet existant (jamais d'écrasement)
   install.sh           (re)initialiser la config transversale (racines, connexions)
 

@@ -20,7 +20,7 @@ source: "session du 29/11/2026 — dossier de méthode (WP-0068) : synthèse du 
 > jusqu'en 2013).
 >
 > **Statut dans le kit** : place réservée (décision 17/11, WP-0040 — [arborescence
-> `methode/<M>/<lang>/`](../../../_meta/registry/decisions.md)). **Journal 001 (18/11)** : méthode
+> `methode/<M>/<lang>/`](../../../_openkizuna/registry/decisions.md)). **Journal 001 (18/11)** : méthode
 > « non libre » → **exemple seulement, pas de templates** dans le kit. Ce dossier =
 > **connaissance générale + liens officiels** (posture **marque blanche** identique à
 > [GestionImpactHumain](../../GestionImpactHumain/fr/referentiel-gestion-impact-humain.md)) :
@@ -60,7 +60,7 @@ rôle du modèle client/fournisseur) :
 
 > **Lien décision 27/11** : « le vocabulaire des casquettes est fourni par la méthode active » —
 > ce tableau est la matière du futur `methode/PRINCE2/fr/roles.md` (rôles « template »,
-> R-A-C-I(-…) par rôle — [décisions 27/11](../../../_meta/registry/decisions.md)).
+> R-A-C-I(-…) par rôle — [décisions 27/11](../../../_openkizuna/registry/decisions.md)).
 
 ## 3. Guide de mise en place
 
@@ -170,7 +170,7 @@ mis en avant en amont du Project Brief :
   référentiel porterait des codes propres (ex. `PR2-NN`) et non les codes officiels.
 
 `[À confirmer]` cette bifurcation (a/b) — et le WP correspondant (à tracer dans
-[WP-0068](../../../_meta/backlog/WP-0068-dossiers-methodes.md) ou en WP séparé). En attendant :
+[WP-0068](../../../_openkizuna/backlog/WP-0068-dossiers-methodes.md) ou en WP séparé). En attendant :
 **aucun template, aucun `referentiel-PRINCE2.md`** → pas de skills générées (effet WP-0045 :
 `tools/gen_skills.py` ne détecte que les `referentiel*.md`).
 

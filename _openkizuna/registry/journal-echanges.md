@@ -1,4 +1,4 @@
-# _meta/registry/journal-echanges.md — Journal des échanges (réponses différées)
+# _openkizuna/registry/journal-echanges.md — Journal des échanges (réponses différées)
 
 > **Règle** (18/11, WP-0049) : quand **une question est posée en discussion**, l'assistant la
 > **copie dans ce journal** — 1 entrée par question, **jamais d'écrasement** (on ajoute, on
@@ -317,3 +317,11 @@
   > « portefeuille-local, maintenant » (option 1 de la question IA, validée).
   > *IA — 12/12 (exécution)* : **contenu renommé** — `projet.md` (frontmatter + titre + trace du renommage) · `_meta/fiche.md` · frontmatter des **29 fiches** `chantiers/*.md` (`portefeuille: portefeuille-local`) · référence active du kit (`openkizuna/projet.md` §1bis) · le repo committe (f19afa0 + c411bd6). **Le déplacement du dossier** `portefeuille-assistant` → `portefeuille-local` est **à faire** (dossier verrouillé par un processus au moment du tranchement — contenu déjà déplacé via robocopy, seul l'ancien dossier vide reste à retirer). L'historique (journal, decisions, WPs) garde « portefeuille-assistant » comme fait historique.
   > **Réserve liée (même session, verbatim)** : « mon problème de choisir PFM², c'est que PfM² est fait pour regrouper des projets PM² et PM² Agile, mais pas pour tout ce qui peut se présenter comme activité » → portée vers **WP-0067** (le choix de la **méthode du portefeuille** est remis en cause — PfM² ne couvre que les flux PM²/PM²-Agile ; options a/b/c tracées dans le WP ; le `methode: PfM2` du frontmatter reste **à confirmer** tant que non tranché).
+### 034 - La structure du dossier kit : `_meta` → `_openkizuna` + les phases `01..05` dedans
+- **Contexte** : session 12/12 — l'utilisateur crée un projet avec `new` et constate : le dossier du kit s'appelle `_meta` et les phases `01..05` sont **à la racine du projet** (pas dans le dossier du kit).
+- **Question** : le dossier du kit doit-il s'appeler `_openkizuna` (le nom du kit) et les phases `01..05` y être **dedans** (1 seul dossier par projet) — et est-ce que ça s'applique à **tous** les projets existants ?
+- **Source** : session du 12/12/2026
+- **Tag** : traité
+- **Réponse** :
+  > Tranché par l'utilisateur : (1) les `01..05` vont **dans** `_openkizuna/` (1 seul dossier kit par projet) · (2) le renommage `_meta` → `_openkizuna` s'applique à **TOUS les projets existants**.
+  > *IA — 12/12 (exécution, WP-0112)* : **moteur** (PS+bash) : défaut `_openkizuna` + lecture **multi-noms** (`_openkizuna`/`_meta`/`_projet`, zéro-breaking) + `new`/`-doc`/`add`/`scan`/`statut`/`sync`/`remark`/`journal` multi-noms + textes + templates (lanceur/bootstrap) + installers + `op_sync.py` · **kit** (inception) : `git mv _meta _openkizuna` + les références actives (AGENT-projet · projet.md · READMEs · docs/ · methode/ · skills · .opencode · .gitignore · .assistant.config) · **migration** : les **26 projets** (github + gitlab) — `git mv` où tracké (openkizuna-organisation `7fb498a` · projet-personnel-3 `_projet`→`_openkizuna` + fusion `615ed73`), move sinon ; les phases dedans ; `meta_folder: _openkizuna` + `.gitignore` par projet · **tests sandbox verts** (new/-doc/retro-compat, parité PS+bash sur les racines réelles : 32 dossiers / 27 assistés) · l'historique méta garde « _meta » (pas de retouche du passé).

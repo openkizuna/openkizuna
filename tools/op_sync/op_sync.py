@@ -24,14 +24,14 @@ Config (lecture seule, dans l'ordre) :
 
 Projet cible :
   - le frontmatter du chantier (`projet.md` → `op_id`) ;
-  - sinon la fiche méta (`_meta/fiche.md` → `op_id`) ;
+  - sinon la fiche méta (`_openkizuna/fiche.md` → `op_id`, legacy `_meta/fiche.md`) ;
   - sinon `--project <id>` (obligatoire dans ce cas).
 
-Connexions.md : si `_meta/registry/connexions.md` existe, la section OpenProject
+Connexions.md : si `<dossier-kit>/registry/connexions.md` existe, la section OpenProject
 est **mise à jour** après chaque sync (date + résumé — jamais le token).
 
 Le chantier concerné : le script **monte depuis le cwd** (1ʳᵉ racine porteuse de
-`projet.md` / `_meta/` / `.openkizuna.config`) — ou `--root <dossier>` (ou env
+`projet.md` / `_openkizuna/` / `_meta/` / `.openkizuna.config`) — ou `--root <dossier>` (ou env
 `ASSISTANT_ROOT`). Depuis le bundle, il sync donc le kit lui-même (chantier = le kit).
 
 Usage :
@@ -95,9 +95,18 @@ KIT_ROOT = TOOL_DIR.parent.parent          # fallback : racine du bundle (le kit
 ROOT = None                                # racine du chantier concerné (résolue dans main)
 
 
+def meta_folder() -> Path:
+    """Le dossier kit du chantier (WP-0112, 12/12) : le 1er EXISTANT parmi les
+    noms reconnus (_openkizuna / _meta / _projet) ; défaut _openkizuna si aucun."""
+    for n in ("_openkizuna", "_meta", "_projet"):
+        if (root() / n).is_dir():
+            return root() / n
+    return root() / "_openkizuna"
+
+
 def root() -> Path:
     """Racine du chantier : `--root` / env ASSISTANT_ROOT, sinon montée depuis le cwd
-    (1ʳᵉ racine porteuse de `projet.md` / `_meta/` / `.openkizuna.config`), sinon le bundle."""
+    (1ʳᵉ racine porteuse de `projet.md` / `_openkizuna/` / `_meta/` / `.openkizuna.config`), sinon le bundle."""
     global ROOT
     if ROOT:
         return ROOT
@@ -105,7 +114,7 @@ def root() -> Path:
         return Path(os.environ["ASSISTANT_ROOT"])
     d = Path.cwd()
     while True:
-        if (d / "projet.md").is_file() or (d / "_meta").is_dir() or (d / ".openkizuna.config").is_file():
+        if (d / "projet.md").is_file() or (d / "_openkizuna").is_dir() or (d / "_meta").is_dir() or (d / ".openkizuna.config").is_file():
             return d
         if d.parent == d:
             return KIT_ROOT
@@ -177,7 +186,7 @@ def find_project_id(explicit=None):
     """`op_id` du frontmatter du chantier (projet.md) ou de la fiche méta."""
     if explicit:
         return str(explicit)
-    for cand in (root() / "projet.md", root() / "_meta" / "fiche.md"):
+    for cand in (root() / "projet.md", meta_folder() / "fiche.md"):
         if cand.is_file():
             v = read_frontmatter(cand).get("op_id", "")
             if v:
@@ -347,8 +356,8 @@ def read_frontmatter(path: Path):
 
 
 def list_wps():
-    """Les WPs du chantier : fichiers WP-*.md du backlog (dossier de la couche méta)."""
-    meta = root() / "_meta" / "backlog"
+    """Les WPs du chantier : fichiers WP-*.md du backlog (dossier de la couche kit)."""
+    meta = meta_folder() / "backlog"
     if not meta.is_dir():
         return []
     wps = []
@@ -989,7 +998,7 @@ def cmd_verify(conn, project_id):
 def cmd_status(conn, project_id):
     wps = list_wps()
     if not wps:
-        return fail("aucun WP trouvé (_meta/backlog/ absent ou vide)")
+        return fail(f"aucun WP trouvé ({meta_folder().name}/backlog/ absent ou vide)")
     linked = [w for w in wps if w["fm"].get("op_id", "")]
     print(f"Chantier : {root()}")
     print(f"WPs locaux : {len(wps)} — liés à OpenProject : {len(linked)} — sans lien : {len(wps) - len(linked)}")
@@ -1019,7 +1028,7 @@ def cmd_status(conn, project_id):
 def cmd_plan(conn, project_id):
     wps = list_wps()
     if not wps:
-        return fail("aucun WP trouvé (_meta/backlog/ absent ou vide)")
+        return fail(f"aucun WP trouvé ({meta_folder().name}/backlog/ absent ou vide)")
     wps_op = []
     if project_id:
         wps_op, err = op_get_wps(conn, project_id)
@@ -1651,8 +1660,8 @@ def cmd_rebuild_sync(conn, project_id, dry_run, op_type, conflit="update",
 
 
 def update_connexions_md(project_id, created, updated):
-    """Ajoute 1 ligne de log dans _meta/registry/connexions.md (section OpenProject)."""
-    p = root() / "_meta" / "registry" / "connexions.md"
+    """Ajoute 1 ligne de log dans <dossier-kit>/registry/connexions.md (section OpenProject)."""
+    p = meta_folder() / "registry" / "connexions.md"
     if not p.is_file():
         return
     today = time.strftime("%d/%m/%Y")

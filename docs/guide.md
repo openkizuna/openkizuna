@@ -27,8 +27,8 @@ Depuis le bundle ou l'une des racines de projets :
 
 ### 1.2 Créer un projet et le mener
 
-1. `kizuna new Mon-Projet` → crée un projet **MINCE** : la doc (`projet.md` + `01..05` + `_meta/`
-   neuf), la config de connexion, le lanceur mince, le bootstrap. L'outillage reste dans le bundle.
+1. `kizuna new Mon-Projet` → crée un projet **MINCE** : la doc (`projet.md` + le dossier kit `_openkizuna/`
+   : l'état + les phases `01..05`), la config de connexion, le lanceur mince, le bootstrap. L'outillage reste dans le bundle.
 2. `kizuna commence Mon-Projet` (ou ouvrir opencode dans le dossier) → l'agent annonce la
    **phase Lancement** + le **gate RfP** et propose le premier artefact dû (PM2-01).
 3. **Entretien (mode B)** : l'agent pose les questions du template **au fil de l'eau** (pas un
@@ -46,7 +46,7 @@ vers le bas, **jamais les données** :
 
 | Mode | A besoin de | Ce que ça fait |
 |---|---|---|
-| **1 — Fichier** | rien (un simple drive suffit) | la data seule : templates du bundle copiés à la main, `projet.md` / `01..05` / `_meta` remplis à la main |
+| **1 — Fichier** | rien (un simple drive suffit) | la data seule : templates du bundle copiés à la main, `projet.md` + le dossier kit `_openkizuna/` remplis à la main |
 | **2 — Exécution natif** | le bundle + PowerShell/bash (**sans IA, sans internet**) | le lanceur mince du projet délègue au moteur du bundle : `scan`, `statut`, `menu`, `liste`, `new`, `add`, `sync`, `remark`, `bootstrap` |
 | **3 — IA** | opencode (ou tout agent qui lit le dossier) | la session agent applique le protocole `AGENT-projet.md` — **synchrone** (chat) ou **asynchrone** (notes en fichiers texte → discussions isolées, WP-0027) |
 
@@ -75,7 +75,7 @@ vers le bas, **jamais les données** :
 ### 1.6 Au fil de l'eau, sans ouvrir de session
 
 - `kizuna remark '<texte>'` (depuis un projet) → journal des remarques au vol
-  (`_meta/registry/remarques.md`) — à remonter au projet assistant si marqué `[pour l'assistant]`.
+  (`_openkizuna/registry/remarques.md`) — à remonter au projet assistant si marqué `[pour l'assistant]`.
 - `kizuna sync` (depuis un projet) → vérifie le bundle (version) + le harness opencode.
 
 ## 2. Installation et mise en place
@@ -114,7 +114,7 @@ interchangeables : n'importe quel **agent qui lit un dossier Markdown** + n'impo
    connexions optionnelles. Il **ne réorganise JAMAIS** les dossiers existants ; à la fin :
    menu natif + un conseil.
 2. **Config machine** : `.openkizuna.config` à la racine du kit (gitignorée) — `meta_folder`
-   (défaut `_meta`), les racines, les connexions.
+   (défaut `_openkizuna`), les racines, les connexions.
 3. **Dans chaque projet** (créé par `new`/`add`) : lanceur mince (`kizuna.ps1`/`.sh`),
    bootstrap, `opencode.json` pointant sur l'`AGENT-projet.md` **du bundle** + les **skills**
    du bundle (`.opencode/skills`, chemin absolu — **pointées, jamais copiées** : WP-0050)
@@ -173,7 +173,7 @@ votre organisation. Politique **one-way** : les customisations votre organisatio
 ### 4.1 La config machine (`.openkizuna.config`)
 
 À la racine du kit (gitignorée, wizard-générée) : les **racines de projets** (1..N dossiers),
-`meta_folder` (défaut `_meta`), les **connexions**. Réinitialisable : `install.ps1` / `install.sh`.
+`meta_folder` (défaut `_openkizuna`), les **connexions**. Réinitialisable : `install.ps1` / `install.sh`.
 
 ### 4.2 Le protocole et le harness
 
@@ -202,7 +202,7 @@ Ajouter une méthode = créer le dossier + son contenu (le hook `methode:` du pr
 
 ## 5. Connexions
 
-> Optionnelles, **par projet** : la config de connexion vit dans `_meta/registry/connexions.md`
+> Optionnelles, **par projet** : la config de connexion vit dans `_openkizuna/registry/connexions.md`
 > (partagée, voyage avec le projet) + `connexions.local.md` (machine, gitignorée :
 > `assistant_local` = le bundle sur CETTE machine, `assistant_ref`, `assistant_git`).
 
@@ -212,7 +212,7 @@ Ajouter une méthode = créer le dossier + son contenu (le hook `methode:` du pr
 |---|---|
 | **SuperProductivity** | 1 WP / tâche du plan de travail = 1 tâche (tag `pm2`, `sp_id` dans le frontmatter) |
 | **OpenProject** | l'artefact MD = **doc à importer** ; le WP = package de travail (`op_id`) ; **sync des WPs** : outil isolé `tools/op_sync/` (verify/plan/sync, stdlib seule) + skill `ap-op-sync` — mode d'emploi `tools/op_sync/README.md` (connexion manuelle) ; plus tard : lecture/écriture directe via MCP (17.9) |
-| **GitHub / GitLab Issues** | les WPs du backlog (`_meta/backlog/`, 1 fichier = 1 WP) sont transformables en tickets |
+| **GitHub / GitLab Issues** | les WPs du backlog (`_openkizuna/backlog/`, 1 fichier = 1 WP) sont transformables en tickets |
 
 **Règle forge (WP-0038)** : un espace git → le MCP de sa forge (GitHub global ; GitLab :
 binaire + token à prévoir). HA (Home Assistant) : jamais dans un espace projet.

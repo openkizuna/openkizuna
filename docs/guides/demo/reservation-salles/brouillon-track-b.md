@@ -59,7 +59,7 @@ explicite (1 personne = les 4 rôles piliers) est-elle un frein ?
 
 ### La setup
 1. `kizuna new Mon-Facile` → le projet mince (vérifié en sandbox : 13 éléments — `projet.md`
-   + `01..05` vides + `_meta` neuf + lanceur + bootstrap).
+   + le dossier kit `_openkizuna/` neuf (état + `01..05`) + lanceur + bootstrap).
 2. `cd Mon-Facile` + `opencode` (ou `kizuna commence Mon-Facile`) → l'agent annonce
    **Lancement + gate RfP** et propose le premier artefact dû (PM2-01).
 3. **Les 4 rôles piliers** : tous sur 1 personne (sponsor · bm · cp · moe = toi) — à inscrire

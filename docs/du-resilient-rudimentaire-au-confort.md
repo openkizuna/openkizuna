@@ -26,7 +26,7 @@ Le confort, c'est **une interface, une IA, un harness — celui que tu veux**. L
 
 Et surtout : **chacun le sien**. Toi, ton agent ; ton collaborateur, le sien — même projet, même data, **deux habitats différents**. Ça passe parce que le projet est **mince** :
 
-- il ne porte que sa **data** (`projet.md`, `01..05`, `_meta`) + un **pointeur vers le bundle** ;
+- il ne porte que sa **data** (`projet.md` + le dossier kit `_openkizuna/` : l'état + les phases `01..05`) + un **pointeur vers le bundle** ;
 - l'outillage **reste dans le bundle** : pointé, jamais copié dans le projet partagé (les skills — WP-0050) → **zéro sync, zéro copie** → **pas de conflit de confort** : personne ne tranche qui a raison entre deux interfaces ;
 - le confort est **machine** : la copie du harness est locale (gitignorée, `.opencode/`) — il **ne voyage pas** avec le projet.
 

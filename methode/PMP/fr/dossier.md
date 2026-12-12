@@ -29,7 +29,7 @@ source: "session du 29/11/2026 — dossier de méthode (WP-0068) : synthèse du 
 > [`GestionImpactHumain`](../../GestionImpactHumain/fr/referentiel-gestion-impact-humain.md)) —
 > **aucun** texte exact du PMBOK (© PMI) n'est recopié. Le passage à des **templates dans le kit**
 > reste **conditionné à une décision future (licence/fork)** — entrée **017** du
-> [journal des échanges](../../../_meta/registry/journal-echanges.md) (29/11, `draft` — la
+> [journal des échanges](../../../_openkizuna/registry/journal-echanges.md) (29/11, `draft` — la
 > question est en attente de réponse).
 >
 > **À documenter** : cette posture (intro + §4.3).
@@ -218,7 +218,7 @@ seraient créés dans le kit **que si** :
   `ITIL4`, qui vivent déjà dans le kit).
 
 Cette **bifurcation (a)/(b) reste [À confirmer]** — c'est l'objet de l'entrée **017** du
-[journal des échanges](../../../_meta/registry/journal-echanges.md) (29/11, tag `draft` — la
+[journal des échanges](../../../_openkizuna/registry/journal-echanges.md) (29/11, tag `draft` — la
 question posée à l'utilisateur : « les dossiers = connaissance générale + liens seulement, le
 passage à des templates restant conditionné à une décision future (licence/fork) ? »).
 Conséquence immédiate (WP-0045) : sans `referentiel*.md`, **aucune skill n'est générée**

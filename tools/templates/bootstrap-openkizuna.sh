@@ -6,7 +6,7 @@
 #   - explique tout à l'utilisateur et demande confirmation AVANT chaque action,
 #   - propose : pointer <chemin> | chercher <dossier...> | installer (git clone de la config partagée),
 #   - puis propose la même opération pour le harness opencode (la couche IA).
-# L'emplacement de l'assistant est écrit dans _meta/registry/connexions.local.md (machine, gitignoré).
+# L'emplacement de l'assistant est écrit dans <dossier-kit>/registry/connexions.local.md (machine, gitignoré).
 # Jamais d'écrasement : seules la ligne assistant_local de la config machine (et les fichiers
 # ABSENTS du harness) sont écrits.
 set -u
@@ -57,7 +57,12 @@ confirm() { # confirm <texte>
 }
 
 # --- État (détection, lecture seule) ─────────────────────────────────────────
-mf="_meta"
+# Multi-noms (WP-0112, 12/12) : le 1er registry existant gagne (_openkizuna / _meta / _projet).
+mf=""
+for mn in _openkizuna _meta _projet; do
+  [ -f "$proj/$mn/registry/connexions.md" ] && { mf="$mn"; break; }
+done
+[ -z "$mf" ] && mf="_openkizuna"
 shared="$proj/$mf/registry/connexions.md"
 localf="$proj/$mf/registry/connexions.local.md"
 mfcfg="$(read_conf "$shared" meta_folder)"

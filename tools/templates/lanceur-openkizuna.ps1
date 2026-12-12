@@ -1,9 +1,9 @@
 # kizuna.ps1 - LANCEUR MINCE (WP-0025)
-# Le projet = la data (projet.md, 01..05, _meta). L'outillage = le bundle
+# Le projet = la data (projet.md + le dossier kit _openkizuna/ : l'etat + les phases 01..05). L'outillage = le bundle
 # (le repo assistant, pointe par la config). Ce script ne fait rien lui-meme :
 # il localise le bundle et delgue TOUTES les commandes au moteur du bundle.
-#   - config partagee :  _meta/registry/connexions.md       (assistant_git, assistant_ref, meta_folder)
-#   - config machine   :  _meta/registry/connexions.local.md (assistant_local - ecrite par le bootstrap)
+#   - config partagee :  <dossier-kit>/registry/connexions.md       (assistant_git, assistant_ref, meta_folder)
+#   - config machine   :  <dossier-kit>/registry/connexions.local.md (assistant_local - ecrite par le bootstrap)
 # Bundle introuvable -> le bootstrap est lance (pointer / chercher / installer).
 $ErrorActionPreference = "Stop"
 $proj = $PSScriptRoot
@@ -16,7 +16,11 @@ function Read-ConfLine([string]$file, [string]$key) {
   return ""
 }
 
-$mf = "_meta"
+# Multi-noms (WP-0112, 12/12) : le 1er registry existant gagne (_openkizuna / _meta / _projet).
+$mf = "_openkizuna"
+foreach ($mn in @("_openkizuna","_meta","_projet")) {
+  if (Test-Path (Join-Path $proj "$mn/registry/connexions.md")) { $mf = $mn; break }
+}
 $shared = Join-Path $proj "$mf/registry/connexions.md"
 $localf = Join-Path $proj "$mf/registry/connexions.local.md"
 $mfCfg = Read-ConfLine $shared "meta_folder"

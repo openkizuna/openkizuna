@@ -56,7 +56,7 @@ JISC « change team » <https://jisc.ac.uk/guides/change-management/change-team>
 | **Parties prenantes impactées** | Populations touchées par le changement (poste, compétences, charge) | **GIH-02** (registre + segments + stratégies) |
 | **Managers de ligne** | Relais d'adoption dans leurs équipes (« manager = premier coach d'adoption » — [À confirmer : formulation source]) | Mentionné dans GIH-04 (parcours par profil) — pas de rôle dédié |
 
-- **Lien décision 27/11** (`_meta/registry/decisions.md`) : le **vocabulaire des casquettes est
+- **Lien décision 27/11** (`_openkizuna/registry/decisions.md`) : le **vocabulaire des casquettes est
   fourni par la méthode active** — pour un projet sous GIH, les casquettes ci-dessus (sponsor du
   changement, change manager, champion) sont celles du domaine ; les rôles *templates* de la
   méthode vivront dans le futur `roles.md` du kit par méthode (WP-0034/0062).

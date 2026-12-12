@@ -4,7 +4,7 @@
 > neuve** : rien d'installé, aucun projet existant, tu découvres l'outil.
 >
 > Chaque étape est taguée : ✅ = dispo aujourd'hui · 🔜 = à venir (tracé en `WP-NNNN` dans
-> `_meta/backlog/`). Rien d'inventé : le 🔜 est du tracé, pas de la promesse.
+> `_openkizuna/backlog/`). Rien d'inventé : le 🔜 est du tracé, pas de la promesse.
 >
 > Vocabulaire : un **chantier** = un projet (ou un contenant de projets) que l'assistant aide à conduire.
 

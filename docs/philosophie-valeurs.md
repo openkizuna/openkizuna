@@ -63,4 +63,4 @@ Pour commencer : « **le portefeuille local comme 1ʳᵉ action** »
 - `README.fr.md` / `README.en.md` (manifeste) — pointeurs vers cette doc.
 - `docs/du-resilient-rudimentaire-au-confort.md` — le manifeste de la résilience.
 - `methode/Doc/fr/01 Livrables/DOC-PHILO.P-philosophie-valeurs.md` — le template de cette doc.
-- `_meta/registry/decisions.md` — les décisions portées par ces valeurs.
+- `_openkizuna/registry/decisions.md` — les décisions portées par ces valeurs.

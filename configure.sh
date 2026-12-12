@@ -66,7 +66,21 @@ cfg_get() { # cfg_get <clé> → la première valeur de la clé dans la config (
 meta_folder() {
   local v
   v="$(cfg_get meta_folder)"
-  [ -n "$v" ] && printf '%s' "$v" || printf '_meta'
+  [ -n "$v" ] && printf '%s' "$v" || printf '_openkizuna'
+}
+
+# Les noms du dossier kit reconnus par lecture (WP-0112, 12/12 — compat zéro-breaking).
+meta_names() {
+  local cur n out=""
+  cur="$(meta_folder)"
+  [ -n "$cur" ] && out="$cur"
+  for n in _openkizuna _meta _projet; do
+    case " $out " in
+      *" $n "*) : ;;
+      *) out="${out:+$out }$n" ;;
+    esac
+  done
+  printf '%s' "$out"
 }
 
 # ── Wizard (famille WP-0106 : ne rale pas, demande) ────────────────────────────
@@ -151,9 +165,8 @@ read_racines() { # → les chemins des racines, 1 par ligne
   done
 }
 
-list_chantiers() { # <nom>|<chemin> par chantier assisté (projet.md ou <meta>/fiche.md)
+list_chantiers() { # <nom>|<chemin> par chantier assisté (projet.md ou <dossier-kit>/fiche.md)
   local mf r d nom
-  mf="$(meta_folder)"
   while IFS= read -r r; do
     [ -d "$r" ] || continue
     for d in "$r"/*/; do
@@ -161,8 +174,12 @@ list_chantiers() { # <nom>|<chemin> par chantier assisté (projet.md ou <meta>/f
       d="${d%/}"
       nom="$(basename "$d")"
       case "$nom" in .*) continue ;; esac
-      if [ -f "$d/projet.md" ] || [ -f "$d/$mf/fiche.md" ]; then
+      if [ -f "$d/projet.md" ]; then
         printf '%s|%s\n' "$nom" "$d"
+      else
+        for mf in $(meta_names); do
+          [ -f "$d/$mf/fiche.md" ] && { printf '%s|%s\n' "$nom" "$d"; break; }
+        done
       fi
     done
   done < <(read_racines)
@@ -170,7 +187,6 @@ list_chantiers() { # <nom>|<chemin> par chantier assisté (projet.md ou <meta>/f
 
 list_candidats() { # <nom>|<chemin> par sous-dossier de racine SANS marqueur
   local mf r d nom
-  mf="$(meta_folder)"
   while IFS= read -r r; do
     [ -d "$r" ] || continue
     for d in "$r"/*/; do
@@ -179,7 +195,9 @@ list_candidats() { # <nom>|<chemin> par sous-dossier de racine SANS marqueur
       nom="$(basename "$d")"
       case "$nom" in .*) continue ;; esac
       [ -f "$d/projet.md" ] && continue
-      [ -f "$d/$mf/fiche.md" ] && continue
+      for mf in $(meta_names); do
+        [ -f "$d/$mf/fiche.md" ] && continue 2
+      done
       printf '%s|%s\n' "$nom" "$d"
     done
   done < <(read_racines)
@@ -201,8 +219,7 @@ panel_portefeuille() {
     echo "  (ce portefeuille utilise aussi l'openkizuna, par défaut sur PfM² : un espace de travail « portefeuille » distinct)"
     return
   fi
-  local mf r s i n nom chemin
-  mf="$(meta_folder)"
+  local r s i n nom chemin
   while true; do
     echo ""
     echo "  1. Voir les espaces de travail des racines (kizuna.sh scan)"
@@ -236,7 +253,7 @@ panel_portefeuille() {
           s="$(ask "Quels espaces de travail équiper ?" "aucun")"
           case "$s" in
             aucun|"") sel=""; break ;;
-            tous) sel="$(printf '%s\n' "$cands" | cut -d'|' -f3)"; break ;;
+            tous) sel="$(printf '%s\n' "$cands" | cut -d'|' -f2)"; break ;;
           esac
           # Chemin collé seul
           case "$s" in
@@ -249,7 +266,7 @@ panel_portefeuille() {
           ok=1; tmp=""
           for t in $s; do
             if printf '%s' "$t" | grep -qE '^[0-9]+$'; then
-              chemin="$(printf '%s\n' "$cands" | sed -n "${t}p" | cut -d'|' -f3)"
+              chemin="$(printf '%s\n' "$cands" | sed -n "${t}p" | cut -d'|' -f2)"
               if [ -n "$chemin" ]; then tmp="$tmp$chemin"$'\n'
               else ok=0; echo "   '$t' hors liste (1..$n)"; fi
             else

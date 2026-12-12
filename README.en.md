@@ -272,8 +272,7 @@ A project must not carry the tooling needed to manage it.
 A project created by the assistant therefore essentially contains:
 
 - `projet.md`;
-- the `01..05` phases;
-- `_meta/`;
+- the kit folder `_openkizuna/` (state + the `01..05` phases inside it);
 - its connection configuration;
 - a thin launcher;
 - a bootstrap.
@@ -338,7 +337,7 @@ tools/
 docs/
     ← getting started and installation
 
-_meta/
+_openkizuna/
     ← this repo managed as its own project
 ```
 
@@ -352,7 +351,7 @@ _meta/
 
 This bundle is also a real example of its own model.
 
-The `_meta/` folder contains the state of the repo when it is considered itself as an activity/project:
+The `_openkizuna/` folder contains the state of the repo when it is considered itself as an activity/project:
 
 - `fiche.md` — structuring properties of the repo;
 - `backlog/` — **1 file = 1 work package**;
@@ -451,7 +450,7 @@ The connectors progressively materialize the principle that **business objects e
 
 - **SuperProductivity**: 1 WP = 1 task, with tag `pm2` and `sp_id` in the frontmatter;
 - **OpenProject**: artefacts importable as documents, WPs as work packages; MCP read/write planned;
-- **GitHub Issues / GitLab Issues**: the Markdown WPs of `_meta/backlog/` can be turned into tickets.
+- **GitHub Issues / GitLab Issues**: the Markdown WPs of `_openkizuna/backlog/` can be turned into tickets.
 
 ### Planned connections
 

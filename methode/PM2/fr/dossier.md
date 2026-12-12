@@ -171,7 +171,7 @@ Checklists du kit : [`checklists/gate-RfP.md`](checklists/gate-RfP.md) · [`chec
 - **PM2-20.E** — Project Status Report EVM *(retiré officiellement en v3.1 → à créer seulement si on garde la v3.0.1 de référence)*
 - **PM2-23.MC.Log** — Risk Log (journal des risques)
 - **PM2-24.MC.Log** — Issue Log (journal des incidents)
-- **PM2-25.MC.Log** — Decision Log (journal des décisions) — le kit a déjà un `_meta/registry/decisions.md` (registre de décisions du méta-projet) : un template MD générique comblerait l'écart
+- **PM2-25.MC.Log** — Decision Log (journal des décisions) — le kit a déjà un `_openkizuna/registry/decisions.md` (registre de décisions du méta-projet) : un template MD générique comblerait l'écart
 - **PM2-26.MC.Log** — Change Log (journal des changements)
 - **PM2-28.MC.CHL** — Quality Review Checklist
 - **PM2-29.MC.CHL** — Deliverables Acceptance Checklist
@@ -179,7 +179,7 @@ Checklists du kit : [`checklists/gate-RfP.md`](checklists/gate-RfP.md) · [`chec
 - **PM2-31.MC.CHL** — Business Implementation Checklist
 - **PM2-32.MC.CHL** — Stakeholders Checklist
 
-À tracer en WPs dans `_meta/backlog/` (proposition, `[À confirmer]` par l'utilisateur) — priorité suggérée : les **4 logs (23-26)** (cœur du M&C officiel, quick start EC) puis les **5 checklists (28-32)** (complément direct des gates du kit).
+À tracer en WPs dans `_openkizuna/backlog/` (proposition, `[À confirmer]` par l'utilisateur) — priorité suggérée : les **4 logs (23-26)** (cœur du M&C officiel, quick start EC) puis les **5 checklists (28-32)** (complément direct des gates du kit).
 
 ## 5. Skills « humaines » nécessaires
 
@@ -196,7 +196,7 @@ Checklists du kit : [`checklists/gate-RfP.md`](checklists/gate-RfP.md) · [`chec
 
 | Outil | Usage PM2 | Licence | Lien | Note |
 |---|---|---|---|---|
-| **OpenProject** | GED/planification/réunions ; **implémente le standard PM²** (module natif « PM² and PMflex ») + guide PM² embarqué + **MCP Server officiel** | GPL-3.0 | [openproject.org/pm2](https://openproject.org/pm2/) | **Connecté au kit** (`op_id: "1234"` dans `_meta/fiche.md`) ; cible MCP v17.9 (`docs/guide.md` §5) |
+| **OpenProject** | GED/planification/réunions ; **implémente le standard PM²** (module natif « PM² and PMflex ») + guide PM² embarqué + **MCP Server officiel** | GPL-3.0 | [openproject.org/pm2](https://openproject.org/pm2/) | **Connecté au kit** (`op_id: "1234"` dans `_openkizuna/fiche.md`) ; cible MCP v17.9 (`docs/guide.md` §5) |
 | **SuperProductivity** | Gestion des tâches/WP de l'équipe (1 WP = 1 tâche) | GPL-3.0 | [superproductivity.app](https://superproductivity.app/) | **Connecté au kit** via `sp_project:` (export `backlog/` à prévoir) |
 | PMPeople | PMIS « projet économie » orienté PM² (documents + collaboration) | **Non libre** (freemium) | [pmpeople.org](https://pmpeople.org/) | Mentionné par PM² Alliance ; pas opensource — à ne pas confondre |
 | pm2.guide | Templates d'artefacts en ligne (logs, plans) | `[À confirmer]` | [pm2.guide](https://pm2.guide/change-log) | Provenance non officielle |
@@ -260,7 +260,7 @@ Checklists du kit : [`checklists/gate-RfP.md`](checklists/gate-RfP.md) · [`chec
 
 ## 10. Liens, redondances, contradictions avec les autres méthodes
 
-> Méthodes du kit : **PfM2** (portefeuille), **PgM2** (programmes, méthode M² maison), **ITIL4** (pratiques/ITIL, marque blanche), **GestionImpactHumain** (transverse), **Doc** (doc produit) + places réservées : Scrum, SAFe, PRINCE2, PMP, Lean, Lean6Sigma, PMFLEX. Base : audit de vocabulaire 27/11 (`_meta/registry/decisions.md`) + `docs/guide.md` §6 + web ci-dessus.
+> Méthodes du kit : **PfM2** (portefeuille), **PgM2** (programmes, méthode M² maison), **ITIL4** (pratiques/ITIL, marque blanche), **GestionImpactHumain** (transverse), **Doc** (doc produit) + places réservées : Scrum, SAFe, PRINCE2, PMP, Lean, Lean6Sigma, PMFLEX. Base : audit de vocabulaire 27/11 (`_openkizuna/registry/decisions.md`) + `docs/guide.md` §6 + web ci-dessus.
 
 - **PfM2 ↔ PM2 (projet ↔ portefeuille)** : PM² a **officiellement** une sœur portefeuille (**PM²-PfM Guide v1.5**, EN) — le dossier PfM2 du kit (`methode/PfM2/fr/`, squelette 29/11) doit s'aligner dessus ; **correction 29/11** : les phases 01..05 de PM² sont des **phases de projet**, PAS du portefeuille (le portefeuille a sa propre structure). Articulation attendue : un projet PM² **appartient** à un chantier PfM2 (appartenance = 1 owner + N identifiés, `WP-0066`).
 - **PgM2 ↔ PM2** : sœur officielle **PM²-PgM v1.0** (programmes) — le programme regroupe des projets PM² ; rôles PgO/PgBM/PgSC (nommage visible dans l'Overview 2025 PgM).

@@ -6,10 +6,10 @@
 #
 # Principe racines (WP-0005) : pas de « vault » monolithe. Le kit s'appuie sur les
 # RACINES de projets (1..N). Il ne demande JAMAIS de réorganiser des dossiers
-# existants : il les liste, tu valides, et il n'ajoute que manifeste + _meta/.
+# existants : il les liste, tu valides, et il n'ajoute que manifeste + _openkizuna/.
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REG_DIR="$ROOT/_meta/registry"
+REG_DIR="$ROOT/_openkizuna/registry"
 OLD_CONN="$REG_DIR/connexions.md"   # bloc wizard ANCIEN (migration WP-0017)
 os="$(uname -s)"
 
@@ -53,7 +53,7 @@ if [ -f "$OLD_CONN" ] && grep -q 'wizard:start' "$OLD_CONN"; then
   fi
   # 2) le registre ne garde que le registre de projet (le bloc wizard → config à la racine,
   #    régénérée plus bas dans cette même installation à partir des réponses)
-  printf '# _meta/registry/connexions.md — registres des connexions DU PROJET (ids sp_project / op_id / MCP)\n# La config machine (racines, connexions transversales) vit dans %s à la racine du kit (WP-0017).\n' "$(basename "$CONFIG")" > "$OLD_CONN"
+  printf '# _openkizuna/registry/connexions.md — registres des connexions DU PROJET (ids sp_project / op_id / MCP)\n# La config machine (racines, connexions transversales) vit dans %s à la racine du kit (WP-0017).\n' "$(basename "$CONFIG")" > "$OLD_CONN"
   echo " Migration : le bloc wizard de l'ancien registre est remplacé par la config à la racine du kit ($CONFIG)."
   echo "             Les réponses de ce setup le remplissent (les anciens choix sont ré-proposés)."
 fi
@@ -535,8 +535,8 @@ cfg_header="# $cfg_name — Config machine de l'espace openkizuna-projet (WP-001
 #
 # Les secrets (tokens) ne vivent PAS ici : ils vivent dans le fichier pointé par env_file.
 
-# Dossier de documentation du projet (défaut _meta)
-meta_folder = _meta
+# Dossier de documentation du projet (défaut _openkizuna — 12/12, WP-0112)
+meta_folder = _openkizuna
 # Fichier des secrets (tokens, etc.)
 env_file = .openkizuna-projet.env
 "
@@ -581,7 +581,7 @@ echo "   -- Gérer les projets (depuis le kit ou les racines) --"
 echo "   scan                 tes projets existants : 3 buckets (assistés / pourraient / sans signal) + phase"
 echo "   liste                les projets (nom + phase + gate)"
 echo "   statut <projet>      où en est un projet (phase + gate + avancement)"
-echo "   new <nom> [racine]   créer un projet (kit + _meta neuf)"
+echo "   new <nom> [racine]   créer un projet (kit + _openkizuna neuf)"
 echo "   add <dossier>        ajouter le kit à un projet existant (jamais d'écrasement)"
 echo "   -- Dans un projet (depuis le dossier du projet) --"
 echo "   statut               le statut du projet courant (sans argument)"

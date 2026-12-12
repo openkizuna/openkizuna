@@ -14,7 +14,7 @@ description: "Remplir / relire le PM2-27.MC Liste de contrôle de sortie de phas
 
 - **Phase** : 04 Suivi-Controle · **Gate** : RfP/RfE/RfC
 - **Dans le cycle** : PM2-19 · PM2-21 · PM2-22 · PM2-27 — c'est LE pilote des 3 gates
-- **Dans le projet** : `04 Suivi-Controle/PM2-27.MC-*.md` (1 projet = 1 folder ; les templates vivent dans le bundle).
+- **Dans le projet** : `_openkizuna/04 Suivi-Controle/PM2-27.MC-*.md` (1 projet = 1 folder ; les templates vivent dans le bundle).
   Absent du projet → le **créer depuis le template du bundle** (copie) ; présent → on
   **complète** (jamais d'écrasement).
 

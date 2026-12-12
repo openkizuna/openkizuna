@@ -4,7 +4,7 @@
 > (stdlib uniquement), zéro dépendance vers le reste du kit. Conçu pour **devenir un
 > plugin** si ça prend de l'ampleur (extraction = copier ce dossier + le skill).
 
-**Direction** : les WPs du chantier (`_meta/backlog/`, 1 fichier = 1 WP) → OpenProject
+**Direction** : les WPs du chantier (`_openkizuna/backlog/`, 1 fichier = 1 WP) → OpenProject
 (1 WP = 1 work package « Tâche »). **Jamais** de suppression côté OpenProject.
 Le frontmatter des WPs est le **miroir du ticket OP** (`op_id` + champs `op_*` — §3.2),
 tout le reste est sacré (règle du backlog).
@@ -16,8 +16,8 @@ tout le reste est sacré (règle du backlog).
 
 - Python 3 (stdlib seule — `urllib`, `ssl`, `re` ; rien à `pip install`).
 - Une instance OpenProject + un **API token** (OpenProject → Avatar → « Mes API Tokens »).
-- Le chantier : `_meta/backlog/WP-*.md` avec frontmatter (`wp_id`, `titre`, `statut`, …)
-  + `op_id` dans le frontmatter du projet (`projet.md`) ou de la fiche (`_meta/fiche.md`).
+- Le chantier : `_openkizuna/backlog/WP-*.md` avec frontmatter (`wp_id`, `titre`, `statut`, …)
+  + `op_id` dans le frontmatter du projet (`projet.md`) ou de la fiche (`_openkizuna/fiche.md`, legacy `_meta/fiche.md`).
 
 ## 2. Connexion manuelle (sans IA)
 
@@ -63,7 +63,7 @@ python tools/op_sync/op_sync.py verify
 ### 2.4 Déclarer le projet cible
 
 L'`op_id` (id numérique du projet OpenProject — visible dans l'URL du projet) doit
-être lisible : frontmatter de `projet.md` **ou** `_meta/fiche.md` :
+être lisible : frontmatter de `projet.md` **ou** `_openkizuna/fiche.md` (legacy `_meta/fiche.md`) :
 
 ```yaml
 op_id: "1234"
@@ -74,7 +74,7 @@ Sinon : le passer en argument `--project 1234` (utile pour un essai sans toucher
 ## 3. Utilisation
 
 Le script **monte depuis le dossier courant** pour trouver la racine du chantier
-(1ʳᵉ racine porteuse de `projet.md` / `_meta/` / `.openkizuna.config`) — il peut donc
+(1ʳᵉ racine porteuse de `projet.md` / `_openkizuna/` / `_meta/` / `.openkizuna.config`) — il peut donc
 s'exécuter n'importe où dans le chantier, ou sur un chantier précis via
 `--root <dossier>` (ou env `ASSISTANT_ROOT`). Depuis le bundle, le chantier sync =
 le kit lui-même.
@@ -214,7 +214,7 @@ avec `--conflit cloture`).
 | `réponse HTML` **intermittent** (ça passe, ça casse) | la passerelle APM **assèche** la session SSO en quelques requêtes (observé 01/12 : session morte après ~10 s, `Set-Cookie: MRHSequence=deleted`, page de logout **mise en cache** `Age: …`). Contournement : **faire la sync d'une traite** (1 `sync` complet, pas 5 requêtes espacées de quelques minutes) + cookie **copié dans la minute** de la capture |
 | **L'`audit` lit TOUTE l'instance** (1000 tickets d'organisations entières, sujets qui ne ressemblent pas au projet) | l'instance **ignore silencieusement le périmètre** — même sur l'endpoint scoped (observé live 02/12 sur `projet.example.org`, même en 1ʳᵉ position). Comportement de l'outil (commit `ce9530e` + suite 02/12) : 4 essais de lecture (scoped, scoped+legacy, **filter v3** `filters=[{"project": …}]`, global+legacy) jugés par un **verdict tri-state** (`ok` / `bad` = périmètre ignoré / `unknown` = champ `project_id` non exposé). **`unknown` est l'issue normale** : la doc officielle v3 garantit une liste **abrégée** — `project_id`/`identifier` n'existent qu'**en détail** (`GET /work_packages/<id>`). Sur une lecture **périmétrée par construction** (endpoint scoped / filter projet), `unknown` est **accepté avec avertissement** : le périmètre est porté par l'endpoint, pas par le champ — la sync reste protégée (reconnaissance par **clé/token** + **garde-fou anti-doublons**) ; sur la lecture globale sans périmètre, `unknown` reste un échec. Sur `bad`, **récupération côté client** des tickets qui portent bien le `project_id` du projet (`⚠ la liste n'est PAS périmétrée … récupération côté client de N tickets`) — jamais de liste « à moitié bonne » (le 2ᵉ bug de l'incident 3×72 : la lecture « vide » n'était pas vide, elle était **trop pleine**) · `total` déclaré > 1000 = signal de lecture « toute l'instance » (`⚠ total déclaré = …`) · pour voir ce que l'instance expose réellement : `OP_DEBUG=1 python tools/op_sync/op_sync.py audit` (sonde : 1 ligne par requête + clés du 1ᵉʳ ticket, sortie bornée) |
 | `projet N inaccessible` | l'`op_id` est mauvais, ou le token n'a pas les droits sur ce projet |
-| `aucun WP trouvé` | exécuter depuis la racine du chantier ; vérifier que `_meta/backlog/WP-*.md` existent |
+| `aucun WP trouvé` | exécuter depuis la racine du chantier ; vérifier que `_openkizuna/backlog/WP-*.md` existent |
 
 **Recopier un cookie SSO (passerelle BIG-IP)** : ouvrir l'instance dans le
 navigateur (connecté) → **F12 → Network** → rafraîchir → 1ʳᵉ requête vers
@@ -272,6 +272,6 @@ python tools/op_sync/op_sync.py sync
 L'isolation est volontaire : `tools/op_sync/` ne référence **rien** en dehors de lui
 (à part la lecture des fichiers de config du chantier — convention du kit). Pour en
 faire un plugin : copier le dossier + le skill `ap-op-sync`, adapter les 3 chemins de
-config (`.openkizuna.config` / `.openkizuna-projet.env` / `_meta/`) vers la config du
+config (`.openkizuna.config` / `.openkizuna-projet.env` / `_openkizuna/`) vers la config du
 plugin. La surface d'écriture unique est déjà bornée (`op_id` + `mis_a_jour` +
 `connexions.md`), ce qui rend le découpe propre.

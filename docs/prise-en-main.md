@@ -4,7 +4,7 @@
 > **Pile par défaut** : **opencode** (l'agent — « le marteau ») + **Obsidian** (le coffre). Les deux sont interchangeables (tout agent qui lit des Markdown / tout gestionnaire de notes qui lit des Markdown).
 
 ## 0. Le principe en une phrase
-**Un projet MINCE = sa data** (`projet.md`, les phases `01..05`, `_meta/`) **+ un pointeur vers le bundle** (l'outillage : templates, checklists, protocole, `AGENT-projet.md`) via `_meta/registry/connexions.md` ; l'agent lit la note de routage **dans le bundle** (pointée par le `opencode.json` du projet), voit **la phase courante**, et **interroge** pour remplir les artefacts du template PM² **un par un**, dans l'ordre des gates.
+**Un projet MINCE = sa data** (`projet.md` + le dossier kit `_openkizuna/` : l'état + les phases `01..05`) **+ un pointeur vers le bundle** (l'outillage : templates, checklists, protocole, `AGENT-projet.md`) via `_openkizuna/registry/connexions.md` ; l'agent lit la note de routage **dans le bundle** (pointée par le `opencode.json` du projet), voit **la phase courante**, et **interroge** pour remplir les artefacts du template PM² **un par un**, dans l'ordre des gates.
 
 **Les 3 modes d'utilisation** (chacun fonctionnel seul, dégradation résiliente — détail dans le [README](../README.fr.md)) : **fichier** (manipulation de la data — un simple drive suffit) → **exécution natif** (le lanceur mince du projet délègue au moteur du bundle — sans IA, sans internet) → **IA** (session opencode, synchrone ou asynchrone). On perd des capacités en descendant, **jamais les données** ; le `bootstrap` remonte l'échelle depuis une copie bare.
 
@@ -28,7 +28,7 @@
    # (macOS/Linux : ./kizuna.sh new Mon-Projet <racine>)
    # OU exister déjà : laisser le dossier tel quel, l'agent (via /ap-scan-projets) ajoutera l'assistant (mince) si tu le veux
    ```
-   Le moteur crée le **layout mince** : `projet.md` pré-rempli (nom + date) + `01..05/` + `_meta/` (fiche, backlog, **config de connexion**) + le lanceur mince + le bootstrap. L'outillage **reste dans le bundle**.
+   Le moteur crée le **layout mince** : `projet.md` pré-rempli (nom + date) + le dossier kit `_openkizuna/` (fiche, backlog, les phases `01..05`, **config de connexion**) + le lanceur mince + le bootstrap. L'outillage **reste dans le bundle**.
 2. **Compléter** `projet.md` : méthode (`PM2`), les 4 rôles (Sponsor, BM, CP, MOE — logins ou noms).
 3. **Vérifier le bundle + déployer le harness** (une fois, dans `<vault>/projects/Mon-Projet/`) :
    ```
@@ -53,13 +53,13 @@ Règles : **valider sauf si c'est évident** · sinon `[À confirmer]` + `source
 ## 5. Les connexions (optionnelles, par projet)
 | Connexion | Branchement | Quand |
 |---|---|---|
-| **Le bundle** *(obligatoire)* | `_meta/registry/connexions.md` (partagée, voyage : `assistant_git`, `assistant_ref`) + `connexions.local.md` (machine, gitignorée : `assistant_local`) | toujours — c'est le lien projet ↔ outillage ; le bootstrap le retablit sans IA |
+| **Le bundle** *(obligatoire)* | `_openkizuna/registry/connexions.md` (partagée, voyage : `assistant_git`, `assistant_ref`) + `connexions.local.md` (machine, gitignorée : `assistant_local`) | toujours — c'est le lien projet ↔ outillage ; le bootstrap le retablit sans IA |
 | **SuperProductivity** | 1 WP = 1 tâche (tag `pm2`, `sp_id`) | si tu pilotes les tâches dans Sprod |
 | **OpenProject** | artefacts → docs importés ; WBS → work packages | si le projet est visible en entreprise |
 | **OpenProject MCP** | lecture/écriture directe par l'IA | après release 17.9 (add-on Enterprise) |
 
 ## 6. Astuce Obsidian — le projet mince comme TEMPLATE de coffre
-Mets le **squelette d'un projet mince** (un `projet.md` vierge + `01..05/` + `_meta/`) dans le **dossier templates Obsidian** de ton coffre. Alors « nouveau projet » = bouton → dossier pré-structuré → `kizuna add <dossier>` (ou `sync`) pour y brancher l'assistant → ouvrir l'agent. (Le projet mince est volontairement **plat et portable** : aucun plugin requis, juste du Markdown + frontmatter — et le reste est dans le bundle.)
+Mets le **squelette d'un projet mince** (un `projet.md` vierge + le dossier kit `_openkizuna/`) dans le **dossier templates Obsidian** de ton coffre. Alors « nouveau projet » = bouton → dossier pré-structuré → `kizuna add <dossier>` (ou `sync`) pour y brancher l'assistant → ouvrir l'agent. (Le projet mince est volontairement **plat et portable** : aucun plugin requis, juste du Markdown + frontmatter — et le reste est dans le bundle.)
 
 ## 7. Ce que l'agent ne fait JAMAIS
 - sauter un gate (la checklist bloque)

@@ -14,7 +14,7 @@ description: "Remplir / relire le PM2-06.P Plan de travail (02 Planification, ga
 
 - **Phase** : 02 Planification · **Gate** : RfE
 - **Dans le cycle** : PM2-04 · PM2-05 · PM2-06 · PM2-07 · PM2-08 · PM2-09 · PM2-10
-- **Dans le projet** : `02 Planification/PM2-06.P-*.md` (1 projet = 1 folder ; les templates vivent dans le bundle).
+- **Dans le projet** : `_openkizuna/02 Planification/PM2-06.P-*.md` (1 projet = 1 folder ; les templates vivent dans le bundle).
   Absent du projet → le **créer depuis le template du bundle** (copie) ; présent → on
   **complète** (jamais d'écrasement).
 

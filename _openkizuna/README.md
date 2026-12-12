@@ -1,4 +1,4 @@
-# _meta/ — le développement du repo lui-même (inception)
+# _openkizuna/ — le développement du repo lui-même (inception)
 
 Ce repo est à la fois un **kit** (templates + protocole pour des projets) et **un projet** (sa propre construction). Ce dossier contient la documentation PM² **du repo vu comme projet** — d'où l'inception : le kit remplit lui-même sa propre documentation.
 
@@ -13,4 +13,4 @@ Ce repo est à la fois un **kit** (templates + protocole pour des projets) et **
 | `report/` | états périodiques du projet |
 | `registry/` | registres : rôles, connexions, décisions |
 
-> ⚠️ Ne pas confondre : les dossiers `01 Lancement/` … `05 Cloture/` à la racine sont des **templates** pour des projets clients. Ici, seuls l'**état** du projet et les **WPs de développement** sont tenus.
+> ⚠️ Ne pas confondre : le dossier `_openkizuna/` tient **un seul** espace par projet (WP-0112, 12/12) — l'**état** (fiche, backlog, registry) **et** les artefacts de phase `01..05` (la data des artefacts). La racine du projet = le contenu du projet. Le legacy `_meta/` (état seul, `01..05` à la racine) reste **lu** par le moteur (multi-noms) tant qu'un projet n'est pas migré.

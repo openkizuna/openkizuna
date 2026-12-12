@@ -14,7 +14,7 @@ description: "Remplir / relire le PM2-22.E Rapport d'état (scorecard) (04 Suivi
 
 - **Phase** : 04 Suivi-Controle · **Gate** : —
 - **Dans le cycle** : PM2-19 · PM2-21 · PM2-22 · PM2-27
-- **Dans le projet** : `04 Suivi-Controle/PM2-22.E-*.md` (1 projet = 1 folder ; les templates vivent dans le bundle).
+- **Dans le projet** : `_openkizuna/04 Suivi-Controle/PM2-22.E-*.md` (1 projet = 1 folder ; les templates vivent dans le bundle).
   Absent du projet → le **créer depuis le template du bundle** (copie) ; présent → on
   **complète** (jamais d'écrasement).
 

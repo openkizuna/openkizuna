@@ -14,7 +14,7 @@ description: "Remplir / relire le PM2-01.I Demande de lancement de projet (01 La
 
 - **Phase** : 01 Lancement · **Gate** : RfP
 - **Dans le cycle** : PM2-01 · PM2-02 · PM2-03
-- **Dans le projet** : `01 Lancement/PM2-01.I-*.md` (1 projet = 1 folder ; les templates vivent dans le bundle).
+- **Dans le projet** : `_openkizuna/01 Lancement/PM2-01.I-*.md` (1 projet = 1 folder ; les templates vivent dans le bundle).
   Absent du projet → le **créer depuis le template du bundle** (copie) ; présent → on
   **complète** (jamais d'écrasement).
 

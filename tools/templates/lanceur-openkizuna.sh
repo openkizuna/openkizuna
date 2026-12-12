@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # kizuna.sh — LANCEUR MINCE (WP-0025)
-# Le projet = la data (projet.md, 01..05, _meta). L'outillage = le bundle
+# Le projet = la data (projet.md + le dossier kit _openkizuna/ : l'état + les phases 01..05). L'outillage = le bundle
 # (le repo assistant, pointé par la config). Ce script ne fait rien lui-même :
 # il localise le bundle et délègue TOUTES les commandes au moteur du bundle.
-#   - config partagée :  _meta/registry/connexions.md       (assistant_git, assistant_ref, meta_folder)
-#   - config machine   :  _meta/registry/connexions.local.md (assistant_local — écrit par le bootstrap)
+#   - config partagée :  <dossier-kit>/registry/connexions.md       (assistant_git, assistant_ref, meta_folder)
+#   - config machine   :  <dossier-kit>/registry/connexions.local.md (assistant_local — écrit par le bootstrap)
 # Bundle introuvable → le bootstrap est lancé (pointer / chercher / installer).
 set -u
 proj="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -15,7 +15,12 @@ read_conf() { # read_conf <fichier> <clé> → valeur (ou vide)
   sed -nE "s/^[[:space:]]*$k[[:space:]]*:[[:space:]]*//p" "$f" | head -n1 | sed 's/[[:space:]]*$//'
 }
 
-mf="_meta"
+# Multi-noms (WP-0112, 12/12) : le 1er registry existant gagne (_openkizuna / _meta / _projet).
+mf=""
+for mn in _openkizuna _meta _projet; do
+  [ -f "$proj/$mn/registry/connexions.md" ] && { mf="$mn"; break; }
+done
+[ -z "$mf" ] && mf="_openkizuna"
 shared="$proj/$mf/registry/connexions.md"
 localf="$proj/$mf/registry/connexions.local.md"
 mfcfg="$(read_conf "$shared" "meta_folder")"

@@ -13,7 +13,7 @@ desktop.ini
 # Backlog de notes en vrac — la zone d'intake reste locale (décision 05/12 ;
 # le partage perso/public sera tranché — 2 remotes, pas une branche : dans un repo
 # public, toutes les branches sont publiques)
-_meta/backlog/notes en vrac/
+_openkizuna/backlog/notes en vrac/
 
 # Python
 __pycache__/
@@ -31,4 +31,4 @@ openkizuna.config.md
 assistant.config
 assistant.config.md
 .assistant-projet.env
-_meta/registry/connexions.md
+_openkizuna/registry/connexions.md
