@@ -2,7 +2,7 @@
 wp_id: WP-0112
 titre: "Le dossier du kit = _openkizuna + les phases 01..05 dedans (plus à la racine du projet)"
 type: livrable
-statut: en-cours
+statut: fait
 priorite: haute
 phase: Exécution
 roles: [cp]
@@ -10,7 +10,7 @@ sp_id: ""
 op_id: ""
 source: "session du 12/12/2026 — verbatim utilisateur (sur un projet créé avec new) : « _meta n'est pas _openkizuna comme demandé et surtout les dossiers de phase ne sont pas dans ce répertoire _meta ou openkizuna » ; tranché question : (1) 01..05 DANS _openkizuna/ (1 seul dossier kit par projet) · (2) le renommage _meta→_openkizuna s'applique à TOUS les projets existants"
 créé: 2026-12-12
-mis_a_jour: "2026-12-12 (exécuté A/B/C/D : moteur PS+bash multi-noms + kit `git mv` + migration 26 projets (commits `7fb498a` openkizuna-organisation · `615ed73` projet-personnel-3) + traces méta (decisions 12/12 · journal 034 · fiche v27bt) + tests sandbox verts parité PS/bash — reste : test `op_sync` sur un projet migré + commit du lot kit)"
+mis_a_jour: "2026-12-12 (FAIT : moteur PS+bash multi-noms + kit `git mv` + migration 26 projets (commits `7fb498a` openkizuna-organisation · `615ed73` projet-personnel-3) + traces méta (decisions 12/12 · journal 034 · fiche v27bt) + tests sandbox verts parité PS/bash + `op_sync` sur projet migré (105 WPs lus via `_openkizuna/`) + test_rebuild_sync variante `_openkizuna` — commit kit `f59ffef`)"
 ---
 
 # WP-0112 — Le dossier du kit = `_openkizuna` + les phases dedans
