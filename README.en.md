@@ -468,7 +468,7 @@ The long-term goal is however not to accumulate specific integrations.
 
 It is to establish a **simple enough exchange model that a new tool can become a producer, a consumer or a synchronizer of business objects.**
 
-📬 A connection idea? [Propose it in the dedicated issue](https://github.com/Moosh-be/openkizuna/issues/1), specifying the tool, the use case, the desired direction (import, export or bidirectional) and, if available, its API/SDK.
+📬 A connection idea? [Propose it in the dedicated issue](https://github.com/openkizuna/openkizuna/issues/1), specifying the tool, the use case, the desired direction (import, export or bidirectional) and, if available, its API/SDK.
 
 ---
 

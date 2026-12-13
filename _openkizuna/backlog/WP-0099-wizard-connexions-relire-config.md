@@ -23,7 +23,7 @@ mis_a_jour: "2026-12-07 (fait — run A vert sh+ps1, run B ps1 vert ; **validati
 
 | Constat | Preuve |
 |---|---|
-| La config n'est **pas perdue** | `.openkizuna.config` bloc wizard : `openproject = oui` · `openproject_url = https://projet.example.org` · `openproject_token_env = OP_API_TOKEN` · `superproductivity = oui` · `github_issue = oui` + `github_repo = Moosh-be/openkizuna` · `gitlab_issue = oui` + `gitlab_url = https://gitlab.example.org` |
+| La config n'est **pas perdue** | `.openkizuna.config` bloc wizard : `openproject = oui` · `openproject_url = https://projet.example.org` · `openproject_token_env = OP_API_TOKEN` · `superproductivity = oui` · `github_issue = oui` + `github_repo = openkizuna/openkizuna` · `gitlab_issue = oui` + `gitlab_url = https://gitlab.example.org` |
 | Asymétrie de lecture | `install.ps1` l. 136-142 : le parseur du bloc wizard n'extrait que `racines =` et `genere_le =` ; `install.sh` idem (l. 90-125) |
 | `3/3` repart de zéro | `install.ps1` l. 342 : `$opUrl = ""` + `Ask "   URL de l'instance…" "https://<instance>"` — le défaut affiché est le placeholder générique, pas `https://projet.example.org` ; si l'utilisateur valide sans retaper, **l'URL courante est écrasée par le placeholder** |
 | Même famille : l'étape 2/3 | le statut opencode est re-détecté (OK) mais un « non » à l'install npm d'opencode sur une machine déjà installée n'est pas proposé avec l'état courant (moins critique : détection réelle) |

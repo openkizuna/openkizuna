@@ -60,7 +60,7 @@ Retirer le mot **« PROJET »** du **nom du repo git** et du **répertoire** du 
 - [x] **Journaux** : 010 + 023 **traités** (11/12) ; 018 reste traité (historique 30/11,
       supplanté — dit dans 023)
 - [x] **Décision consignée** dans `decisions.md` (ligne 11/12)
-- [ ] **Repo git GitHub** (public : `Moosh-be/openkizuna`) + **fork de votre organisation** (gitlab :
+- [x] **Repo git GitHub** (public : `openkizuna/openkizuna` — transféré depuis `Moosh-be` le 13/12, redirect auto) + **fork de votre organisation** (gitlab :
       `openkizuna-organisation`, remote `upstream` = chemin local du dev → à recâbler)
 - [ ] **Répertoire local** du kit (la session tourne dedans → hors session + `session.move`)
 - [ ] **Fiches portefeuille** (`portefeuille-assistant/chantiers/` — 3 fiches) +

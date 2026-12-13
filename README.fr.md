@@ -470,7 +470,7 @@ L'objectif à terme n'est cependant pas d'accumuler des intégrations spécifiqu
 
 C'est d'établir un **modèle d'échange suffisamment simple pour qu'un nouvel outil puisse devenir un producteur, un consommateur ou un synchronisateur d'objets métier.**
 
-📬 Une idée de connexion ? [Propose-la dans l'issue dédiée](https://github.com/Moosh-be/openkizuna/issues/1) en précisant l'outil, le cas d'usage, la direction souhaitée (import, export ou bidirectionnel) et, si disponible, son API/SDK.
+📬 Une idée de connexion ? [Propose-la dans l'issue dédiée](https://github.com/openkizuna/openkizuna/issues/1) en précisant l'outil, le cas d'usage, la direction souhaitée (import, export ou bidirectionnel) et, si disponible, son API/SDK.
 
 ---
 
@@ -646,4 +646,4 @@ L'assistant se pilote à **3 niveaux**, **chacun fonctionnel seul** — on perd 
 - **CSV / Excel** : export du tableau d'avancement (section 3 de `projet.md`) pour un reporting managé
 - **API Obsidian Local REST** : requêtes directes sur le vault depuis l'agent
 
-> 📬 **Une idée de connexion ? Propose-la** : [issue de suggestions →](https://github.com/Moosh-be/openkizuna/issues/1) (outil, usage PM², direction import/export/bidirectionnel, li
+> 📬 **Une idée de connexion ? Propose-la** : [issue de suggestions →](https://github.com/openkizuna/openkizuna/issues/1) (outil, usage PM², direction import/export/bidirectionnel, li

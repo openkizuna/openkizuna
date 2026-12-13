@@ -227,7 +227,7 @@ binaire + token à prévoir). HA (Home Assistant) : jamais dans un espace projet
 - **CSV / Excel** : export du tableau d'avancement (section 3 de `projet.md`) pour un reporting managé
 - **API Obsidian Local REST** : requêtes directes sur le vault depuis l'agent
 
-> 📬 **Une idée de connexion ? Propose-la** : [issue de suggestions →](https://github.com/Moosh-be/openkizuna/issues/1)
+> 📬 **Une idée de connexion ? Propose-la** : [issue de suggestions →](https://github.com/openkizuna/openkizuna/issues/1)
 > (outil, usage PM², direction import/export/bidirectionnel, lien API/SDK).
 
 ## 6. Méthodes
