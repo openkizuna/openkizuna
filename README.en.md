@@ -322,14 +322,14 @@ AGENT-projet.md
 projet.md
     ← the project sheet template
 
-01..05/
-    ← the PM² phases
+methode/
+    ← the methods: generique/ (inter-method objects) lives in the core; the others are MODULES (1 method = 1 repo of the openkizuna org, declared in modules.json — see “Modules”)
 
-checklists/
-    ← the PM² gates and roles
+modules.json
+    ← the bundle's module list (1 entry = 1 repo: method-* / plugin-* / practice-* of the openkizuna org)
 
-referentiel-templates-PM2.md
-    ← the PM² templates mapping
+modules/
+    ← the fetched-modules cache (local state, gitignored)
 
 tools/
     ← the thin-project skeletons + tools
@@ -344,6 +344,22 @@ _openkizuna/
 > ⚠️ The AI routing note is deliberately named `AGENT-projet.md`, **never `AGENTS.md`**.
 >
 > In several agent ecosystems, `AGENTS.md` can be auto-loaded and capture a global context. Here, the protocol explicitly loads `AGENT-projet.md`.
+
+---
+
+## Modules (1 module = 1 repo)
+
+> ⭐ **The kit architecture**: the **core** (this repo: the engine, the protocol, `methode/generique/`, `tools/`, the cross-cutting skills) + **1 module = 1 repo** in the GitHub org `openkizuna`:
+>
+> - **`method-*`**: the methods (15: `method-pm2`, `method-pfm2`, `method-pmflex`, `method-pgm2`, `method-pmbok8`, `method-scrum`, `method-prince2`, `method-pmp`, `method-safe`, `method-lean`, `method-lean6sigma`, `method-itil4`, `method-gih` (CC BY-SA), `method-doc`, `method-prosci` (licensed slot))
+> - **`plugin-*`**: the connectors (coming — brick 2, e.g. the OpenProject sync)
+> - **`practice-*`**: the practices (coming — e.g. the notes-in-vrac, once extracted)
+>
+> Each module repo carries: the method content **at its root** (the `fr/` convention = `methode/<M>/<lang>/`), its **skills** (`skills/`, the `ap-pm2-*` etc.), its **`module.md`** (the descriptor: `nom`, `type`, `version`, `core_min`, `skills`, `licence`) and its **`LICENSE`** (MIT — Gih is CC BY-SA 4.0).
+>
+> **How it works**: the module list = `modules.json` (root, versioned). At startup (silently) or explicitly (`kizuna modules`), the engine fetches each module into the cache `modules/<repo>/` (gitignored) and **links** it into the bundle: `fr/` → `methode/<NOM>/` + `skills/` → `.opencode/skills/`. The link is **idempotent and non-overwriting** (a module never overwrites the core or another module).
+>
+> **Backward compatibility**: already-installed kits point at the bundle via their `assistant_ref` (a pinned version in `versions/`) — a module is only consumed by bundles that declare it.
 
 ---
 

@@ -582,7 +582,9 @@ install.ps1 / install.sh     ← wizard de setup (re-lançable à volonté) : co
 versions/                    ← les versions figées du bundle (assistant_ref: <version> → versions/<version>/)
 AGENT-projet.md              ← LA note de routage IA — le projet mince la pointe via son opencode.json
 projet.md                    ← template de la fiche projet (pré-rempli à la création : nom + date)
-methode/                     ← les MÉTHODES : methode/<M>/<lang>/ — PM2/fr : les phases 01..05 (ici : la data du projet méta ; dans un projet créé : vides, la data s'y écrit) + checklists (par gate RfP/RfE/RfC et par rôle) + referentiel des templates ; à venir : PfM2, PMFLEX, SAFe, Scrum, PRINCE2, PMP, Lean, Lean6Sigma
+methode/                     ← les MÉTHODES : methode/<M>/<lang>/ — `generique/` (objets interméthode, la couche du dessous) vit dans le core ; les méthodes (PM2, PfM2, PMFLEX, …) sont des **modules** : 1 méthode = 1 repo de l'org `openkizuna` (declares dans `modules.json`, liees au demarrage — voir § Modules)
+modules.json                 ← la LISTE des modules du bundle (1 entree = 1 repo : `method-*` / `plugin-*` / `practice-*` de l'org openkizuna) — versionne
+modules/                     ← la CACHE des modules fetches (etat local, gitignoree : `kizuna modules` / auto-liaison au demarrage)
 tools/                       ← templates/ (les gabarits des projets minces : lanceur, bootstrap, gitignore, fiche) + gen_templates.py
 docs/                        ← prise en main + installation (marteau / coffre) + guide (6 chapitres)
 _openkizuna/                 ← INCEPTION : le repo mené comme son propre projet PM² (fiche + backlog + journal + registry)
@@ -591,6 +593,21 @@ _openkizuna/                 ← INCEPTION : le repo mené comme son propre proj
 > **Versionnage** : pas de breaking change. Si un jour un changement cassant est inévitable, le bundle porte **toutes** les versions (`versions/<ref>/`, les anciennes = rétro-compat) et chaque projet migre **quand il le sent** (`assistant_ref: <version>` dans sa config partagée).
 > Préfixe `_` = le dossier kit du repo (l'état + les artefacts de phase), pas un dossier de phase PM².
 > ⚠️ **Règle de nom** : la note de routage IA s'appelle délibérément `AGENT-projet.md`, **jamais `AGENTS.md`** — dans les écosystèmes d'outils agent, un `AGENTS.md` est auto-chargé et capturerait tout ton contexte global. Le skill/protocole lit `AGENT-projet.md` explicitement.
+
+## Modules (1 module = 1 repo)
+> ⭐ **L'architecture du kit** : le **core** (ce repo : le moteur `kizuna.ps1`/`kizuna.sh`, le protocole, `methode/generique/`, `tools/`, les skills transverses) + **1 module = 1 repo** dans l'org GitHub `openkizuna` :
+>
+> - **`method-*`** : les méthodes (15 : `method-pm2`, `method-pfm2`, `method-pmflex`, `method-pgm2`, `method-pmbok8`, `method-scrum`, `method-prince2`, `method-pmp`, `method-safe`, `method-lean`, `method-lean6sigma`, `method-itil4`, `method-gih` (CC BY-SA), `method-doc`, `method-prosci` (slot sous licence))
+> - **`plugin-*`** : les connecteurs (à venir — la brique 2, ex. la sync OpenProject)
+> - **`practice-*`** : les pratiques (à venir — ex. les notes en vrac, quand elle sera extraite)
+>
+> Chaque repo module porte : le contenu de la méthode **à la racine** (convention `fr/` = `methode/<M>/<lang>/`), ses **skills** (`skills/`, les `ap-pm2-*` etc.), son **`module.md`** (le descripteur : `nom`, `type`, `version`, `core_min`, `skills`, `licence`) et sa **`LICENSE`** (MIT — Gih en CC BY-SA 4.0).
+>
+> **Comment ça marche** : la liste des modules = `modules.json` (à la racine, versionnée). Au démarrage (silencieux) ou explicitement (`kizuna modules`), le moteur fetch chaque module dans la cache `modules/<repo>/` (gitignorée) et le **lie** dans le bundle : `fr/` → `methode/<NOM>/` + `skills/` → `.opencode/skills/`. La liaison est **idempotente et sans écrasement** (un module ne surcharge jamais le core ni un autre module).
+>
+> **Créer ton module** : `gh repo template openkizuna/module-template` (à venir, WP-0113) ou un repo `method-<nom>` dans l'org `openkizuna` avec `module.md` + contenu + LICENSE → **1 ligne dans `modules.json`** (+ la ligne `.gitignore` du contenu lié) et c'est lié.
+>
+> **Rétro-compat** : les kits déjà installés pointent le bundle via leur `assistant_ref` (la version figée dans `versions/`) — un module n'est consommé que par les bundles qui le déclarent.
 
 ## La couche kit (`_openkizuna/`)
 > ⭐ **Ce bundle s'utilise lui-même** (inception). Dans `_openkizuna/` vous retrouvez **exactement ce qui se passe quand on utilise l'assistant sur un projet** : la fiche, le backlog (1 fichier = 1 WP), le journal des sessions, les registres — et les phases `01..05` (la data des artefacts) au même endroit. C'est le bundle qui remplit sa propre documentation — un exemple réel, pas une maquette.

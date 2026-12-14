@@ -4,13 +4,40 @@ Thumbs.db
 desktop.ini
 
 # Verrous de traitement des notes (règle 02/12 — état local, jamais versionné)
-*.md.lock
+*.lock
 
 # Obsidian (si le kit est utilisé tel quel dans un vault) — settings locaux de machine
 .obsidian/
 .trash/
 
-# Backlog de notes en vrac — la zone d'intake reste locale (décision 05/12 ;
+# Modules (WP-0113/0114/0115) : la CACHE des modules fetches (1 module = 1 repo de l'org
+# openkizuna) - etat local de machine, jamais versionne ; la LISTE des modules =
+# modules.json (versionne, a la racine du bundle).
+modules/
+
+# Les modules LIES par `kizuna modules` / l'auto-liaison au demarrage (copies de la cache :
+# methode/<NOM>/ + .opencode/skills/) - liste = modules.json : un module ajoute (modules.json)
+# ajoute sa ligne methode/<NOM>/ ici (+ son pattern de skills) au meme commit.
+methode/PM2/
+methode/PfM2/
+methode/PMFLEX/
+methode/PgM2/
+methode/PMBOK8/
+methode/Scrum/
+methode/PRINCE2/
+methode/PMP/
+methode/SAFe/
+methode/Lean/
+methode/Lean6Sigma/
+methode/ITIL4/
+methode/GestionImpactHumain/
+methode/Doc/
+methode/prosci/
+.opencode/skills/ap-pm2-*/
+.opencode/skills/ap-doc-*/
+.opencode/skills/ap-gestionimpacthumain-*/
+
+# Backlog de notes en vrac - la zone d'intake reste locale (décision 05/12 ;
 # le partage perso/public sera tranché — 2 remotes, pas une branche : dans un repo
 # public, toutes les branches sont publiques)
 _openkizuna/backlog/notes en vrac/

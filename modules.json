@@ -1,0 +1,17 @@
+[
+  { "repo": "method-pm2" },
+  { "repo": "method-pfm2" },
+  { "repo": "method-pmflex" },
+  { "repo": "method-pgm2" },
+  { "repo": "method-pmbok8" },
+  { "repo": "method-scrum" },
+  { "repo": "method-prince2" },
+  { "repo": "method-pmp" },
+  { "repo": "method-safe" },
+  { "repo": "method-lean" },
+  { "repo": "method-lean6sigma" },
+  { "repo": "method-itil4" },
+  { "repo": "method-gih" },
+  { "repo": "method-doc" },
+  { "repo": "method-prosci" }
+]

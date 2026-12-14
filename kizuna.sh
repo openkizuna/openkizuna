@@ -25,11 +25,113 @@
 #   commence <nom>     → l'agent : ouvre opencode dans le projet (handoff)
 #   menu              les actions à envisager AU VU DE L'ÉTAT (projet courant ou portefeuille) — WP-0039
 #   journal-watch       watcher du journal des échanges : ouvre l'éditeur de note à chaque création/modification (WP-0049)
+#   modules           les modules déclarés dans modules.json (fetch + merge des skills) - WP-0113/0114/0115
 #   ? / (aucun arg)    ce menu (toutes les commandes)
 #
 # La logique de scan/statut vit ICI (source unique) : les commandes opencode /ap-scan-projets /ap-statut-projet l'appellent.
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# ── Modules (WP-0113/0114/0115 v0) ──────────────────────────────────────────
+# 1 module = 1 repo ; le bundle les met en cache sous modules/<repo>/ et les merge :
+#   methode/<NOM>/ + .opencode/skills/. (voir Cmd-Modules de kizuna.ps1, parité bash.)
+# - modules.json (racine, versionné) = la liste. Entrée : "repo" + "org" (défaut openkizuna) + "ref" (défaut master).
+# - La cache (modules/, gitignorée) : le bundle public ne porte que la liste.
+# - Liaison idempotente : methode/<nom>/ + skills ; JAMAIS d'écrasement (jamais un contenu existant).
+# - Le nom = champ "nom" du module.md (ex. PM2) ; à défaut : le repo sans préfixe ni tirets.
+# - Pas de git -> avertissement ; pas de modules.json -> "aucun module".
+cmd_modules() {
+  local silent=${SILENT:-0}
+  local list="$ROOT/modules.json"
+  if [ ! -f "$list" ]; then
+    echo "  Aucun modules.json - aucun module déclaré (liste vide)."
+    return 0
+  fi
+  if ! command -v git >/dev/null 2>&1; then
+    echo "  git introuvable : impossible de fetcher les modules (à installer)."
+    return 0
+  fi
+  local cache="$ROOT/modules"
+  mkdir -p "$cache"
+  # Extraction des entrées "repo"/"org"/"ref" de modules.json (un objet par module).
+  # Lecture simple : chaque clé au format  "key": "value"  (pas de JSON complexe attendu).
+  local repos=() orgs=() refs=()
+  local line key val
+  while IFS= read -r line; do
+    key=""; val=""
+    if printf '%s' "$line" | grep -Eq '"repo"[[:space:]]*:'; then key="repo"; fi
+    if printf '%s' "$line" | grep -Eq '"org"[[:space:]]*:'; then key="org"; fi
+    if printf '%s' "$line" | grep -Eq '"ref"[[:space:]]*:'; then key="ref"; fi
+    case "$key" in
+      "") continue ;;
+      *) val="$(printf '%s' "$line" | sed -n 's/.*:[[:space:]]*"\([^"]*\)".*/\1/p')" ;;
+    esac
+    if [ "$key" = "repo" ] && [ -n "$val" ]; then
+      repos+=("$val"); orgs+=(""); refs+=("")
+    elif [ "$key" = "org" ] && [ -n "$val" ] && [ ${#repos[@]} -gt 0 ]; then
+      orgs[$((${#repos[@]}-1))]="$val"
+    elif [ "$key" = "ref" ] && [ -n "$val" ] && [ ${#repos[@]} -gt 0 ]; then
+      refs[$((${#repos[@]}-1))]="$val"
+    fi
+  done < "$list"
+
+  if [ ${#repos[@]} -eq 0 ]; then
+    echo "  modules.json : liste vide (aucun module)."
+    return 0
+  fi
+
+  local i repo org ref dir nom md dst src_dir e2 t sk_src sk_dst s linked
+  local okN=0 skipN=0
+  for i in "${!repos[@]}"; do
+    linked=0
+    repo="${repos[$i]}"; org="${orgs[$i]}"; ref="${refs[$i]}"
+    [ -z "$org" ] && org="openkizuna"
+    [ -z "$ref" ] && ref="master"
+    dir="$cache/$repo"
+    if [ ! -d "$dir" ]; then
+      echo "  [..] fetch ${org}/${repo} (${ref})"
+      if ! git clone -q --depth 1 --branch "$ref" "https://github.com/${org}/${repo}.git" "$dir" 2>/dev/null; then
+        echo "  [!] $repo : clone échoué (offline ? repo absent ?) - module passé."
+        continue
+      fi
+    fi
+    # nom du module = "nom" du module.md ; sinon le repo sans préfixe/tirets
+    nom=""
+    md="$dir/module.md"
+    if [ -f "$md" ]; then
+      nom="$(awk '{sub(/\r$/,"")} /^---$/{c++;next} c==1{if(/^nom:/){sub(/^nom:[[:space:]]*/,""); gsub(/^["'"'"']|["'"'"']$/,""); print; exit}}' "$md")"
+    fi
+    if [ -z "$nom" ]; then
+      nom="$(printf '%s' "$repo" | sed -E 's/^(method|plugin|practice)-//; s/-//g')"
+    fi
+    # liaison methode/<NOM>/fr -> methode/<NOM>/ (idempotent, jamais d'écrasement)
+    src_dir="$dir/fr"
+    if [ -d "$src_dir" ]; then
+      dst="$ROOT/methode/$nom/fr"
+      [ -d "$dst" ] || { mkdir -p "$dst"; okN=$((okN+1)); linked=1; }
+      for e2 in "$src_dir"/*; do
+        [ -e "$e2" ] || continue
+        t="$dst/$(basename "$e2")"
+        if [ -e "$t" ]; then skipN=$((skipN+1)); continue; fi
+        cp -R "$e2" "$t" && { okN=$((okN+1)); linked=1; }
+      done
+    fi
+    # liaison skills/ -> .opencode/skills/
+    sk_src="$dir/skills"
+    if [ -d "$sk_src" ]; then
+      sk_dst="$ROOT/.opencode/skills"
+      mkdir -p "$sk_dst"
+      for s in "$sk_src"/*/; do
+        [ -d "$s" ] || continue
+        t="$sk_dst/$(basename "$s")"
+        if [ -e "$t" ]; then skipN=$((skipN+1)); continue; fi
+        cp -R "$s" "$t" && { okN=$((okN+1)); linked=1; }
+      done
+    fi
+    if [ "$silent" = "0" ] || [ "$linked" = "1" ]; then echo "  [OK] $repo -> methode/$nom (module)"; fi
+  done
+  if [ "$silent" = "0" ] || [ "$okN" -gt 0 ]; then   echo "  Modules : ${okN} élément(s) lié(s), ${skipN} déjà présent(s) (non écrasés)."; fi
+}
 
 # conf_path <p> : chemin au format lisible par les 2 moteurs (Windows : C:/... ; POSIX : tel quel).
 # Sur Git Bash, pwd retourne /c/... ou /tmp/... (MSYS) ; cygpath -w donne C:\... -> normalisé en /.
@@ -1541,6 +1643,7 @@ show_menu() {
   statut               le statut du projet courant (sans argument)
   sync [--force-harness]  vérifier le bundle (version) + le harness opencode (remplace update - WP-0025)
   bootstrap          (ré)installer le bundle sur cette machine : pointer / chercher / installer + harness
+  modules            les modules déclarés dans modules.json (fetch + merge des skills) — WP-0113/0114/0115
   remark <texte>       journal des remarques au vol (remontée au projet assistant)
   commence <nom>       → L'AGENT : ouvre opencode dans le projet (conduite, mode B/C)
    menu                 les actions à envisager AU VU DE L'ÉTAT (projet courant ou portefeuille) — WP-0039
@@ -1552,6 +1655,10 @@ show_menu() {
 
 EOF
 }
+
+# Auto-liaison des modules declares (silencieuse : fetch seulement des modules
+# manquants de la cache ; aucun affichage si tout est deja lie) - WP-0113.
+if [ -f "$ROOT/modules.json" ]; then SILENT=1 cmd_modules; fi
 
 # ── Dispatch ────────────────────────────────────────────────────────────────
 if [ $# -eq 0 ]; then show_menu; exit 0; fi
@@ -1572,6 +1679,7 @@ case "$c" in
   sync) cmd_sync "${2:-}" ;;
   update) echo "update est devenu sync (WP-0025 : projet mince - plus de copie locale à resynchroniser)"; cmd_sync "${2:-}" ;;
   bootstrap) shift; cmd_bootstrap "$@" ;;
+  modules) cmd_modules ;;
   remark)
     # Le texte = le reste des arguments joints (avant : seul le 1er mot etait lu).
     shift

@@ -2,7 +2,7 @@
 wp_id: WP-0113
 titre: "Architecture modules — l'org openkizuna = le core + 1 module = 1 repo (méthode / plugin / pratique) + module.md + lazy"
 type: livrable
-statut: a-faire
+statut: en cours
 priorite: haute
 phase: Planification
 roles: [cp]
@@ -10,7 +10,7 @@ sp_id: ""
 op_id: ""
 source: "session du 13/12/2026 — verbatim utilisateur : « j'ai créé une organisation … pour mettre en place la partie publique avec le core et un module par méthode, plugin, pratiques, … » + GO « reco partout » (5 points tranchés : core in-place · préfixes method-*/plugin-*/practice-* · lazy · 1 projet OP par module au 1ᵉʳ ticket · découpe par clone depuis snapshot)"
 créé: 2026-12-13
-mis_a_jour: 2026-12-13
+mis_a_jour: 2026-12-14
 ---
 
 # WP-0113 — L'architecture modules : le core + 1 module = 1 repo
@@ -69,6 +69,13 @@ les places réservées à la demande).
 - [ ] **Aucun module n'est supprimé du flux** : après découpe, le kit public
       s'installe et se teste **avec les 4 modules pointés** (sandbox : le bundle
       + `modules = [...]` résolu → `new` / `statut` verts).
+
+## Exécution (14/12)
+
+- **15 repos `method-*` créés + poussés** dans l'org `openkizuna` (depuis le snapshot du monolithe `72eb3c2` ; contenu à la racine + `skills/` + `module.md` + `LICENSE` + `README`) : pm2 · pfm2 · pmflex · pgm2 · pmbok8 (contenu local commité) · scrum · prince2 · pmp · safe · lean · lean6sigma · itil4 · gih (CC BY-SA) · doc · prosci (slot sous licence, notice conservée).
+- **Le core est élagué** : les 15 `methode/*` + les 40 skills `ap-pm2-*`/`ap-doc-*`/`ap-gestionimpacthumain-*` sortent ; le core garde `methode/generique/` + le moteur + `tools/` + les 3 skills transverses.
+- **Le loader v0 est livré** (`kizuna modules`, PS+bash) : fetch de la cache `modules/<repo>/` (gitignorée) + liaison idempotente **sans écrasement** (`fr/` → `methode/<NOM>/` + `skills/` → `.opencode/skills/`) + auto-liaison silencieuse au démarrage. Testé : 15/15 liés, `statut`/`new` verts (sandbox).
+- **Reste** : `module-template/` (GitHub template) · README de l'org · `docs/guide.md` §6 + `docs/install.md` · le critère « 1 projet OP par module au 1ᵉʳ ticket » (aucun ticket module créé pour l'instant) · les futurs `plugin-*`/`practice-*` (à la demande).
 
 ## Notes
 

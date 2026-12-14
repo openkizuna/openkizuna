@@ -2,7 +2,7 @@
 wp_id: WP-0114
 titre: "Module.md — le descripteur de module (format + exemples method/plugin/practice)"
 type: livrable
-statut: a-faire
+statut: en cours
 priorite: haute
 phase: Planification
 roles: [cp]
@@ -10,7 +10,7 @@ sp_id: ""
 op_id: ""
 source: "session du 13/12/2026 — découle du WP-0113 (tracé même session, GO « reco partout ») : le descripteur est la pièce contractuelle de l'architecture modules"
 créé: 2026-12-13
-mis_a_jour: 2026-12-13
+mis_a_jour: 2026-12-14
 ---
 
 # WP-0114 — `module.md`, le descripteur de module
@@ -41,6 +41,11 @@ de modules (WP-0115) lit, et ce que l'humain lit avant d'installer.
       ne distingue pas forge/local, seulement le chemin/URL).
 - [ ] **Tests** : le registre (WP-0115) valide un `module.md` (erreurs claires :
       champ manquant, `type` inconnu, `core_min` non satisfait) — sandbox.
+
+## Exécution (14/12)
+
+- **Le format est livré** : `nom` · `type` · `version` · `core_min` · `config_keys` · `skills` · `licence` — porté par les **15 `module.md`** des repos `method-*` (1 par type existant : method ; plugin/practice à la demande).
+- **Reste** : le 1ᵉʳ exemple `plugin-*` (quand WP-0111 migre un connecteur) · le 1ᵉʳ `practice-*` (quand une pratique est extraite) · la validation machine par le registre (WP-0115).
 
 ## Notes
 

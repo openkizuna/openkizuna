@@ -2,7 +2,7 @@
 wp_id: WP-0115
 titre: "Registre de modules (core) — modules = <liste> : résolution, discovery des méthodes, merge des skills (pré-requis fonctionnel du découpe WP-0113)"
 type: livrable
-statut: a-faire
+statut: en cours
 priorite: haute
 phase: Planification
 roles: [cp]
@@ -10,7 +10,7 @@ sp_id: ""
 op_id: ""
 source: "session du 13/12/2026 — la « pièce manquante » identifiée dans l'analyse des mécanismes d'extension d'openkizuna (13/12) ; GO « reco partout » — le kit votre organisation (openkizuna-organisation repositionné 13/12 en « kit de configuration ») en est le 1er consommateur"
 créé: 2026-12-13
-mis_a_jour: 2026-12-13
+mis_a_jour: 2026-12-14
 ---
 
 # WP-0115 — Le registre de modules (feature core)

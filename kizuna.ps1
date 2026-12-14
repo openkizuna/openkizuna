@@ -20,6 +20,7 @@
 #   add <dossier>      ajoute l'assistant (mince) a un projet existant (jamais d'ecrasement)
 #   sync [--force-harness]  (depuis un projet) verifie le bundle (version) + le harness opencode (remplace update)
 #   bootstrap          (depuis un projet) (re)installe le bundle : pointer / chercher / installer + harness
+#   modules          les modules declares dans modules.json (fetch + merge des skills) - WP-0113/0114/0115
 #   remark <texte>     (depuis un projet) journal des remarques au vol (remontee au projet assistant)
 #   commence <nom>     -> l'agent : ouvre opencode dans le projet (handoff)
 #   menu              les actions a envisager AU VU DE L'ETAT (projet courant ou portefeuille) - WP-0039
@@ -1418,6 +1419,113 @@ function Show-Menu {
   Write-Host ""
 }
 
+# Modules (WP-0113/0114/0115 v0) : 1 module = 1 repo ; le bundle les met en cache
+# sous modules/<repo>/ et les merge : methode/<NOM>/ + .opencode/skills/.
+# - modules.json (racine du bundle, versionne) = la liste des modules.
+# - Chaque entree : "repo" (nom du repo dans l'org openkizuna) + "org" (facultatif,
+#   defaut openkizuna) + "ref" (facultatif, defaut master). URL complete = https://github.com/<org>/<repo>.git
+# - La cache (modules/) est gitignoree : le bundle public ne porte que la liste.
+# - LIAISON (idempotent) : methode/<nom module.md>/ + skills ; JAMAIS d'ecrasement
+#   d'un contenu existant (un module ne surcharge pas le core ni un autre module).
+# - Le nom = le champ "nom" du module.md du module (ex. PM2) ; a defaut : le repo
+#   sans le prefixe method-/plugin-/practice- ni tirets.
+# - Pas de git -> rien n'est casse (message d'avertissement) ; pas de modules.json -> "aucun module".
+function Cmd-Modules([switch]$Silent) {
+  $list = Join-Path $Root "modules.json"
+  if (-not (Test-Path $list)) {
+    Write-Host "  Aucun modules.json - aucun module declare (liste vide)."
+    return
+  }
+  # Parseur JSON minimal (le format du kit : des objets plats {"cle" : "valeur"}).
+  # Gere l'entree sur 1 ligne ({ "repo" : "x" }) comme multi-lignes.
+  $raw = [System.IO.File]::ReadAllText($list, [System.Text.Encoding]::UTF8)
+  $entries = @()
+  $inEntry = $false; $cur = @{}
+  foreach ($line in ($raw -split "`r?`n")) {
+    $t = $line.Trim()
+    if ($t.StartsWith('{')) { $inEntry = $true; $cur = @{} }
+    if ($inEntry -and ($t -match '"(?<k>\w+)"\s*:\s*"(?<v>[^"]*)"')) {
+      $cur[$Matches["k"]] = $Matches["v"]
+    }
+    $tc = $t.TrimEnd(',')
+    if ($tc.EndsWith('}')) {
+      if ($inEntry) { $entries += $cur }
+      $inEntry = $false
+    }
+  }
+  if ($entries.Count -eq 0) {
+    Write-Host "  modules.json : liste vide (aucun module)."
+    return
+  }
+  $haveGit = [bool](Get-Command git -ErrorAction SilentlyContinue)
+  if (-not $haveGit) {
+    Write-Host "  git introuvable : impossible de fetcher les modules (a installer)."
+    return
+  }
+  $cache = Join-Path $Root "modules"
+  New-Item -ItemType Directory -Force -Path $cache | Out-Null
+  $okN = 0; $skipN = 0
+  foreach ($e in $entries) {
+    $repo = $e["repo"]; if (-not $repo) { continue }
+    $linked = 0
+    $org = $e["org"]; if (-not $org) { $org = "openkizuna" }
+    $ref = $e["ref"]; if (-not $ref) { $ref = "master" }
+    $dir = Join-Path $cache $repo
+    if (-not (Test-Path $dir)) {
+      Write-Host "  [..] fetch ${org}/${repo} (${ref})"
+      & git clone -q --depth 1 --branch $ref "https://github.com/${org}/${repo}.git" $dir 2>$null
+      if ($LASTEXITCODE -ne 0) {
+        Write-Host "  [!] $repo : clone echoue (offline ? repo absent ?) - module passe."
+        continue
+      }
+    }
+    # le nom du module = "nom" du module.md ; sinon le repo sans prefixe/tirets
+    $nom = $null
+    $md = Join-Path $dir "module.md"
+    if (Test-Path $md) {
+      $fm = Read-Frontmatter $md
+      if ($fm.ContainsKey("nom") -and $fm["nom"] -ne "") { $nom = $fm["nom"] }
+    }
+    if (-not $nom) { $nom = (($repo -replace '^(method|plugin|practice)-', '') -replace '-', '') }
+    # liaison methode/<NOM>/ (idempotent, jamais d'ecrasement)
+    $dst = Join-Path $Root "methode/$nom/fr"
+    $srcDir = Join-Path $dir "fr"
+    if (Test-Path $srcDir) {
+      if (-not (Test-Path $dst)) {
+        New-Item -ItemType Directory -Force -Path $dst | Out-Null
+        $okN++; $linked = 1
+      }
+      foreach ($e2 in (Get-ChildItem $srcDir -ErrorAction SilentlyContinue)) {
+        $t2 = Join-Path $dst $e2.Name
+        if (Test-Path $t2) { $skipN++; continue }
+        Copy-Item $e2.FullName $t2 -Recurse -Force
+        $okN++; $linked = 1
+      }
+    }
+    # liaison skills/ -> .opencode/skills/
+    $skSrc = Join-Path $dir "skills"
+    if (Test-Path $skSrc) {
+      $skDst = Join-Path $Root ".opencode/skills"
+      New-Item -ItemType Directory -Force -Path $skDst | Out-Null
+      foreach ($s in (Get-ChildItem $skSrc -Directory -ErrorAction SilentlyContinue)) {
+        $t2 = Join-Path $skDst $s.Name
+        if (Test-Path $t2) { $skipN++; continue }
+        Copy-Item $s.FullName $t2 -Recurse -Force
+        $okN++; $linked = 1
+      }
+    }
+    if (-not $Silent -or $linked -gt 0) { Write-Host "  [OK] $repo -> methode/$nom (module)" }
+  }
+  if (-not $Silent -or $okN -gt 0) { Write-Host "  Modules : ${okN} element(s) lie(s), ${skipN} deja present(s) (non ecrases)." }
+}
+
+# Auto-liaison des modules declares (silencieuse : fetch seulement des modules
+# manquants de la cache ; aucun affichage si tout est deja lie) - WP-0113.
+if (Test-Path (Join-Path $Root "modules.json")) {
+  try { Cmd-Modules -Silent }
+  catch { Write-Host "  [!] modules : liaison automatique en echec (" + $_.Exception.Message + ")" }
+}
+
 # -- Dispatch ------------------------------------------------------------------
 if ($args.Count -eq 0) { Show-Menu; return }
 $c = $args[0] -replace '^[/-]', ''
@@ -1444,6 +1552,7 @@ switch -regex ($c) {
   '^sync$' { if ($args.Count -ge 2 -and $args[1] -eq "--force-harness") { Cmd-Sync $true } else { Cmd-Sync $false } }
   '^update$' { Write-Host "update est devenu sync (WP-0025 : projet mince - plus de copie locale a resynchroniser)"; if ($args.Count -ge 2 -and $args[1] -eq "--force-harness") { Cmd-Sync $true } else { Cmd-Sync $false } }
   '^bootstrap$' { $ex = @(); if ($args.Count -ge 2) { $ex = @($args[1..($args.Count - 1)]) }; Cmd-Bootstrap $ex }
+  '^modules$' { Cmd-Modules }
   '^remark$' {
     # Le texte = le reste des arguments joints (avant : seul le 1er mot etait lu).
     $rmg = ""
