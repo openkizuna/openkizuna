@@ -2,7 +2,7 @@
 wp_id: WP-0096
 titre: "Connecteur SuperProductivity — tools/sp_sync (d'après le contrat de WP-0077) : le 2ᵉ cas réel, déclencheur de l'extraction de la bibliothèque par diff"
 type: livrable
-statut: a-faire
+statut: deplace
 priorite: haute
 phase: Planification
 roles: [cp]
@@ -10,10 +10,12 @@ sp_id: ""
 op_id: ""
 source: "session du 06/12/2026 — verbatim utilisateur : « track plugin superproductivity — l'idée c'est de pouvoir lier les md du backlog local avec SuperProductivity ; ces fichiers deviennent des fichiers de travail et d'échange ; tous les tickets existent ici en md, et selon les usages certains (par défaut tous) sont synchronisés avec les outils des participants : OpenProject, Jira, Planner, SuperProductivity, Github issues, Gitlab issues, … ; ici on ne s'occupe que de SuperProductivity » — cadré après la décision architecture 06/12 (WP-0077 parent du track)"
 créé: 2026-12-06
-mis_a_jour: "2026-12-11 — **amendé (brique 2, WP-0111, GO 11/12)** : **`sp_sync` naît directement dans son propre repo sur la forge** — plus de `tools/sp_sync/` dans le bundle (le bundle ne garde zéro connecteur : contrat + dispatcher + slots seulement) ; l'exécution suit la **migration d'`op_sync`** (WP-0111) qui établit le pattern ; **2026-12-06 — tracé (après la décision architecture 06/12 ; le 0095 a été pris en parallèle par la session OpenProject — même incident que 0076→0080)"
+mis_a_jour: "2026-12-14 — **DÉPLACÉ dans le repo `openkizuna/plugin-superproductivity`** (1ʳᵉ décision 14/12 : « déplacer tous les tickets dans le projet dans le repo dédié ») — le track y est **découpé en WP-0001/0002/0003** (contrat SP · sp_sync v0.1 + sandbox · passage live) ; ce fichier reste **tel quel = fait historique** (pas de retouche du passé). — 2026-12-11 — **amendé (brique 2, WP-0111, GO 11/12)** : **`sp_sync` naît directement dans son propre repo sur la forge** — plus de `tools/sp_sync/` dans le bundle (le bundle ne garde zéro connecteur : contrat + dispatcher + slots seulement) ; l'exécution suit la **migration d'`op_sync`** (WP-0111) qui établit le pattern ; **2026-12-06 — tracé (après la décision architecture 06/12 ; le 0095 a été pris en parallèle par la session OpenProject — même incident que 0076→0080)"
 ---
 
 # WP-0096 — Connecteur SuperProductivity (le 2ᵉ cas réel)
+
+> **⚠️ DÉPLACÉ le 14/12** — le track vit dans le repo **`openkizuna/plugin-superproductivity`** (découpe **WP-0001/0002/0003** : contrat SP · `sp_sync` v0.1 + sandbox · passage live). Ce fichier est **conservé tel quel** comme fait historique — plus de mise à jour ici.
 
 ## Objectif
 

@@ -352,7 +352,7 @@ _openkizuna/
 > ⭐ **The kit architecture**: the **core** (this repo: the engine, the protocol, `methode/generique/`, `tools/`, the cross-cutting skills) + **1 module = 1 repo** in the GitHub org `openkizuna`:
 >
 > - **`method-*`**: the methods (15: `method-pm2`, `method-pfm2`, `method-pmflex`, `method-pgm2`, `method-pmbok8`, `method-scrum`, `method-prince2`, `method-pmp`, `method-safe`, `method-lean`, `method-lean6sigma`, `method-itil4`, `method-gih` (CC BY-SA), `method-doc`, `method-prosci` (licensed slot))
-> - **`plugin-*`**: the connectors (coming — brick 2, e.g. the OpenProject sync)
+> - **`plugin-*`**: the connectors — **first delivery: `plugin-superproductivity`** (the SuperProductivity connector `sp_sync` — core WP-0096 moved into the module); coming: OpenProject (migration of `tools/op_sync/`, WP-0111)
 > - **`practice-*`**: the practices (coming — e.g. the notes-in-vrac, once extracted)
 >
 > Each module repo carries: the method content **at its root** (the `fr/` convention = `methode/<M>/<lang>/`), its **skills** (`skills/`, the `ap-pm2-*` etc.), its **`module.md`** (the descriptor: `nom`, `type`, `version`, `core_min`, `skills`, `licence`) and its **`LICENSE`** (MIT — Gih is CC BY-SA 4.0).

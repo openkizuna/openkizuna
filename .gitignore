@@ -36,6 +36,7 @@ methode/prosci/
 .opencode/skills/ap-pm2-*/
 .opencode/skills/ap-doc-*/
 .opencode/skills/ap-gestionimpacthumain-*/
+.opencode/skills/ap-sp-sync/
 
 # Backlog de notes en vrac - la zone d'intake reste locale (décision 05/12 ;
 # le partage perso/public sera tranché — 2 remotes, pas une branche : dans un repo
