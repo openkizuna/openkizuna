@@ -1,20 +1,25 @@
 #!/usr/bin/env bash
-# bootstrap.sh - BOOTSTRAP (WP-0025) - NATIF (sans IA, sans dépendance)
-# Cet espace projet fonctionne avec l'"assistant de gestion de projet" (PM2).
-# Si l'assistant (le bundle = le repo assistant) n'est pas détecté sur cette machine,
-# ce script :
-#   - explique tout à l'utilisateur et demande confirmation AVANT chaque action,
-#   - propose : pointer <chemin> | chercher <dossier...> | installer (git clone de la config partagée),
-#   - puis propose la même opération pour le harness opencode (la couche IA).
-# L'emplacement de l'assistant est écrit dans <dossier-kit>/registry/connexions.local.md (machine, gitignoré).
-# Jamais d'écrasement : seules la ligne assistant_local de la config machine (et les fichiers
-# ABSENTS du harness) sont écrits.
+# bootstrap.sh - BOOTSTRAP v2 (WP-0025 / WP-0118, decisions 15/12 D4/D7/D8) - NATIF (sans IA, sans dépendance)
+# OpenKizuna, votre auxiliaire de gestion de votre activité - le bootstrap est le script de
+# survie d'un workspace mince : il tourne SANS le kit (bundle), il ne fait qu'établir le lien
+# (pointer / chercher / installer) et mettre la couche IA EN PLACE (pas la lancer).
+#
+# Contrat de boucle (D7, 15/12) : clear -> état -> menu -> choix -> explication -> action
+# -> résultat -> retour menu. Après CHAQUE action, l'écran est re-clairé et l'ÉTAT RE-
+# AFFICHÉ (le nouvel état), 1 écran à la fois (pagination, jamais de long défilement).
+# Pédagogie (D6) : chaque action s'ouvre sur son panneau d'explication avant la confirmation.
+# Le harness est un SLOT (D4) : l'affichage est une seule ligne "harness : opencode (...)"
+# (opencode = un harnais possible, pas le seul).
+#
+# L'emplacement du bundle est écrit dans <dossier-kit>/registry/connexions.local.md (machine,
+# gitignoré). Jamais d'écrasement : seule la ligne assistant_local de la config machine
+# (et les fichiers ABSENTS du harness) sont écrits.
 set -u
 proj="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # conf_path <p> : chemin au format lisible par les 2 moteurs (Windows : C:/... ; POSIX : tel quel).
 # Sur Git Bash, les chemins sont en MSYS (/c/..., /tmp/...) ; on les normalise en C:/...
-# pour que connexions.local.md / opencode.json soient lisés par le lanceur PS, le lanceur
+# pour que connexions.local.md / opencode.json soient lus par le lanceur PS, le lanceur
 # bash et opencode sur la même machine.
 conf_path() {
   case "$(uname -s)" in
@@ -43,10 +48,17 @@ set_conf_line() { # set_conf_line <fichier> <clé> <valeur>
   fi
 }
 
+# Clear défensif (certains terminals refusent le clear - bandeau sans clear en cas d'échec).
+clear_screen() {
+  clear 2>/dev/null || printf '\n'
+}
+
 # Annonce + confirmation (o/n). Retourne 0 si oui.
 confirm() { # confirm <texte>
   echo ""
-  echo "Action à effectuer : $1"
+  echo "Action à effectuer :"
+  printf '  %s\n' "$1"
+  echo ""
   printf '  procéder ? (o/n) '
   local a
   IFS= read -r a || a=""
@@ -70,10 +82,16 @@ if [ -n "$mfcfg" ]; then
   shared="$proj/$mfcfg/registry/connexions.md"
   localf="$proj/$mfcfg/registry/connexions.local.md"
 fi
-git_url="$(read_conf "$shared" assistant_git)"
-ref="$(read_conf "$shared" assistant_ref)"
-[ -z "$ref" ] && ref="latest"
-local_path="$(read_conf "$localf" assistant_local)"
+
+# Relit l'état depuis le disque à chaque passe de la boucle (l'action pointer
+# écrit assistant_local : sans re-lecture, l'état resterait ancien toute la session).
+read_state() {
+  git_url="$(read_conf "$shared" assistant_git)"
+  ref="$(read_conf "$shared" assistant_ref)"
+  [ -z "$ref" ] && ref="latest"
+  local_path="$(read_conf "$localf" assistant_local)"
+}
+read_state
 
 # Un bundle valide = un dossier avec kizuna.sh (ou .ps1) + le marqueur .openkizuna.version.
 bundle_valid() { # bundle_valid <chemin>
@@ -89,6 +107,7 @@ resolve_engine() { # resolve_engine → chemin du moteur (ou rien)
   printf '%s' "$b"
 }
 
+# L'état DÉTECTÉ (lecture seule) - D4 : le harness est UNE ligne (slot : opencode = une instance).
 show_state() {
   echo ""
   echo "État détecté (lecture seule) :"
@@ -97,38 +116,36 @@ show_state() {
   echo "      assistant_ref : $ref"
   if bundle_valid "$local_path"; then
     if [ -f "$local_path/.openkizuna.version" ]; then v="$(head -n1 "$local_path/.openkizuna.version" 2>/dev/null)"; else v="$(head -n1 "$local_path/.assistant.version" 2>/dev/null)"; fi
-    echo "  - assistant     : présent (version ${v:-?})"
+    echo "  - openkizuna    : présent (version ${v:-?})"
     echo "      assistant_local : $local_path"
   else
-    echo "  - assistant     : NON détecté"
+    echo "  - openkizuna    : NON détecté sur cette machine"
     if [ -n "$local_path" ]; then echo "      assistant_local : $local_path (invalide)"
     else echo "      assistant_local : (non défini)"; fi
   fi
-  if command -v opencode >/dev/null 2>&1; then echo "  - opencode      : présent"
-  else echo "  - opencode      : NON détecté"; fi
-  if [ -f "$proj/.opencode/agent/openkizuna-projet.md" ]; then echo "  - harness       : déployé (.opencode/)"
-  else echo "  - harness       : absent (.opencode/)"; fi
+  bin="présent"
+  command -v opencode >/dev/null 2>&1 || bin="ABSENT"
+  if [ -f "$proj/.opencode/agent/openkizuna-projet.md" ]; then dep="déployé dans le workspace"
+  else dep="absent dans le workspace"; fi
+  echo "  - harness       : opencode (binaire $bin) - $dep"
 }
 
 # --- Actions ─────────────────────────────────────────────────────────────────
 
-# 1) POINTER - l'utilisateur donne l'emplacement de l'assistant (validation, écriture config machine).
+# 1) POINTER - l'utilisateur donne l'emplacement du bundle (validation, écriture config machine).
 act_pointer() {
   local ch="${1:-}"
   if [ -z "$ch" ]; then echo "Usage : bootstrap.sh pointer <chemin>"; return; fi
   if [ ! -d "$ch" ]; then echo "Chemin inexistant : $ch"; return; fi
   if ! bundle_valid "$ch"; then
-    echo "Assistant non détecté dans : $ch"
+    echo "Bundle openkizuna non détecté dans : $ch"
     echo "  (le dossier doit contenir kizuna.sh ou kizuna.ps1 + le marqueur .openkizuna.version)"
     return
   fi
-  if confirm "Définir l'emplacement de l'assistant : $ch
+  if confirm "Définir l'emplacement d'openkizuna (le bundle) : $ch
   (écrit dans $localf - config machine, gitignorée)"; then
     set_conf_line "$localf" "assistant_local" "$(conf_path "$ch")"
     echo "Fait : assistant_local -> $ch"
-    propose_opencode
-  else
-    echo "Annulé."
   fi
 }
 
@@ -167,7 +184,7 @@ act_chercher() {
     printf '  %d) %s\n' "$i" "$root"
     i=$((i+1))
   done <<< "$found"
-  printf '  Numéro de l'emplacement de l'assistant : '
+  printf '  Emplacement à définir (numéro) : '
   local c
   IFS= read -r c || c=""
   if [[ "$c" =~ ^[0-9]+$ ]] && [ "$c" -ge 1 ] && [ "$c" -le "$n" ]; then
@@ -177,16 +194,16 @@ act_chercher() {
   fi
 }
 
-# 3) INSTALLER - git clone du repo assistant (assistant_git de la config partagée), puis le définit.
+# 3) INSTALLER - git clone du repo openkizuna (assistant_git de la config partagée), puis le définit.
 act_installer() {
   local d="${1:-}"
   if [ -z "$git_url" ]; then
     echo "Pas de assistant_git dans la config partagée : $shared"
-    echo "  -> utiliser pointer (si l'assistant est déjà sur cette machine) ou chercher (pour le trouver sur disque)."
+    echo "  -> utiliser pointer (si le bundle est déjà sur cette machine) ou chercher (pour le trouver sur disque)."
     return
   fi
   if ! command -v git >/dev/null 2>&1; then
-    echo "git est requis pour installer l'assistant (l'installer, ou utiliser pointer / chercher)."
+    echo "git est requis pour installer le bundle (l'installer, ou utiliser pointer / chercher)."
     return
   fi
   if [ -z "$d" ]; then
@@ -197,28 +214,25 @@ act_installer() {
   fi
   local mode="clone"
   [ -d "$d/.git" ] && mode="mise à jour (git pull du clone existant)"
-  if confirm "Installer l'assistant : git $mode
+  if confirm "Installer le bundle openkizuna : git $mode
   depuis : $git_url
   vers   : $d
-  puis le définir comme emplacement de l'assistant (assistant_local)"; then
+  puis le définir comme emplacement du bundle (assistant_local)"; then
     local rc=0
     if [ -d "$d/.git" ]; then git -C "$d" pull || rc=$?
     else git clone "$git_url" "$d" || rc=$?; fi
     if [ $rc -ne 0 ]; then echo "git a échoué - rien n'a été modifié dans la config."; return; fi
     if bundle_valid "$d"; then
       set_conf_line "$localf" "assistant_local" "$(conf_path "$d")"
-      echo "Fait : assistant installé -> $d"
-      propose_opencode
+      echo "Fait : bundle installé -> $d"
     else
-      echo "Le dossier $d ne ressemble pas à un assistant (kizuna.sh + .openkizuna.version manquants)."
+      echo "Le dossier $d ne ressemble pas à un bundle openkizuna (kizuna.sh + .openkizuna.version manquants)."
     fi
-  else
-    echo "Annulé."
   fi
 }
 
-# Déploie le harness opencode du projet depuis le bundle (zéro écrasement).
-# Un chemin ajouté par ligne (relatif au projet).
+# Déploie le harness opencode du workspace depuis le bundle (zéro écrasement).
+# Un chemin ajouté par ligne (relatif au workspace).
 deploy_harness() { # deploy_harness <bundle>
   local bundle="$1"
   local sub f rel dst mdir
@@ -261,18 +275,19 @@ deploy_harness() { # deploy_harness <bundle>
   return 0
 }
 
-# 4) OPENCODE - le harness (couche IA) : le binaire + le dépôt de .opencode/ + opencode.json.
-act_opencode() {
+# 4) HARNESS (opencode) - D4 : le slot de la couche IA. Le bootstrap la MET EN PLACE,
+# il ne la LANCE PAS (après : "opencode" dans le workspace).
+act_harness() {
   echo ""
-  echo "--- harness opencode (la couche IA) ---"
+  echo "--- harness : opencode (la couche IA) ---"
   # a) le binaire
   if ! command -v opencode >/dev/null 2>&1; then
-    echo "  opencode (binaire) : NON détecté."
+    echo "  opencode (binaire) : ABSENT."
     if command -v npm >/dev/null 2>&1; then
       if confirm "Installer opencode : npm install -g opencode-ai"; then
         npm install -g opencode-ai
         if command -v opencode >/dev/null 2>&1; then echo "  opencode installé."
-        else echo "  opencode toujours non détecté (PATH ?) - ré-exécuter cette étape après redémarrage du terminal."; fi
+        else echo "  opencode toujours absent (PATH ?) - ré-exécuter cette étape après redémarrage du terminal."; fi
       fi
     else
       echo "  npm non détecté non plus : installer opencode manuellement (https://opencode.ai), puis ré-exécuter cette étape."
@@ -280,11 +295,11 @@ act_opencode() {
   else
     echo "  opencode (binaire) : présent."
   fi
-  # b) l'assistant (bundle) doit être en place
+  # b) le bundle doit être en place
   local engine
   engine="$(resolve_engine || true)"
   if [ -z "$engine" ]; then
-    echo "  L'assistant n'est pas encore en place : pointer / chercher / installer d'abord."
+    echo "  Le bundle n'est pas encore en place : pointer / chercher / installer d'abord (actions 1-3)."
     return
   fi
   # c) le harness
@@ -296,85 +311,107 @@ act_opencode() {
   [ -f "$proj/.opencode/agent/openkizuna-projet.md" ] || echo "    + .opencode/agent/ + .opencode/command/  (copies du bundle)"
   [ -f "$proj/opencode.json" ] || echo "    + opencode.json  (instructions -> AGENT-projet.md du bundle + projet.md)"
   echo "    + .gitignore  (lignes machine, en append)"
-  if confirm "Déployer le harness opencode dans le projet"; then
+  if confirm "Déployer le harness opencode dans le workspace"; then
     local out
     out="$(deploy_harness "$engine")"
     if [ -n "$out" ]; then
       while IFS= read -r a; do [ -n "$a" ] && printf '    + %s\n' "$a"; done <<< "$out"
     fi
-    echo "  Harness déployé - la couche IA est en place (démarrer : opencode)."
-  else
-    echo "Annulé."
+    echo "  Harness déployé - la couche IA est EN PLACE (démarrer ensuite : opencode dans le workspace)."
   fi
 }
 
-# Après pointer/chercher/installer : proposer la même opération pour opencode.
-propose_opencode() {
-  echo ""
-  echo "L'assistant est en place. Déployer aussi le harness opencode (la couche IA) ?"
-  printf '  (o/n) '
-  local a
-  IFS= read -r a || a=""
-  case "$a" in
-    o|O|oui|Oui|yes|YES|y|Y) act_opencode ;;
-    *) echo "  Passé - à faire plus tard :  ./bootstrap.sh opencode" ;;
-  esac
+# --- Les panneaux d'explication (D6 : pédagogie avant l'action) ──────────────
+explain_pointer() {
+  echo "  1) pointer : indiquez l'emplacement du bundle openkizuna sur CETTE machine."
+  echo "     L'emplacement est écrit dans la config machine (gitignorée) du workspace."
+}
+explain_chercher() {
+  echo "  2) chercher : je cherche le marqueur .openkizuna.version dans les dossiers"
+  echo "     que vous indiquez (pas de scan de disque entier) et vous propose les candidats."
+}
+explain_installer() {
+  echo "  3) installer : git clone du repo déclaré dans la config partagée (assistant_git)"
+  echo "     à côté du workspace, puis définition de l'emplacement."
+}
+explain_harness() {
+  echo "  4) harness : met la couche IA (opencode) EN PLACE - binaire + .opencode/ + opencode.json."
+  echo "     Le bootstrap ne LA LANCE PAS : après, démarrer 'opencode' dans le workspace."
+  echo "     (opencode est un harnais possible, déclaré dans la config - le slot est 'harness'.)"
 }
 
-# --- Menu (défaut : sans argument) ───────────────────────────────────────────
-show_menu() {
-  cat <<'EOF'
-
-================================================
- bootstrap - l'assistant de gestion de projet (sans IA)
-================================================
- Cet espace projet fonctionne avec l'"assistant de gestion de projet".
- Pour utiliser ses fonctionnalités, il faut l'installer sur cette machine.
-
- Si c'est déjà fait : indiquez son emplacement (pointer)
- ou je peux le chercher sur votre disque (chercher).
- Sinon : l'installer (installer - git clone de la config partagée).
-EOF
+# --- L'écran (D7 : 1 écran = en-tête + état + actions) ───────────────────────
+show_screen() {
+  echo ""
+  echo "================================================"
+  echo " OpenKizuna, votre auxiliaire de gestion de votre activité"
+  echo " bootstrap - établit le lien avec le bundle (sans IA)"
+  echo "================================================"
+  echo " Si le bundle est déjà sur cette machine : pointer (1) ou chercher (2)."
+  echo " Sinon : installer (3) - git clone de la config partagée."
   show_state
-  cat <<'EOF'
+  echo ""
+  echo " Actions :"
+  echo "   1) pointer   - indiquer l'emplacement du bundle openkizuna"
+  echo "   2) chercher  - chercher le bundle sur le disque (dossiers à indiquer)"
+  echo "   3) installer - installer le bundle (git clone)"
+  echo "   4) harness   - le slot de la couche IA (opencode) : la mettre en place"
+  echo "   0) quitter   - quitter (rien n'est modifié)"
+}
 
- Actions :
-   1) pointer    - indiquer l'emplacement de l'assistant
-   2) chercher   - chercher l'assistant sur le disque (dossiers à indiquer)
-   3) installer  - installer l'assistant (git clone)
-   4) opencode   - le harness opencode (la couche IA)
-   0) quitter    - quitter (rien n'est modifié)
-EOF
+# --- Boucle (D7 : clear -> état -> menu -> choix -> explication -> action
+#     -> résultat -> retour ; après chaque action, l'état est RE-affiché) ──────
+run_menu() {
+  local ch p s ds
   while true; do
+    read_state       # l'état est relû depuis le disque à chaque écran (pointer a écrit assistant_local)
+    clear_screen
+    show_screen
     printf '  Votre choix (0-4) : '
-    local ch
-    IFS= read -r ch || break
+    IFS= read -r ch || ch="0"
     case "$ch" in
       1)
-        printf "  Emplacement de l'assistant ? "
-        local p
+        explain_pointer
+        printf "  Emplacement du bundle openkizuna ? "
         IFS= read -r p || p=""
         [ -n "$p" ] && act_pointer "$p"
         ;;
       2)
+        explain_chercher
         printf '  Dossiers à chercher ? (séparés par espaces) '
-        local s
         IFS= read -r s || s=""
         # shellcheck disable=SC2086
         [ -n "$s" ] && act_chercher $s
         ;;
-      3) act_installer "" ;;
-      4) act_opencode ;;
-      0) break ;;
-      *) : ;;
+      3)
+        explain_installer
+        act_installer ""
+        ;;
+      4)
+        explain_harness
+        act_harness
+        ;;
+      0)
+        echo "Au revoir."
+        break
+        ;;
+      *)
+        echo "  Choix inconnu : $ch (attendu : 0-4)"
+        ;;
     esac
+    # retour menu : pause, puis l'écran est re-clairé et l'ÉTAT RE-AFFICHÉ (nouvel état).
+    if [ "$ch" != "0" ]; then
+      echo ""
+      printf '  (revenir au menu : appuyer sur entrée) '
+      IFS= read -r _ || break
+    fi
   done
 }
 
 # --- Dispatch ────────────────────────────────────────────────────────────────
 c="${1:-}"
 case "$c" in
-  "") show_menu ;;
+  "") run_menu ;;
   pointer) act_pointer "${2:-}" ;;
   chercher) shift; act_chercher "$@" ;;
   installer)
@@ -387,8 +424,8 @@ case "$c" in
       esac
     done
     act_installer "$d" ;;
-  opencode) act_opencode ;;
-  menu) show_menu ;;
-  "\?") show_menu ;;
-  *) echo "Action inconnue : $c"; show_menu ;;
+  harness|opencode) act_harness ;;   # "opencode" = alias de compat (pattern 11/12)
+  menu) run_menu ;;
+  "\?") run_menu ;;
+  *) echo "Action inconnue : $c (actions : pointer / chercher / installer / harness / menu)"; run_menu ;;
 esac

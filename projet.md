@@ -49,7 +49,7 @@ Le projet est déclaré **« double »** au portefeuille : **2 portées = 2 proj
 | Chef de projet / Gestionnaire | le porteur | ☑ (cumul — contrainte protectrice 09/11) |
 | MOE / Fournisseur | le porteur | ☑ (cumul — déclaré 30/11, verbatim « fournisseur ») |
 
-- **Cumul de 4 casquettes** sur la **Portée 1 (github/perso)** : sponsor / BM / CP / MOE-Fournisseur = **le porteur** (déclaration 30/11, verbatim : « pour ce qui est dans github/perso je cumule les casquettes pm/bm/sponsor/fournisseur »). La **contrainte protectrice** s'applique (casquette déclarée à chaque décision) — direction : **séparer les personnes physiques au plus vite**. **Portée 2 (votre organisation)** : casquettes à définir (journal 020). **Challengers** (06/11) : rôle exact `[À confirmer]` (PM2-02 §6 · PM2-03 §3). (source : `fiche.md` §2 + décisions 06/11, 09/11 + déclaration 30/11)
+- **Cumul de 4 casquettes** sur la **Portée 1 (github/perso)** : sponsor / BM / CP / MOE-Fournisseur = **le porteur** (déclaration 30/11, verbatim : « pour ce qui est dans github/perso je cumule les casquettes pm/bm/sponsor/fournisseur »). La **contrainte protectrice** s'applique (casquette déclarée à chaque décision) — direction : **séparer les personnes physiques au plus vite**. **Portée 2 (votre organisation)** : casquettes à définir (journal 020). **Challengers** (06/11, **clarifiés 14/12** — sponsor) : **pas un rôle, une personnalité dans l'écosystème humain du projet** — celles sur lesquelles le porteur compte pour un **feedback constructif** sur la solution (regard externe — contrepartie du cumul des 4 casquettes) ; exigence : **constructif** — « pas donneurs de leçons, pas critique et rebelle ». (PM2-02 §6 · PM2-03 §3) (source : `fiche.md` §2 + décisions 06/11, 09/11 + déclaration 30/11)
 
 **Recommandés** : CM · SPO · QAM → à identifier (`_openkizuna/registry/roles.md` à la 1re confirmation — WP-0034)
 
@@ -74,8 +74,8 @@ Le projet est déclaré **« double »** au portefeuille : **2 portées = 2 proj
 | Case | État | Preuve / écart |
 |---|---|---|
 | **PM2-01** complétée + signature demandeur | ✅ | statut `fait`, 0 `[À confirmer]`, demandeur le demandeur (24/11) |
-| **PM2-02** complété, **valeur chiffrée** | 🔴 | 7/7 mais **valeur volontairement qualitative** (06/11 — pas de chiffrage) + §6 challengers + §7 double portée `[À confirmer]` |
-| **PM2-03** complétée, approuvée Sponsor | 🟠 | approuvée (GO 09/11) mais §1/§3/§4 `[À confirmer]` (double portée · challengers · dates comités) |
+| **PM2-02** complété, **valeur chiffrée** | 🟠 | 7/7 + **exception « valeur qualitative acceptée » confirmée 14/12** (la valeur = la **qualité**, pas un gain de temps — PM2-02 §4) · challengers clarifiés 14/12 (personnalité de feedback) · reste §7 double portée `[À confirmer]` |
+| **PM2-03** complétée, approuvée Sponsor | 🟠 | approuvée (GO 09/11) mais §1 `[À confirmer]` (double portée) — challengers clarifiés + dates comités levées 14/12 |
 | **Go/no-go** Sponsor | ✅ | GO le porteur 09/11 (PM2-03 §7) |
 | **Sponsor** identifié + actif | ✅ | le porteur (conduit le projet) |
 | **BM** identifié | 🟠 | = le porteur (**cumul** — pas un rôle séparé) |
@@ -93,9 +93,7 @@ Le projet est déclaré **« double »** au portefeuille : **2 portées = 2 proj
 **Pour** : sur la substance, le Lancement est **fait** (kit construit, GO donné, périmètre/budget/
 critères/méthode posés). Les rouges restants ne sont **pas des trous de projet** mais **3
 frictions entre la checklist générique et la réalité d'un projet solo déjà en exécution de fait** :
-1. **Valeur chiffrée** — le business case est **volontairement qualitatif** (06/11, pas d'enveloppe) ;
-   chiffre**r** irait **contre** le 06/11 et contre la règle « ne jamais inventer » → **à trancher**
-   (exception « valeur qualitative acceptée » vs chiffre).
+1. ~~**Valeur chiffrée**~~ → **levée 14/12** : l'exception **« valeur qualitative acceptée » est confirmée** (sponsor verbatim : « je n'ai pas de valeur chiffrée … on ne va pas gagner du temps, **on va gagner de la qualité** ») — la case RfP est traitée par l'exception ; la **mesure du gain de qualité** (adoption des méthodes + succès des projets, base chiffrée avec/sans l'outil pour les gestionnaires du portefeuille) est ouverte `[À trancher — candidate WP]` (PM2-02 §4, 14/12).
 2. **Rôles cumulés** — les 4 casquettes = le porteur (assumé 30/11, contrainte protectrice) ; la checklist
    veut 4 rôles **séparés** ; la séparation est **envisagée** (« au plus vite ») → **à trancher**
    (blocant RfP vs déploiement en exécution).
@@ -104,9 +102,7 @@ frictions entre la checklist générique et la réalité d'un projet solo déjà
    **alternative à opencode de chez Microsoft** [À confirmer : quel produit] (PM2-03 §5 +
    décision 30/11) ; Risk 2 = suite non bloquante.
 
-+ **3 `[À confirmer]` factuels** : le **rôle exact des challengers** (PM2-02 §6 · PM2-03 §3) · les
-**dates des comités IA/PMO/COP** (PM2-03 §4) · la **double portée** comme décision structurante
-(PM2-02 §7 · PM2-03 §1).
++ **1 `[À confirmer]` factuel** : la **double portée** comme décision structurante (PM2-02 §7 · PM2-03 §1). ~~Le **rôle exact des challengers**~~ → **levé 14/12** : pas un rôle, une **personnalité** (feedback constructif sur la solution — PM2-02 §6 · PM2-03 §3) · ~~Les **dates des comités** IA/PMO/COP~~ → **levée 14/12** : aucune date réelle (innovation solo — PM2-03 §4).
 
 ### 3.4 Tableau de phase
 | Phase | Artefacts dus | Fait | Check du gate |

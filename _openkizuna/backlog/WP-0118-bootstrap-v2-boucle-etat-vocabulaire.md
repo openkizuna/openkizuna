@@ -52,6 +52,11 @@ décisions 15/12 — le bootstrap est le script de survie du workspace mince : i
 
 ## Notes
 
+- **Bootstrap à la racine du kit — tranché session du 15/12 (passe B)** : ne PAS créer dans
+  cette passe. Le tranchement de l'entrée (WP-0117 Q1, 15/12) = `openkizuna`/`okiz` à la
+  racine + moteur en `lib/` — le squelette structurel est le périmètre de la **passe C**. Le
+  bootstrap à la racine du kit (copie du template ou façade déléguant) se referme avec cette
+  structure, dans la passe C. Le livrable de la passe B = le **template** seul.
 - Le bootstrap tourne **SANS le kit** (c'est sa raison d'être chez un tiers) : les textes
   d'explication doivent donc **porter leur propre pédagogie** (pas de délégation au bundle).
 - Dépend : D4/D7/D8 tranchées (15/12) · intersecte : **WP-0117** (l'entrée `okiz` + la
