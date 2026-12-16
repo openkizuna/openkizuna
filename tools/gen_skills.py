@@ -127,6 +127,15 @@ def gate_lines(r):
             "",
             "- Pas de gate direct (document de conduite / de suivi).",
         ]
+    if gate == "RfP":
+        # le gate du kit : la checklist du dossier du bundle (checklists/gate-*.md),
+        # agnostique de la methode (P3.express : gate-go.md = le go/no-go).
+        return [
+            "## Gate",
+            "",
+            f"- Cet artefact alimente la checklist **{gate}** du dossier du bundle : `checklists/gate-*.md`.",
+            "- Règle du gate : tant que la checklist n'est pas verte, **aucun artefact de la phase suivante**.",
+        ]
     return [
         "## Gate",
         "",

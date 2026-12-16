@@ -35,7 +35,11 @@ methode/Doc/
 methode/prosci/
 methode/P3.express/
 methode/micro.P3.express/
+methode/p3/
+methode/microp3/
 .opencode/skills/ap-pm2-*/
+.opencode/skills/ap-p3-*/
+.opencode/skills/ap-microp3-*/
 .opencode/skills/ap-doc-*/
 .opencode/skills/ap-gestionimpacthumain-*/
 .opencode/skills/ap-sp-sync/
