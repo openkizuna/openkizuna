@@ -597,7 +597,7 @@ _openkizuna/                 ← INCEPTION : le repo mené comme son propre proj
 ## Modules (1 module = 1 repo)
 > ⭐ **L'architecture du kit** : le **core** (ce repo : le moteur `kizuna.win.ps1`/`kizuna.sh`, le protocole, `methode/generique/`, `tools/`, les skills transverses) + **1 module = 1 repo** dans l'org GitHub `openkizuna` :
 >
-> - **`method-*`** : les méthodes (15 livrées : `method-pm2`, `method-pfm2`, `method-pmflex`, `method-pgm2`, `method-pmbok8`, `method-scrum`, `method-prince2`, `method-pmp`, `method-safe`, `method-lean`, `method-lean6sigma`, `method-itil4`, `method-gih` (CC BY-SA), `method-doc`, `method-prosci` (slot sous licence) + **6 squelettes** (16/12 : `method-togaf`, `method-cobit`, `method-archimate`, `method-bpmn`, `method-uml`, `method-adkar` — repos créés, contenu à venir)
+> - **`method-*`** : les méthodes (17 livrées : `method-pm2`, `method-pfm2`, `method-pmflex`, `method-pgm2`, `method-pmbok8`, `method-scrum`, `method-prince2`, `method-pmp`, `method-safe`, `method-lean`, `method-lean6sigma`, `method-itil4`, `method-gih` (CC BY-SA), `method-doc`, `method-prosci` (slot sous licence), `method-p3express` + `method-micro-p3express` (OMIMO, CC BY 4.0 — adaptations FR des manuels officiels, 16/12) + **6 squelettes** (16/12 : `method-togaf`, `method-cobit`, `method-archimate`, `method-bpmn`, `method-uml`, `method-adkar` — repos créés, contenu à venir)
 > - **`plugin-*`** : les connecteurs — **1ʳᵉ livraison : `plugin-superproductivity`** (le connecteur SuperProductivity `sp_sync` — WP-0096 du core déplacé dans le module) ; à venir : OpenProject (la migration de `tools/op_sync/`, WP-0111)
 > - **`practice-*`** : les pratiques (à venir — ex. les notes en vrac, quand elle sera extraite)
 >

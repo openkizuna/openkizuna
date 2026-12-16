@@ -351,7 +351,7 @@ _openkizuna/
 
 > ⭐ **The kit architecture**: the **core** (this repo: the engine, the protocol, `methode/generique/`, `tools/`, the cross-cutting skills) + **1 module = 1 repo** in the GitHub org `openkizuna`:
 >
-> - **`method-*`**: the methods (15 delivered: `method-pm2`, `method-pfm2`, `method-pmflex`, `method-pgm2`, `method-pmbok8`, `method-scrum`, `method-prince2`, `method-pmp`, `method-safe`, `method-lean`, `method-lean6sigma`, `method-itil4`, `method-gih` (CC BY-SA), `method-doc`, `method-prosci` (licensed slot) + **6 stubs** (16/12: `method-togaf`, `method-cobit`, `method-archimate`, `method-bpmn`, `method-uml`, `method-adkar` — repos created, content to come))
+> - **`method-*`**: the methods (17 delivered: `method-pm2`, `method-pfm2`, `method-pmflex`, `method-pgm2`, `method-pmbok8`, `method-scrum`, `method-prince2`, `method-pmp`, `method-safe`, `method-lean`, `method-lean6sigma`, `method-itil4`, `method-gih` (CC BY-SA), `method-doc`, `method-prosci` (licensed slot), `method-p3express` + `method-micro-p3express` (OMIMO, CC BY 4.0 — FR adaptations of the official manuals, 16/12) + **6 stubs** (16/12: `method-togaf`, `method-cobit`, `method-archimate`, `method-bpmn`, `method-uml`, `method-adkar` — repos created, content to come))
 > - **`plugin-*`**: the connectors — **first delivery: `plugin-superproductivity`** (the SuperProductivity connector `sp_sync` — core WP-0096 moved into the module); coming: OpenProject (migration of `tools/op_sync/`, WP-0111)
 > - **`practice-*`**: the practices (coming — e.g. the notes-in-vrac, once extracted)
 >

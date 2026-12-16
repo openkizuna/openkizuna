@@ -14,5 +14,7 @@
   { "repo": "method-gih" },
   { "repo": "method-doc" },
   { "repo": "method-prosci" },
+  { "repo": "method-p3express" },
+  { "repo": "method-micro-p3express" },
   { "repo": "plugin-superproductivity" }
 ]
