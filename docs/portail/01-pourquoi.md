@@ -6,4 +6,4 @@ opencode (le marteau), les connexions (OpenProject, SuperProductivity,
 GitHub/GitLab). Le wizard est re-lançable à volonté : chaque valeur déjà posée
 est re-proposée, Entrée = conserver.
 
-Le comment : install.ps1 (le wizard de configuration machine).
+Le comment : install.win.ps1 (le wizard de configuration machine).

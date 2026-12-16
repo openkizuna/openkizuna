@@ -9,7 +9,7 @@
 > 5. [Connexions](#5-connexions)
 > 6. [Méthodes](#6-méthodes)
 >
-> **Sources de vérité** : le code du moteur (`kizuna.ps1` / `kizuna.sh`), le protocole
+> **Sources de vérité** : le code du moteur (`kizuna.win.ps1` / `kizuna.sh`), le protocole
 > (`AGENT-projet.md`) et la config machine — cette doc les résume, elle ne les remplace pas.
 
 ## 1. Exemples d'utilisation
@@ -18,7 +18,7 @@
 
 Depuis le bundle ou l'une des racines de projets :
 
-- `.\kizuna.ps1 scan` (Windows) · `./kizuna.sh scan` (macOS/Linux)
+- `.\kizuna.win.ps1 scan` (Windows) · `./kizuna.sh scan` (macOS/Linux)
   → les projets des racines, classés en 3 buckets : **assistés** (mince / copie complète) ·
   **pourraient** (signal PM²) · **sans signal**.
 - `kizuna menu` **hors projet** → la **vue portefeuille** : tous les projets + l'état du gate
@@ -109,13 +109,13 @@ interchangeables : n'importe quel **agent qui lit un dossier Markdown** + n'impo
 
 ### 2.3 Le bundle — wizard + config machine
 
-1. À la racine du repo : `install.ps1` (Windows) · `install.sh` (macOS/Linux).
+1. À la racine du repo : `install.win.ps1` (Windows) · `install.sh` (macOS/Linux).
    → **config transversale** : environnement, opencode, **racines de projets** (1..N dossiers),
    connexions optionnelles. Il **ne réorganise JAMAIS** les dossiers existants ; à la fin :
    menu natif + un conseil.
 2. **Config machine** : `.openkizuna.config` à la racine du kit (gitignorée) — `meta_folder`
    (défaut `_openkizuna`), les racines, les connexions.
-3. **Dans chaque projet** (créé par `new`/`add`) : lanceur mince (`kizuna.ps1`/`.sh`),
+3. **Dans chaque projet** (créé par `new`/`add`) : lanceur mince (`kizuna.ps1`/`.sh` — le nom du lanceur projet ne change pas, WP-0123 P1 = core seul),
    bootstrap, `opencode.json` pointant sur l'`AGENT-projet.md` **du bundle** + les **skills**
    du bundle (`.opencode/skills`, chemin absolu — **pointées, jamais copiées** : WP-0050)
    + copie machine du harness (`.opencode/agent` + `.opencode/command`, créée par `sync` /
@@ -173,7 +173,7 @@ votre organisation. Politique **one-way** : les customisations votre organisatio
 ### 4.1 La config machine (`.openkizuna.config`)
 
 À la racine du kit (gitignorée, wizard-générée) : les **racines de projets** (1..N dossiers),
-`meta_folder` (défaut `_openkizuna`), les **connexions**. Réinitialisable : `install.ps1` / `install.sh`.
+`meta_folder` (défaut `_openkizuna`), les **connexions**. Réinitialisable : `install.win.ps1` / `install.sh`.
 
 ### 4.2 Le protocole et le harness
 

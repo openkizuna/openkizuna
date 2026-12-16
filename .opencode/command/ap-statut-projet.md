@@ -5,11 +5,11 @@ agent: openkizuna-projet
 
 Donne le statut du projet selon le protocole d'ouverture de session d'`AGENT-projet.md`.
 
-> **Source unique (WP-0016)** : la lecture du frontmatter + du tableau d'avancement est déterministe → elle vit **dans le script natif** `kizuna.ps1` / `kizuna.sh`. Cette commande l'**appelle** : l'IA ne relit pas les fichiers en parallèle, elle s'appuie sur le résultat et ajoute le raisonnement PM² (gate, WPs, mode C).
+> **Source unique (WP-0016)** : la lecture du frontmatter + du tableau d'avancement est déterministe → elle vit **dans le script natif** `kizuna.win.ps1` / `kizuna.sh`. Cette commande l'**appelle** : l'IA ne relit pas les fichiers en parallèle, elle s'appuie sur le résultat et ajoute le raisonnement PM² (gate, WPs, mode C).
 
 ## 1. Exécuter le script natif
 
-- Windows : `powershell -NoProfile -ExecutionPolicy Bypass -File .\kizuna.ps1 statut $ARGUMENTS`
+- Windows : `powershell -NoProfile -ExecutionPolicy Bypass -File .\kizuna.win.ps1 statut $ARGUMENTS`
 - macOS / Linux : `./kizuna.sh statut $ARGUMENTS`
 
 (Sans argument : le script prend **le projet du dossier courant** — c'est le cas normal : la commande est lancée DEPUIS le projet. L'appeler avec un nom cherche dans le kit, le dossier courant et les racines.)

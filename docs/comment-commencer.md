@@ -24,7 +24,7 @@
 
 ✅ `git clone <url>` dans un emplacement stable (ex. `dev/openkizuna`).
 
-Le repo = **le cœur de l'assistant** : le moteur (`kizuna.ps1` / `kizuna.sh`), les méthodes
+Le repo = **le cœur de l'assistant** : le moteur (`kizuna.win.ps1` / `kizuna.sh`), les méthodes
 (`methode/`), l'outillage (templates, checklists, protocole, harness). C'est **une copie par
 ordinateur**, pas par projet (→ §9).
 
@@ -32,7 +32,7 @@ ordinateur**, pas par projet (→ §9).
 
 ✅ Deux façons, toutes deux fonctionnelles seules :
 
-- **Standalone** (sans IA, sans internet) : à la racine du repo, `.\kizuna.ps1` (Windows) ou
+- **Standalone** (sans IA, sans internet) : à la racine du repo, `.\kizuna.win.ps1` (Windows) ou
   `./kizuna.sh` (macOS/Linux) → le menu natif (`scan`, `statut`, `new`, `add`, `sync`, `bootstrap`,
   `commence`, `remark`, …).
 - **Via opencode** : `opencode` à la racine du repo → l'agent lit le protocole (`AGENT-projet.md`)
@@ -49,7 +49,7 @@ d'opencode** :
 3. si « ne pas installer » : il rappelle qu'il existe **une option dans le menu** pour changer
    d'avis plus tard.
 
-> Aujourd'hui, le wizard `install.ps1` / `install.sh` configure opencode (pile par défaut) mais sans
+> Aujourd'hui, le wizard `install.win.ps1` / `install.sh` configure opencode (pile par défaut) mais sans
 > ce choix explicite ni cette doc — c'est ce que le WP-0043 ajoute.
 
 ## 4. L'inventaire local — l'endroit des infos sur tous les chantiers à assister

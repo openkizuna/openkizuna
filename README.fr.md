@@ -181,7 +181,7 @@ L'IA est donc une couche facultative au-dessus des objets métier, pas une condi
 
 **Principe : tout ce qui est faisable sans IA se fait sans IA.**
 
-Les scripts natifs (`kizuna.ps1` / `kizuna.sh`) assurent les opérations déterministes : scanner, classer, lire le frontmatter, créer un projet mince, contrôler son état, retrouver le bundle ou rétablir une connexion.
+Les scripts natifs (`kizuna.win.ps1` / `kizuna.sh`) assurent les opérations déterministes : scanner, classer, lire le frontmatter, créer un projet mince, contrôler son état, retrouver le bundle ou rétablir une connexion.
 
 L'agent intervient là où raisonner ou dialoguer apporte quelque chose : **conduire, écouter, interpréter et proposer**.
 
@@ -214,8 +214,8 @@ Tu peux donc **le tester aujourd'hui comme assistant PM²**, tout en expériment
 ```text
 1. Lance le **setup** à la racine du repo :
 
-   install.ps1    Windows
-   install.sh     macOS/Linux
+   install.win.ps1    Windows
+   install.sh         macOS/Linux
 
    Il met en place la config transversale :
    - ton environnement ;
@@ -228,8 +228,8 @@ Tu peux donc **le tester aujourd'hui comme assistant PM²**, tout en expériment
 
 2. Utilise le menu natif, sans IA :
 
-   kizuna.ps1     Windows
-   kizuna.sh      macOS/Linux
+   kizuna.win.ps1     Windows
+   kizuna.sh          macOS/Linux
 
    scan               → liste les projets existants
    statut <projet>    → phase + gate + avancement
@@ -306,10 +306,10 @@ Un ancien projet peut donc continuer à fonctionner et migrer lorsqu'on le déci
 ## Le bundle
 
 ```text
-kizuna.ps1 / kizuna.sh
+kizuna.win.ps1 / kizuna.sh
     ← moteur natif : scan, statut, new, add, sync, bootstrap, commence
 
-install.ps1 / install.sh
+install.win.ps1 / install.sh
     ← installation et configuration transversale
 
 .openkizuna.version
@@ -534,7 +534,7 @@ Le contenu vit dans la doc — le readme pointe :
 >
 > **Pile par défaut** : n'importe quel agent IA qui lit un dossier (**opencode** par défaut — « le marteau ») + n'importe quel gestionnaire de notes Markdown (**Obsidian** par défaut — « le coffre »).
 >
-> **Principe** : *tout ce qui est faisable sans IA, se fait sans IA.* Le script natif (`kizuna.ps1` / `kizuna.sh`) fait le travail déterministe (scanner, classer, lire le frontmatter, **déployer le projet mince**, pointer le bundle) ; l'agent ne raisonne que là où c'est nécessaire : **conduire** (mode B), **écouter** (mode C), **décider** (add-ons).
+> **Principe** : *tout ce qui est faisable sans IA, se fait sans IA.* Le script natif (`kizuna.win.ps1` / `kizuna.sh`) fait le travail déterministe (scanner, classer, lire le frontmatter, **déployer le projet mince**, pointer le bundle) ; l'agent ne raisonne que là où c'est nécessaire : **conduire** (mode B), **écouter** (mode C), **décider** (add-ons).
 
 <p align="center">
 🇫🇷 <b>Français</b> &nbsp;|&nbsp; 🇬🇧 <a href="./README.en.md">English</a>
@@ -542,12 +542,12 @@ Le contenu vit dans la doc — le readme pointe :
 
 ## Démarrage rapide
 ```
-1. Lance le **setup** à la racine du repo :  install.ps1 (Windows) · install.sh (macOS/Linux)
+1. Lance le **setup** à la racine du repo :  install.win.ps1 (Windows) · install.sh (macOS/Linux)
    → il met en place la config transversale : ton environnement, opencode, tes racines de projets (1..N dossiers),
      et les connexions optionnelles (OpenProject, SuperProductivity, GitHub/GitLab Issues).
    Il ne réorganise JAMAIS les dossiers existants. **À relancer à tout moment** (idempotent) :
    chaque valeur déjà posée est re-proposée, `Entrée` = conserver. À la fin, il présente le menu natif + un conseil.
-2. Le menu natif (sans IA : rapide, gratuit) :  kizuna.ps1 (Windows) · kizuna.sh (macOS/Linux)
+2. Le menu natif (sans IA : rapide, gratuit) :  kizuna.win.ps1 (Windows) · kizuna.sh (macOS/Linux)
      scan               → tes projets existants : liste en 3 buckets (assistés mince / copie complète · pourraient · sans signal)
      statut <projet>    → où en est un projet (phase + gate + avancement)
      new <nom>          → créer un projet MINCE (doc + config de connexion + lanceur + bootstrap)
@@ -576,8 +576,8 @@ Le contenu vit dans la doc — le readme pointe :
 
 ## Le bundle (arborescence)
 ```
-kizuna.ps1 / kizuna.sh ← LE MOTEUR natif du bundle (sans IA, sans dépendance) : scan, statut, menu, new, add, sync, bootstrap, commence
-install.ps1 / install.sh     ← wizard de setup (re-lançable à volonté) : config transversale (env, opencode, racines, connexions) — re-proposes les valeurs courantes, Entrée = conserver
+kizuna.win.ps1 / kizuna.sh ← LE MOTEUR natif du bundle (sans IA, sans dépendance) : scan, statut, menu, new, add, sync, bootstrap, commence
+install.win.ps1 / install.sh     ← wizard de setup (re-lançable à volonté) : config transversale (env, opencode, racines, connexions) — re-proposes les valeurs courantes, Entrée = conserver
 .openkizuna.version           ← la version du bundle (le marqueur que le bootstrap cherche sur disque)
 versions/                    ← les versions figées du bundle (assistant_ref: <version> → versions/<version>/)
 AGENT-projet.md              ← LA note de routage IA — le projet mince la pointe via son opencode.json
@@ -595,7 +595,7 @@ _openkizuna/                 ← INCEPTION : le repo mené comme son propre proj
 > ⚠️ **Règle de nom** : la note de routage IA s'appelle délibérément `AGENT-projet.md`, **jamais `AGENTS.md`** — dans les écosystèmes d'outils agent, un `AGENTS.md` est auto-chargé et capturerait tout ton contexte global. Le skill/protocole lit `AGENT-projet.md` explicitement.
 
 ## Modules (1 module = 1 repo)
-> ⭐ **L'architecture du kit** : le **core** (ce repo : le moteur `kizuna.ps1`/`kizuna.sh`, le protocole, `methode/generique/`, `tools/`, les skills transverses) + **1 module = 1 repo** dans l'org GitHub `openkizuna` :
+> ⭐ **L'architecture du kit** : le **core** (ce repo : le moteur `kizuna.win.ps1`/`kizuna.sh`, le protocole, `methode/generique/`, `tools/`, les skills transverses) + **1 module = 1 repo** dans l'org GitHub `openkizuna` :
 >
 > - **`method-*`** : les méthodes (15 : `method-pm2`, `method-pfm2`, `method-pmflex`, `method-pgm2`, `method-pmbok8`, `method-scrum`, `method-prince2`, `method-pmp`, `method-safe`, `method-lean`, `method-lean6sigma`, `method-itil4`, `method-gih` (CC BY-SA), `method-doc`, `method-prosci` (slot sous licence))
 > - **`plugin-*`** : les connecteurs — **1ʳᵉ livraison : `plugin-superproductivity`** (le connecteur SuperProductivity `sp_sync` — WP-0096 du core déplacé dans le module) ; à venir : OpenProject (la migration de `tools/op_sync/`, WP-0111)

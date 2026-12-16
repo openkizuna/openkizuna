@@ -5,20 +5,20 @@ agent: openkizuna-projet
 
 Lance le **scan des racines de projets** (WP-0005).
 
-> **Source unique (WP-0016)** : la logique de scan est déterministe → elle vit **dans le script natif** `kizuna.ps1` / `kizuna.sh`. Cette commande l'**appelle** : l'IA ne re-développe PAS la logique de scan, elle présente le résultat et conduit.
+> **Source unique (WP-0016)** : la logique de scan est déterministe → elle vit **dans le script natif** `kizuna.win.ps1` / `kizuna.sh`. Cette commande l'**appelle** : l'IA ne re-développe PAS la logique de scan, elle présente le résultat et conduit.
 
 ## 1. Exécuter le script natif
 
 Selon l'OS (le kit = le dossier courant) :
 
-- Windows : `powershell -NoProfile -ExecutionPolicy Bypass -File .\kizuna.ps1 scan`
+- Windows : `powershell -NoProfile -ExecutionPolicy Bypass -File .\kizuna.win.ps1 scan`
 - macOS / Linux : `./kizuna.sh scan`
 
 → le script lit les racines de la config machine à la racine du kit (`.openkizuna.config`, WP-0017) et affiche :
 - par racine : 4 buckets — **Assistés** (kit complet : `projet.md` + `AGENT-projet.md`, avec phase + gate), **À compléter** (kit partiel), **Pourraient** (signaux légers : `.git`, `package.json`, `src/`, …), **Sans signal** ;
 - le résumé par racine + le total global.
 
-Si le script signale « Aucune racine définie » → demander de relancer l'install (`install.ps1` / `install.sh`) pour définir les racines, et s'arrêter là.
+Si le script signale « Aucune racine définie » → demander de relancer l'install (`install.win.ps1` / `install.sh`) pour définir les racines, et s'arrêter là.
 
 ## 2. Conduire (le rôle de l'agent)
 

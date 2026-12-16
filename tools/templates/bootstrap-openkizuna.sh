@@ -95,7 +95,7 @@ read_state
 
 # Un bundle valide = un dossier avec kizuna.sh (ou .ps1) + le marqueur .openkizuna.version.
 bundle_valid() { # bundle_valid <chemin>
-  [ -n "${1:-}" ] && { [ -f "$1/kizuna.sh" ] || [ -f "$1/kizuna.ps1" ] || [ -f "$1/assistant.sh" ] || [ -f "$1/assistant.ps1" ]; } && { [ -f "$1/.openkizuna.version" ] || [ -f "$1/.assistant.version" ]; }
+  [ -n "${1:-}" ] && { [ -f "$1/kizuna.sh" ] || [ -f "$1/kizuna.win.ps1" ] || [ -f "$1/kizuna.ps1" ] || [ -f "$1/assistant.sh" ] || [ -f "$1/assistant.ps1" ]; } && { [ -f "$1/.openkizuna.version" ] || [ -f "$1/.assistant.version" ]; }
 }
 
 # Resout le moteur effectif (racine du bundle, ou versions/<ref> si assistant_ref != latest).
@@ -139,7 +139,7 @@ act_pointer() {
   if [ ! -d "$ch" ]; then echo "Chemin inexistant : $ch"; return; fi
   if ! bundle_valid "$ch"; then
     echo "Bundle openkizuna non détecté dans : $ch"
-    echo "  (le dossier doit contenir kizuna.sh ou kizuna.ps1 + le marqueur .openkizuna.version)"
+    echo "  (le dossier doit contenir kizuna.sh / kizuna.win.ps1 ou kizuna.ps1 + le marqueur .openkizuna.version)"
     return
   fi
   if confirm "Définir l'emplacement d'openkizuna (le bundle) : $ch

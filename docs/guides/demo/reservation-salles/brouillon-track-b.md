@@ -12,7 +12,7 @@
 > (**« Portail de réservation de salles »**), l'agent crée le projet **en mode interactif** —
 > la preuve vivante du kit (lien WP-0002). À traiter en session (Track A).
 >
-> **Sources de vérité** : le moteur (`kizuna.ps1` / `kizuna.sh`), le protocole
+> **Sources de vérité** : le moteur (`kizuna.win.ps1` / `kizuna.sh`), le protocole
 > (`AGENT-projet.md`), `projet.md` template, le référentiel des templates
 > (`methode/PM2/fr/referentiel-templates-PM2.md`) — cette section les résume, elle ne les
 > remplace pas. Rien d'inventé : tout ce qui n'est pas implémenté est marqué `[À confirmer]` + WP.

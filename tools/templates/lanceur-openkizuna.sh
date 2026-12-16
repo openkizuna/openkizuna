@@ -36,8 +36,8 @@ resolve_engine() {
   b="$(read_conf "$localf" "assistant_local")"
   [ -z "$b" ] && return 1
   if [ "$ref" != "latest" ] && [ -d "$b/versions" ]; then b="$b/versions/$ref"; fi
-  # Moteur + marqueur : nouveau OU ancien nom (bundle ancien encore valide - zéro breaking 11/12).
-  { [ -f "$b/kizuna.sh" ] || [ -f "$b/assistant.sh" ]; } && { [ -f "$b/.openkizuna.version" ] || [ -f "$b/.assistant.version" ]; } || return 1
+  # Moteur + marqueur : nouveau OU ancien nom (bundle ancien encore valide - zéro breaking 11/12 + .win.ps1 16/12).
+  { [ -f "$b/kizuna.sh" ] || [ -f "$b/kizuna.ps1" ] || [ -f "$b/kizuna.win.ps1" ] || [ -f "$b/assistant.sh" ] || [ -f "$b/assistant.ps1" ]; } && { [ -f "$b/.openkizuna.version" ] || [ -f "$b/.assistant.version" ]; } || return 1
   printf '%s' "$b"
 }
 
@@ -55,4 +55,15 @@ if [ -z "$bundle" ]; then
   echo "Pas de bundle valide. Relancer :  ./bootstrap.sh"
   exit 1
 fi
-if [ -f "$bundle/kizuna.sh" ]; then bash "$bundle/kizuna.sh" "$@"; else bash "$bundle/assistant.sh" "$@"; fi
+# Le binaire moteur effectif (16/12) : le .sh d'abord (la P2 tranchera son nommage), sinon le
+# moteur Windows du bundle .win.ps1, sinon le shim/legacy — un workspace Unix sur un bundle Windows
+# reste servi tant que pwsh est dispo (sinon le bootstrap signale le manque).
+if [ -f "$bundle/kizuna.sh" ]; then bash "$bundle/kizuna.sh" "$@"
+elif [ -f "$bundle/kizuna.win.ps1" ] && command -v pwsh >/dev/null 2>&1; then pwsh -NoProfile -ExecutionPolicy Bypass -File "$bundle/kizuna.win.ps1" "$@"
+elif [ -f "$bundle/kizuna.ps1" ] && command -v pwsh >/dev/null 2>&1; then pwsh -NoProfile -ExecutionPolicy Bypass -File "$bundle/kizuna.ps1" "$@"
+elif [ -f "$bundle/assistant.sh" ]; then bash "$bundle/assistant.sh" "$@"
+else
+  echo "Aucun moteur du bundle utilisable sur cette machine (kizuna.sh / kizuna.win.ps1 / pwsh requis)."
+  echo "  -> relancer : ./bootstrap.sh"
+  exit 1
+fi

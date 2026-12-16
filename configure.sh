@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # configure.sh — L'installeur/configurateur de l'openkizuna (WP-0101, tranchage 10/12)
-# Parité de configure.ps1 : un MENU (affichage type wizard). Chaque panneau s'ouvre
+# Parité de configure.win.ps1 : un MENU (affichage type wizard). Chaque panneau s'ouvre
 # sur un texte « pourquoi » (docs/portail/*.md) puis DÉLÈGUE à l'outil existant —
 # le portail ne réimplémente rien, il oriente.
 #
@@ -9,7 +9,7 @@
 # -Dossier / -Doc pré-répondent la question du panneau. Le menu reste la seule interface.
 #
 # Sans dépendance externe : bash natif (macOS / Linux / Git-Bash).
-# Windows : .\configure.ps1 (logique identique, ASCII pur pour PS 5.1).
+# Windows : .\configure.win.ps1 (logique identique, ASCII pur pour PS 5.1).
 #
 # Usage :
 #   ./configure.sh                     le menu
@@ -134,7 +134,7 @@ run_install() {
 show_pourquoi() { # show_pourquoi <n> <titre> — lit docs/portail/NN-pourquoi.md
   local n="$1" titre="$2" f l
   # Nouvelle page : clear à l'ouverture du panneau (12/12 — parité avec Page-H
-  # de install.sh et Show-Pourquoi de configure.ps1 ; si stdout redirigé, pas de clear).
+  # de install.sh et Show-Pourquoi de configure.win.ps1 ; si stdout redirigé, pas de clear).
   [ -t 1 ] && clear
   echo ""
   echo "================================================"

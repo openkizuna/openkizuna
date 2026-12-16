@@ -174,7 +174,7 @@ AI is therefore an optional layer above the business objects, not a necessary co
 
 **Principle: whatever can be done without AI is done without AI.**
 
-The native scripts (`kizuna.ps1` / `kizuna.sh`) handle the deterministic operations: scanning, classifying, reading frontmatter, creating a thin project, checking its state, finding the bundle or re-establishing a connection.
+The native scripts (`kizuna.win.ps1` / `kizuna.sh`) handle the deterministic operations: scanning, classifying, reading frontmatter, creating a thin project, checking its state, finding the bundle or re-establishing a connection.
 
 The agent steps in where reasoning or dialoguing adds something: **driving, listening, interpreting and proposing**.
 
@@ -207,8 +207,8 @@ You can therefore **use it today as a PM² assistant**, while experimenting with
 ```text
 1. Run the **setup** at the repo root:
 
-   install.ps1    Windows
-   install.sh     macOS/Linux
+   install.win.ps1    Windows
+   install.sh         macOS/Linux
 
    It sets up the cross-cutting config:
    - your environment;
@@ -221,8 +221,8 @@ You can therefore **use it today as a PM² assistant**, while experimenting with
 
 2. Use the native menu, without AI:
 
-   kizuna.ps1     Windows
-   kizuna.sh      macOS/Linux
+   kizuna.win.ps1     Windows
+   kizuna.sh          macOS/Linux
 
    scan               → list your existing projects
    statut <project>   → phase + gate + progress
@@ -304,10 +304,10 @@ An old project can therefore keep working and migrate when you decide, not when 
 ## The bundle
 
 ```text
-kizuna.ps1 / kizuna.sh
+kizuna.win.ps1 / kizuna.sh
     ← native engine: scan, statut, new, add, sync, bootstrap, commence
 
-install.ps1 / install.sh
+install.win.ps1 / install.sh
     ← setup wizard (re-runnable at any time): cross-cutting config — re-proposes current values, Enter = keep
 
 .openkizuna.version

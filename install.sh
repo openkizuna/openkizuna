@@ -2,7 +2,7 @@
 # install.sh — SETUP de l'espace de travail openkizuna
 # Sans dépendance externe : bash natif (macOS / Linux / Git-Bash).
 # Idempotent : relançable, re-écrit son bloc de config sans écraser le reste.
-# Windows : lancer .\install.ps1 (logique identique).
+# Windows : lancer .\install.win.ps1 (logique identique).
 #
 # Principe racines (WP-0005) : pas de « vault » monolithe. Le kit s'appuie sur les
 # RACINES de projets (1..N). Il ne demande JAMAIS de réorganiser des dossiers
@@ -367,7 +367,7 @@ if [ ${#root_entries[@]} -eq 0 ]; then
   fi
 fi
 echo
-# Chaîne racines (Séparateur « ; » : c'est ce que lisent kizuna.sh / kizuna.ps1, WP-0097) :
+# Chaîne racines (Séparateur « ; » : c'est ce que lisent kizuna.sh / kizuna.win.ps1, WP-0097) :
 # calculée ici, avant le récap + submit de fin.
 if [ ${#root_entries[@]} -gt 0 ]; then
   roots_str="$(printf '%s ; ' "${root_entries[@]}")"
@@ -541,7 +541,7 @@ meta_folder = _openkizuna
 env_file = .openkizuna-projet.env
 "
 
-wizard_block="<!-- wizard:start (généré par install.sh / install.ps1 — ne pas éditer) -->
+wizard_block="<!-- wizard:start (généré par install.sh / install.win.ps1 - ne pas éditer) -->
 généré_le = $(date +%F_%R)
 os = $os
 racines = $roots_str

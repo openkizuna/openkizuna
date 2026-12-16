@@ -35,8 +35,8 @@ function Resolve-Engine([string]$localFile) {
   $b = Read-ConfLine $localFile "assistant_local"
   if ([string]::IsNullOrWhiteSpace($b)) { return $null }
   if ($ref -ne "latest" -and (Test-Path (Join-Path $b "versions"))) { $b = Join-Path $b "versions/$ref" }
-  # Moteur + marqueur : nouveau OU ancien nom (bundle ancien encore valide - zéro breaking 11/12).
-  $eng = (Test-Path (Join-Path $b "kizuna.ps1")) -or (Test-Path (Join-Path $b "assistant.ps1"))
+  # Moteur + marqueur : nouveau OU ancien nom (bundle ancien encore valide - zéro breaking 11/12 + .win.ps1 16/12).
+  $eng = (Test-Path (Join-Path $b "kizuna.win.ps1")) -or (Test-Path (Join-Path $b "kizuna.ps1")) -or (Test-Path (Join-Path $b "assistant.ps1"))
   $mar = (Test-Path (Join-Path $b ".openkizuna.version")) -or (Test-Path (Join-Path $b ".assistant.version"))
   if ($eng -and $mar) { return $b }
   return $null
@@ -57,6 +57,8 @@ if ($null -eq $bundle) {
   Write-Host "Pas de bundle valide. Relancer :  .\bootstrap.ps1"
   return
 }
-$engBin = "kizuna.ps1"
-if (-not (Test-Path (Join-Path $bundle "kizuna.ps1"))) { $engBin = "assistant.ps1" }   # bundle ancien
+# Le binaire moteur effectif : le nom neuf .win.ps1 (16/12) d'abord, sinon le shim ancien, sinon le legacy.
+$engBin = "kizuna.win.ps1"
+if (-not (Test-Path (Join-Path $bundle $engBin))) { $engBin = "kizuna.ps1" }
+if (-not (Test-Path (Join-Path $bundle $engBin))) { $engBin = "assistant.ps1" }   # bundle ancien
 & (Join-Path $bundle $engBin) @args

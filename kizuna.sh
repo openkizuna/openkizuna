@@ -13,7 +13,7 @@
 #   - le bootstrap (bootstrap.sh, dans le projet) rétablit le bundle SANS IA : pointer/chercher/installer,
 #     en annonçant + confirmant avant chaque action, puis propose le harness opencode.
 #
-# Usage : ./kizuna.sh <cmd> [args]      (Windows : .\kizuna.ps1 <cmd> [args])
+# Usage : ./kizuna.sh <cmd> [args]      (Windows : .\kizuna.win.ps1 <cmd> [args])
 #   scan               liste les chantiers des racines (assistés / pourraient / sans signal) - les candidats portent un n° : add <n>
 #   statut <projet>    phase + gate + avancement d'un projet (sans argument : le projet courant, ou la liste)
 #   liste                les chantiers (nom + methode + phase + gate) - depuis le kit ou les racines (full : + le scan)
@@ -34,7 +34,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # ── Modules (WP-0113/0114/0115 v0) ──────────────────────────────────────────
 # 1 module = 1 repo ; le bundle les met en cache sous modules/<repo>/ et les merge :
-#   methode/<NOM>/ + .opencode/skills/. (voir Cmd-Modules de kizuna.ps1, parité bash.)
+#   methode/<NOM>/ + .opencode/skills/. (voir Cmd-Modules de kizuna.win.ps1, parité bash.)
 # - modules.json (racine, versionné) = la liste. Entrée : "repo" + "org" (défaut openkizuna) + "ref" (défaut master).
 # - La cache (modules/, gitignorée) : le bundle public ne porte que la liste.
 # - Liaison idempotente : methode/<nom>/ + skills ; JAMAIS d'écrasement (jamais un contenu existant).
@@ -473,6 +473,7 @@ deploy_kit() {
 
   # 5) Lanceur mince + bootstrap (les 2 : PS + bash, un par OS)
   local pair dstname srcname
+  # Le lanceur Windows du PROJET garde le nom court kizuna.ps1 (WP-0123 P1 : core seul).
   for pair in "kizuna.ps1 lanceur-openkizuna.ps1" "kizuna.sh lanceur-openkizuna.sh" "bootstrap.ps1 bootstrap-openkizuna.ps1" "bootstrap.sh bootstrap-openkizuna.sh"; do
     dstname="${pair%% *}"
     srcname="${pair#* }"
@@ -601,6 +602,7 @@ cmd_sync() {
   fi
   # 2) Présence du lanceur mince + du bootstrap (ajout des absents seulement).
   local f src addedfiles=""
+  # Noms du lanceur du PROJET non changés (WP-0123 P1 = core seul ; WP-0117 tranchera).
   for f in kizuna.ps1 kizuna.sh bootstrap.ps1 bootstrap.sh; do
     case "$f" in
       kizuna.ps1) src="lanceur-openkizuna.ps1" ;;

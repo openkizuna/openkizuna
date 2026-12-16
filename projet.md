@@ -23,7 +23,7 @@ mis_a_jour: "2026-11-30"
 ## 1. Résumé
 - **Pourquoi** (le besoin) : fournir un **kit Markdown + protocole agent** pour constituer et mener un projet selon PM² (templates, gates, un assistant qui **interroge pour remplir**). (source : `_openkizuna/fiche.md` §1)
 - **Le résultat attendu** (la valeur livrée) : un **kit clonable** (1 projet = 1 folder) + un **projet de démonstration** mené de bout en bout avec le kit. (source : `_openkizuna/fiche.md` §1)
-- **Le périmètre** : templates PM², checklists (gates + rôles), agent (`AGENT-projet.md`), outillage natif (`kizuna.ps1`/`.sh`). **Hors périmètre** : les données entreprise votre organisation (repo public). (source : `fiche.md` §1 + PM2-02 §2-3)
+- **Le périmètre** : templates PM², checklists (gates + rôles), agent (`AGENT-projet.md`), outillage natif (`kizuna.win.ps1`/`.sh`). **Hors périmètre** : les données entreprise votre organisation (repo public). (source : `fiche.md` §1 + PM2-02 §2-3)
 - **Les contraintes majeures** : repo **public** → pas de données entreprise ; langue **FR** ; pas d'enveloppe monétaire (temps porteur + challengers, tokens IA). (source : `fiche.md` §1 + PM2-02 §5)
 
 ### 1bis. La double portée — 2 projets « compagnons » (décision 30/11 — noms validés, journal 018)
@@ -65,7 +65,7 @@ Le projet est déclaré **« double »** au portefeuille : **2 portées = 2 proj
 | Preuve | État |
 |---|---|
 | **Git** | **47 commits** ; 1ᵉʳ = `9de9009` « Kit PM2 : base publique générique » — le kit est **construit**, pas à construire |
-| **Kit fonctionnel** | 13 méthodes livrées (`methode/`) · 40+ skills (`ap-*`) · outillage `kizuna.ps1`/`.sh` + `install` · `LICENSE` MIT + section « Origine & forks » (30/11, WP-0069) |
+| **Kit fonctionnel** | 13 méthodes livrées (`methode/`) · 40+ skills (`ap-*`) · outillage `kizuna.win.ps1`/`.sh` + `install` · `LICENSE` MIT + section « Origine & forks » (30/11, WP-0069) |
 | **Conduite** | `_meta/fiche.md` (v27ah) · `decisions.md` (55 lignes) · journal 001–021 · **~70 WPs** (0069 fait · 0070/0071 tracés) |
 | **Les 3 docs de Lancement** | PM2-01 **fait** (0 `[À confirmer]`) · PM2-02 **en cours** (7/7, §6/§7 `[À confirmer]`) · PM2-03 **en cours** (7/7, §1/§3/§4 `[À confirmer]`) |
 | **GO** | donné par le sponsor le porteur le **09/11** (PM2-03 §7) — le projet est **formellement lancé de fait** |

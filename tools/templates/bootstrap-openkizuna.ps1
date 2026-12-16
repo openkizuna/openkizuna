@@ -101,10 +101,10 @@ function Read-State {
 }
 Read-State
 
-# Un bundle valide = un dossier avec kizuna.ps1 (ou .sh) + le marqueur .openkizuna.version.
+# Un bundle valide = un dossier avec kizuna.win.ps1 / kizuna.ps1 (shim) / kizuna.sh + le marqueur .openkizuna.version.
 function Test-BundleRaw([string]$b) {
   if ([string]::IsNullOrWhiteSpace($b)) { return $false }
-  $hasEngine = (Test-Path (Join-Path $b "kizuna.ps1")) -or (Test-Path (Join-Path $b "kizuna.sh")) -or (Test-Path (Join-Path $b "assistant.ps1")) -or (Test-Path (Join-Path $b "assistant.sh"))
+  $hasEngine = (Test-Path (Join-Path $b "kizuna.win.ps1")) -or (Test-Path (Join-Path $b "kizuna.ps1")) -or (Test-Path (Join-Path $b "kizuna.sh")) -or (Test-Path (Join-Path $b "assistant.ps1")) -or (Test-Path (Join-Path $b "assistant.sh"))
   $hasMarker = (Test-Path (Join-Path $b ".openkizuna.version")) -or (Test-Path (Join-Path $b ".assistant.version"))
   return ($hasEngine -and $hasMarker)
 }
@@ -152,7 +152,7 @@ function Act-Pointer([string]$chemin) {
   if (-not (Test-Path $chemin)) { Write-Host "Chemin inexistant : $chemin"; return }
   if (-not (Test-BundleRaw $chemin)) {
     Write-Host "Bundle openkizuna non detecte dans : $chemin"
-    Write-Host "  (le dossier doit contenir kizuna.ps1 ou kizuna.sh + le marqueur .openkizuna.version)"
+    Write-Host "  (le dossier doit contenir kizuna.win.ps1 / kizuna.ps1 ou kizuna.sh + le marqueur .openkizuna.version)"
     return
   }
   if (Confirm-Action "Definir l'emplacement d'openkizuna (le bundle) : $chemin`n  (ecrit dans $localf - config machine, gitignoree)") {
@@ -215,7 +215,7 @@ function Act-Installer([string]$dossier) {
       Set-ConfLine $localf "assistant_local" $dossier
       Write-Host "Fait : bundle installe -> $dossier"
     } else {
-      Write-Host "Le dossier $dossier ne ressemble pas a un bundle openkizuna (kizuna.ps1/.sh + .openkizuna.version manquants)."
+      Write-Host "Le dossier $dossier ne ressemble pas a un bundle openkizuna (kizuna.win.ps1/kizuna.ps1/.sh + .openkizuna.version manquants)."
     }
   }
 }
@@ -244,7 +244,7 @@ function Deploy-Harness([string]$bundle) {
   $ocJson = Join-Path $proj "opencode.json"
   if (-not (Test-Path $ocJson)) {
     $bs = $bundle -replace '\\','/'
-    # Idem kizuna.ps1 : les 2 lignes a concat se pre-computent en etats 1-ligne
+    # Idem kizuna.win.ps1 : les 2 lignes a concat se pre-computent en etats 1-ligne
     # (sur cette machine, le parser PS casse un "+" a l'interieur d'un array multi-elements).
     $li = '  "instructions": ["' + $bs + '/AGENT-projet.md", "projet.md"],'
     $ls = '  "skills": ["' + $bs + '/.opencode/skills"]'

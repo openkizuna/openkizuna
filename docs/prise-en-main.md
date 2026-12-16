@@ -18,13 +18,13 @@
 > Tu n'as **pas** besoin d'un coffre unique : l'assistant s'appuie sur des **racines de projets** (1 ou plusieurs). Si tu as déjà tes projets organisés, ils le restent — l'assistant s'ajoute, il ne réorganise pas.
 
 ## 2. Installation (une fois)
-→ voir [`install.md`](install.md) : `install.ps1` / `install.sh` détectent l'environnement, te font pointer tes **racines** (1..N), et proposent opencode + les connexions.
+→ voir [`install.md`](install.md) : `install.win.ps1` / `install.sh` détectent l'environnement, te font pointer tes **racines** (1..N), et proposent opencode + les connexions.
 
 ## 3. Créer un projet (la prise en main)
 1. **Créer le projet mince** dans une racine, à côté de tes projets :
    ```
    # depuis le bundle (Windows) :
-   .\kizuna.ps1 new Mon-Projet <racine>
+   .\kizuna.win.ps1 new Mon-Projet <racine>
    # (macOS/Linux : ./kizuna.sh new Mon-Projet <racine>)
    # OU exister déjà : laisser le dossier tel quel, l'agent (via /ap-scan-projets) ajoutera l'assistant (mince) si tu le veux
    ```
@@ -32,7 +32,7 @@
 2. **Compléter** `projet.md` : méthode (`PM2`), les 4 rôles (Sponsor, BM, CP, MOE — logins ou noms).
 3. **Vérifier le bundle + déployer le harness** (une fois, dans `<vault>/projects/Mon-Projet/`) :
    ```
-   ./kizuna.sh sync        # (ou .\kizuna.ps1 sync) — idempotent
+   ./kizuna.sh sync        # (ou .\kizuna.win.ps1 sync) — idempotent
    ```
    Le harness = la copie machine de `.opencode/` du bundle (**agent** + **slash-commandes**) + le `opencode.json` du projet (instructions → `AGENT-projet.md` **du bundle** par chemin absolu + **skills → `.opencode/skills` du bundle** — les skills sont **pointées, jamais copiées** : toujours frais, WP-0050 + `projet.md`).
 4. **Ouvrir la session agent** :

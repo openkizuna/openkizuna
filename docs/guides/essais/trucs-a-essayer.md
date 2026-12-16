@@ -12,7 +12,7 @@
 ```powershell
 cd C:\Users\<user>\AppData\Local\Temp\opencode\essais
 # depuis le repo kit :
-powershell -File <kit>\kizuna.ps1 new Essai <chemin sandbox>
+powershell -File <kit>\kizuna.win.ps1 new Essai <chemin sandbox>
 ```
 
 | # | Truc à essayer | Ce qu'on fait | Ce qu'on regarde | Ce que ça prouve |
