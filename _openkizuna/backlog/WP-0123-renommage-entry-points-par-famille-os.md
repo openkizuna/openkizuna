@@ -10,7 +10,7 @@ sp_id: ""
 op_id: ""
 source: "session du 16/12/2026 — GO verbatim porteur (renommage `.win.ps1`, P1 d'abord, « pas de problème si c'est plus de 100 fichiers ») ; décision 16/12 dans registry/decisions.md"
 créé: 2026-12-16
-mis_a_jour: "2026-12-16 (tracé ; GO P1 donné ; passe A d'exécution en cours)"
+mis_a_jour: "2026-12-16 (P1 COMMITTEE commit 182d986 : 3 git mv + shims zéro-breaking + références actives recâblées + détecteurs de bundle élargis + testé (3 shims délèguent, sortie identique ancien/neuf, syntaxe PS/bash OK) ; P2 Unix à trancher dans une passe dédiée)"
 ---
 
 # WP-0123 — Le renommage des entry-points par famille d'OS
