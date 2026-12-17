@@ -43,9 +43,9 @@ ceux qu'on garde pour challenger mais en gardant à l'esprit qu'ils sont dépré
   fess · graphify · immich-go-pilot · moosh_be · msp-to-openproject · op-api · openkizuna (le
   kit lui-même — exclu du lot, c'est la source) · openpracticelibrary-fr · openproject ·
   pfso-content · rtbf · shell_bonjour · souhaits-famille · sp-obsidian · spo-scraper ·
-  unofficial-work-structure-dictionary ; 2 gitlab : **openkizuna-rtbfIA** (pilote) ·
+  unofficial-work-structure-dictionary ; 2 gitlab : **openkizuna-ia4rtbf** (pilote) ·
   unofficial project data dictionnaries).
-- **Ordre** : **pilote** `openkizuna-rtbfIA` seul (diff → GO → sync → re-test du bootstrap
+- **Ordre** : **pilote** `openkizuna-ia4rtbf` seul (diff → GO → sync → re-test du bootstrap
   v2) → **lot** github (21, le kit exclu) → **lot** gitlab (1) — GO par lot.
 
 ## Tâche 2 — l'audit de dépréciation des WPs
@@ -72,7 +72,7 @@ ceux qu'on garde pour challenger mais en gardant à l'esprit qu'ils sont dépré
 
 - [ ] `okiz rattrapage plan` = la table des 24 (état actuel / diff attendu / action),
       lecture seule.
-- [ ] Le pilote `openkizuna-rtbfIA` sync'ed + re-testé (bootstrap v2 tourne dans le
+- [ ] Le pilote `openkizuna-ia4rtbf` sync'ed + re-testé (bootstrap v2 tourne dans le
       workspace, l'état re-s'affiche, le vocabulaire est v2).
 - [ ] Les 23 restants sync'ed (2 lots, GO par lot) — **preuve** : `git status`/diff par
       workspace = **seulement** les fichiers outillage modifiés.

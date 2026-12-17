@@ -21,7 +21,7 @@ La « Portée 2 » (30/11 : « fork préconfiguré de l'organisation ») devient
 préconfig** : **un fichier config qui se met ENTRE les valeurs par défaut d'openkiz et la
 config locale** — le fork de code disparaît, le **core reste intouchable** (13/12). Le 1ᵉʳ
 cas réel : **`openkizuna-default-config-rtbf`** (RTBF — l'organisation du workspace de test
-`openkizuna-rtbfIA`).
+`openkizuna-ia4rtbf`).
 
 ## Les 4 couches de la cascade (confirmée 15/12)
 
@@ -60,8 +60,8 @@ défauts kit (le code du kit)
       sinon repo local sans forge pattern WP-0110).
 - [ ] **La disparition du fork** : le fork de code `openkizuna-rtbf` (GitLab) est **supprimé**
       (GO 15/12) — après : (a) récupération de ce qui est à garder (les config RTBF → le
-      préconfig) ; (b) le workspace `openkizuna-rtbfIA` pointe sur le préconfig.
-- [ ] **Parité PS + bash** ; recette : 1 préconfig de test appliquée à `openkizuna-rtbfIA`
+      préconfig) ; (b) le workspace `openkizuna-ia4rtbf` pointe sur le préconfig.
+- [ ] **Parité PS + bash** ; recette : 1 préconfig de test appliquée à `openkizuna-ia4rtbf`
       sans toucher au core (la cascade se lit : la valeur effective + sa couche).
 
 ## Notes
