@@ -411,7 +411,9 @@ And the `bootstrap` then allows climbing back up by re-establishing the connecti
 |---|---|---|
 | **agent** | Who dialogues and carries the assistance role | `openkizuna-projet` |
 | **command** | Explicitly triggered action, notably toward the native engine | `/ap-scan-projets`, `/ap-statut-projet` |
-| **skill** | Specialized procedure loaded when the context requires it | coming |
+| **skill** | Specialized procedure loaded when the context requires it | `config-kit` |
+
+**The configuration skill**: every repo of the ecosystem carries a skill that **knows this repo's utilities** (what to wire up, where, how to verify it) — the AI drives them **through deterministic scripts** (user-friendliness + AI-driven adaptation, as few tokens as possible thanks to automation).
 
 The default stack currently uses:
 

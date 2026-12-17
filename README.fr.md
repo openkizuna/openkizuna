@@ -397,7 +397,9 @@ Et le `bootstrap` permet ensuite de remonter l'échelle en rétablissant la conn
 |---|---|---|
 | **agent** | Qui dialogue et porte le rôle d'assistance | `openkizuna-projet` |
 | **command** | Action explicitement déclenchée, notamment vers le moteur natif | `/ap-scan-projets`, `/ap-statut-projet` |
-| **skill** | Procédure spécialisée chargée lorsque le contexte le nécessite | à venir |
+| **skill** | Procédure spécialisée chargée lorsque le contexte le nécessite | `config-kit` |
+
+**Le skill de configuration** : chaque repo de l'écosystème porte un skill qui **connaît les utilitaires** de ce repo (ce qu'il faut brancher, où, comment vérifier) — l'IA les pilote **par scripts déterministes** (convivialité + adaptation par l'IA, le moins de tokens possible grâce à l'automatisation).
 
 La pile par défaut utilise actuellement :
 
@@ -636,7 +638,7 @@ L'assistant se pilote à **3 niveaux**, **chacun fonctionnel seul** — on perd 
 |---|---|---|
 | **agent** | **qui parle** : l'identité et le rôle de l'IA — le protocole `AGENT-projet.md` est chargé comme primary | `openkizuna-projet` |
 | **command** | **ce qu'on déclenche** par nom (slash-commande) — pont vers le moteur natif quand c'est faisable sans IA | `/ap-scan-projets`, `/ap-statut-projet` |
-| **skill** | **comment faire X bien** : un module de procédure chargé à la demande quand la tâche y correspond | (à venir) |
+| **skill** | **comment faire X bien** : un module de procédure chargé à la demande quand la tâche y correspond | `config-kit` (la configuration du kit) |
 
 ## Les 3 modes d'alimentation
 | Mode | Ce qui se passe |
