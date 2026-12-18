@@ -1,16 +1,16 @@
 ---
 wp_id: WP-0123
-titre: "Le renommage des entry-points par famille d'OS — P1 : les 3 entry-points Windows → `.win.ps1` (kizuna/configure/install) + les références actives ; P2 (plus tard) : la passe Unix"
-statut: en-cours
+titre: "Le renommage des entry-points par famille d'OS — P1 : les 3 entry-points Windows → `.win.ps1` (kizuna/configure/install) + les références actives ; P2 tranchée 18/12 : PAS de renommage des `.sh` + signposts cross-OS (P2')"
+statut: fait
 priorite: haute
 type: amelioration
 phase: Suivi-Controle
 roles: [cp]
 sp_id: ""
 op_id: ""
-source: "session du 16/12/2026 — GO verbatim porteur (renommage `.win.ps1`, P1 d'abord, « pas de problème si c'est plus de 100 fichiers ») ; décision 16/12 dans registry/decisions.md"
+source: "session du 16/12/2026 — GO verbatim porteur (renommage `.win.ps1`, P1 d'abord, « pas de problème si c'est plus de 100 fichiers ») ; session du 18/12/2026 — tranchage P2 (question verbatim « XOS ? LinMacX ? os_nix ? » + idée verbatim du signpost + « parfait ») ; décisions 16/12 + 18/12 dans registry/decisions.md"
 créé: 2026-12-16
-mis_a_jour: "2026-12-16 (P1 COMMITTEE commit 182d986 : 3 git mv + shims zéro-breaking + références actives recâblées + détecteurs de bundle élargis + testé (3 shims délèguent, sortie identique ancien/neuf, syntaxe PS/bash OK) ; P2 Unix à trancher dans une passe dédiée)"
+mis_a_jour: "2026-12-18 (FAIT — P2 TRANCHÉE 18/12 : pas de renommage des .sh (le .sh est déjà Unix ; XOS = Apple obsolète, LinMacX = néologisme, nix = le seul token réel mais non nécessaire) + P2' = SIGNPOSTS CROSS-OS exécutés : 3 gardes bash (MINGW*/MSYS*/CYGWIN* → renvoi .win.ps1, WSL passe) + 6 gardes PS (PS7+ non-Windows → renvoi .sh), testés (bash -n OK, parse PS 0 erreur, garde simulé MINGW → message + exit 1) ; headers « la P2 nommera les .sh » recâblés ; P1 = commit 182d986 16/12)"
 ---
 
 # WP-0123 — Le renommage des entry-points par famille d'OS
@@ -43,13 +43,29 @@ compat zéro-breaking (04/11/11/12) s'applique : les noms anciens continuent de 
 - **Test** : les 3 entry-points nouveaux tournent (menu principal affiché, zéro crash) ;
   les 3 anciens tournent (délégation observée).
 
-## P2 — la passe Unix (plus tard, trancher à ce moment)
+## P2 — la passe Unix — **TRANCHÉE 18/12 : l'asymétrique (pas de renommage) + P2' les signposts**
 
-- Les `.sh` du core : `kizuna.sh` / `configure.sh` / `install.sh` + les templates bash.
-- **Le nom à trancher alors** : symétrique (`.unix.sh` ? `.mac.sh` ne collant pas à
-  Linux) vs **asymétrique** (garder `.sh` — le suffixe est déjà la signature Unix) ; la
-  décision se fera sur l'usage réel à ce moment (les modules, les templates v2 de
-  bootstrap, la parité PS/bash exigée partout).
+- **Le tranchage 18/12** (question verbatim « quelle extension peut attirer le regard
+  des 2 ? XOS ? LinMacX ? os_nix ? ») : les `.sh` du core (`kizuna.sh` / `configure.sh`
+  / `install.sh` + les templates bash) **ne sont PAS renommés** — le `.sh` est déjà la
+  signature Unix (Linux, macOS, BSD) ; ajouter un token n'apporterait zéro information
+  et ferait du churning. Candidats écartés : `XOS` (branding Apple 2001-2012, Mac-only
+  obsolète — l'erreur exacte de `.mac.sh`) · `LinMacX` (néologisme, zéro usage, énumère)
+  · `nix` (le seul token réel des deux mondes — la variante si symétrie stricte voulue :
+  `kizuna.nix.sh` + shims, non retenue).
+- **P2' — les signposts cross-OS (idée verbatim porteur 18/12 : « un .sh peut quand même
+  être exécuté sur win, il afficherait simplement "utilisez *.win.ps1" » → GO « parfait »)** :
+  les entry-points **court-nommés** ne plantent pas sur l'autre famille, ils renvoient
+  vers le bon :
+  - les 3 `.sh` : garde bash en tête (`uname -s` = `MINGW*`/`MSYS*`/`CYGWIN*` →
+    `Windows détecté : utilisez l'entry-point Windows — <nom>.win.ps1`, exit 1) ;
+    **WSL passe** (`uname` = `Linux` — c'est un vrai Unix) ;
+  - les 3 `.win.ps1` + les 3 shims `.ps1` : garde PS en tête
+    (`$PSVersionTable.PSVersion.Major -ge 6 -and -not $IsWindows` →
+    `Non-Windows detected: use the Unix entry point - <nom>.sh`, exit 1) ;
+  - le nom **explicite** (`.win.ps1`) = **pas de garde** : choix assumé, il peut échouer.
+  **Testés 18/12** : `bash -n` OK (3) · parse PS 0 erreur (6) · pattern du garde bash
+  simulé MINGW → message + exit 1.
 - **Interdépendance avec D2 (15/12)** : l'entrée unique `okiz` (WP-0117) va fusionner ces
   3 façades en 1 exécutable — **le renommage se fait sur la forme actuelle** ; si
   WP-0117 avance d'abord, c'est lui qui pose le nom final (le WP-0117 sera **amendé**
@@ -58,13 +74,16 @@ compat zéro-breaking (04/11/11/12) s'applique : les noms anciens continuent de 
 
 ## Les critères de réalisation
 
-- [ ] Les 3 `git mv` faits (historique git conservé).
-- [ ] Les références actives recâblées (liste ci-dessus, fichier par fichier).
-- [ ] La compat zéro-breaking en place + **testée** (les anciens noms tournent).
-- [ ] `git grep` : plus aucune référence active aux anciens noms (hors shims + historique).
-- [ ] Commit unique (ou par famille) sur master, message daté 16/12 + référence à la
+- [x] Les 3 `git mv` faits (historique git conservé).
+- [x] Les références actives recâblées (liste ci-dessus, fichier par fichier).
+- [x] La compat zéro-breaking en place + **testée** (les anciens noms tournent).
+- [x] `git grep` : plus aucune référence active aux anciens noms (hors shims + historique).
+- [x] Commit unique (ou par famille) sur master, message daté 16/12 + référence à la
       décision.
-- [ ] La ligne `mis_a_jour` de `fiche.md` porte la passe.
+- [x] La ligne `mis_a_jour` de `fiche.md` porte la passe.
+- [x] **P2 tranchée 18/12** (pas de renommage des `.sh` — l'asymétrique) + décision consignée.
+- [x] **P2' exécutée 18/12** : 9 gardes (3 bash + 6 PS) + testés (bash -n / parse PS /
+      garde simulé MINGW) + headers recâblés.
 
 ## Notes
 

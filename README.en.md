@@ -335,7 +335,7 @@ tools/
     ← the thin-project skeletons + tools
 
 docs/
-    ← getting started and installation
+    ← getting started and installation + the whole architecture (core / preconfig / modules / projects)
 
 _openkizuna/
     ← this repo managed as its own project

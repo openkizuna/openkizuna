@@ -1,5 +1,6 @@
 # install.win.ps1 - SETUP de l'espace de travail openkizuna
-# Nommage par famille d'OS (16/12, WP-0123) : le .win.ps1 = Windows ; la P2 nommera les .sh.
+# Nommage par famille d'OS (16/12, WP-0123) : le .win.ps1 = Windows ; P2 tranchee 16/12 :
+# pas de renommage des .sh (le .sh est deja Unix) + signpost cross-OS (le garde est sous le header).
 # L'ancien nom install.ps1 reste fonctionnel = un shim qui delegue ici (zéro-breaking 16/12).
 # Pure ASCII (Windows PowerShell 5.1 lit les .ps1 en ANSI sans BOM UTF-8).
 # Sans dependance externe : PowerShell natif (Windows PowerShell 5.1+ / pwsh).
@@ -12,6 +13,12 @@
 # RACINES de projets (1..N). Il ne demande JAMAIS de reorganiser des dossiers
 # existants : il les liste, tu valides, et il n'ajoute que manifeste + _openkizuna/.
 
+# Signpost cross-OS (P2' 16/12, WP-0123) : .win.ps1 sur non-Windows (pwsh) -> renvoi
+# vers l'entry-point Unix (ce n'est pas l'OS de ce script, on indique le bon).
+if ($PSVersionTable.PSVersion.Major -ge 6 -and -not $IsWindows) {
+  Write-Host "Non-Windows detected: use the Unix entry point - install.sh"
+  exit 1
+}
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RegDir = Join-Path $Root "_openkizuna/registry"

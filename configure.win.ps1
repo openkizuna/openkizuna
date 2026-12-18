@@ -1,5 +1,6 @@
 # configure.win.ps1 - L'installeur/configurateur de l'openkizuna (WP-0101, tranchage 10/12)
-# Nommage par famille d'OS (16/12, WP-0123) : le .win.ps1 = Windows ; la P2 nommera les .sh.
+# Nommage par famille d'OS (16/12, WP-0123) : le .win.ps1 = Windows ; P2 tranchee 16/12 :
+# pas de renommage des .sh (le .sh est deja Unix) + signpost cross-OS (le garde est juste sous le param).
 # L'ancien nom configure.ps1 reste fonctionnel = un shim qui delegue ici (zéro-breaking 16/12).
 # Point unique d'ENTREE : un MENU (affichage type wizard). Chaque panneau s'ouvre sur un
 # texte "pourquoi" (docs/portail/*.md) puis DELEGUE a l'outil existant : le portail
@@ -33,6 +34,12 @@ param(
   [switch]$Participer
 )
 
+# Signpost cross-OS (P2' 16/12, WP-0123) : .win.ps1 sur non-Windows (pwsh) -> renvoi
+# vers l'entry-point Unix (ce n'est pas l'OS de ce script, on indique le bon).
+if ($PSVersionTable.PSVersion.Major -ge 6 -and -not $IsWindows) {
+  Write-Host "Non-Windows detected: use the Unix entry point - configure.sh"
+  exit 1
+}
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 # Moteur + wizard (16/12 WP-0123) : les noms neufs .win.ps1 d'abord ; le shim kizuna.ps1 /

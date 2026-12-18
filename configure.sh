@@ -20,6 +20,14 @@
 #   ./configure.sh -Doc <nom>          panneau 10 (ouvrir une doc)
 #   ./configure.sh -Portefeuille       alias de -Option 2 (comme -Installation, -Chantiers, -Participer)
 
+# Signpost cross-OS (P2' 16/12, WP-0123) : ce .sh exécuté sous Windows (Git Bash /
+# MSYS2 / Cygwin) -> renvoi vers l'entry-point Windows, sans erreur. WSL passe (uname = Linux).
+case "$(uname -s 2>/dev/null)" in
+  MINGW*|MSYS*|CYGWIN*)
+    echo "Windows détecté : utilisez l'entry-point Windows — $(basename "$0" .sh).win.ps1"
+    exit 1 ;;
+esac
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ASSISTANT="$ROOT/kizuna.sh"
 INSTALL="$ROOT/install.sh"

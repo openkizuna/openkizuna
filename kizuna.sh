@@ -30,6 +30,14 @@
 #
 # La logique de scan/statut vit ICI (source unique) : les commandes opencode /ap-scan-projets /ap-statut-projet l'appellent.
 
+# Signpost cross-OS (P2' 16/12, WP-0123) : ce .sh exécuté sous Windows (Git Bash /
+# MSYS2 / Cygwin) -> renvoi vers l'entry-point Windows, sans erreur. WSL passe (uname = Linux).
+case "$(uname -s 2>/dev/null)" in
+  MINGW*|MSYS*|CYGWIN*)
+    echo "Windows détecté : utilisez l'entry-point Windows — $(basename "$0" .sh).win.ps1"
+    exit 1 ;;
+esac
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # ── Modules (WP-0113/0114/0115 v0) ──────────────────────────────────────────

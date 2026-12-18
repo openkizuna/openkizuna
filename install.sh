@@ -8,6 +8,14 @@
 # RACINES de projets (1..N). Il ne demande JAMAIS de réorganiser des dossiers
 # existants : il les liste, tu valides, et il n'ajoute que manifeste + _openkizuna/.
 
+# Signpost cross-OS (P2' 16/12, WP-0123) : ce .sh exécuté sous Windows (Git Bash /
+# MSYS2 / Cygwin) -> renvoi vers l'entry-point Windows, sans erreur. WSL passe (uname = Linux).
+case "$(uname -s 2>/dev/null)" in
+  MINGW*|MSYS*|CYGWIN*)
+    echo "Windows détecté : utilisez l'entry-point Windows — $(basename "$0" .sh).win.ps1"
+    exit 1 ;;
+esac
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REG_DIR="$ROOT/_openkizuna/registry"
 OLD_CONN="$REG_DIR/connexions.md"   # bloc wizard ANCIEN (migration WP-0017)

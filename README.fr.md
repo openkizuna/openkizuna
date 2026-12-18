@@ -574,7 +574,7 @@ Le contenu vit dans la doc — le readme pointe :
 > Tes projets sont déjà organisés (ex. `code/github/…` + `code/gitlab/…`) ? Garde-les ainsi :
 > l'assistant travaille sur des **racines de projets** (plusieurs dossiers), il ne demande pas de coffre monolithe.
 
-**Comment commencer (machine neuve, zéro contexte)** → [`docs/comment-commencer.md`](docs/comment-commencer.md) · Parcours complet → [`docs/prise-en-main.md`](docs/prise-en-main.md) · détails d'installation → [`docs/install.md`](docs/install.md) · **guide complet (6 chapitres : exemples, installation, perspectives, personnalisation, connexions, méthodes)** → [`docs/guide.md`](docs/guide.md)
+**Comment commencer (machine neuve, zéro contexte)** → [`docs/comment-commencer.md`](docs/comment-commencer.md) · Parcours complet → [`docs/prise-en-main.md`](docs/prise-en-main.md) · détails d'installation → [`docs/install.md`](docs/install.md) · **guide complet (6 chapitres : exemples, installation, perspectives, personnalisation, connexions, méthodes)** → [`docs/guide.md`](docs/guide.md) · **l'architecture de l'ensemble (core / préconfig / modules / projets, la mécanique de bout en bout)** → [`docs/architecture.md`](docs/architecture.md)
 
 ## Le bundle (arborescence)
 ```
@@ -588,7 +588,7 @@ methode/                     ← les MÉTHODES : methode/<M>/<lang>/ — `generi
 modules.json                 ← la LISTE des modules du bundle (1 entree = 1 repo : `method-*` / `plugin-*` / `practice-*` de l'org openkizuna) — versionne
 modules/                     ← la CACHE des modules fetches (etat local, gitignoree : `kizuna modules` / auto-liaison au demarrage)
 tools/                       ← templates/ (les gabarits des projets minces : lanceur, bootstrap, gitignore, fiche) + gen_templates.py
-docs/                        ← prise en main + installation (marteau / coffre) + guide (6 chapitres)
+docs/                        ← prise en main + installation (marteau / coffre) + guide (6 chapitres) + architecture de l'ensemble
 _openkizuna/                 ← INCEPTION : le repo mené comme son propre projet PM² (fiche + backlog + journal + registry)
 ```
 > ⭐ **Le projet est MINCE** : `kizuna new` crée un projet qui ne contient que la **doc** (`projet.md` + le dossier kit `_openkizuna/` : l'état **et** les phases `01..05`), la **config de connexion** (`_openkizuna/registry/connexions.md` partagée + `connexions.local.md` machine), le **lanceur mince** (`kizuna.ps1/.sh`) et le **bootstrap** (`bootstrap.ps1/.sh`). Le reste — templates, checklists, protocole, harness `.opencode/` — **reste dans le bundle**. C'est pour ça qu'un projet sync chez un tiers reste lisible, et c'est pour ça que le bootstrap existe : **sans IA**, il retablit le lien vers le bundle (pointer / chercher / installer), en **annonçant + confirmant chaque action**, puis propose le harness opencode.

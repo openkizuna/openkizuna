@@ -1,5 +1,6 @@
 # kizuna.win.ps1 - openkizuna : ENTRY-POINT WINDOWS (natif, deterministe, sans IA, sans dependance)
-# Nommage par famille d'OS (16/12, WP-0123) : le .win.ps1 = Windows ; la P2 nommera les .sh.
+# Nommage par famille d'OS (16/12, WP-0123) : le .win.ps1 = Windows ; P2 tranchee 16/12 :
+# pas de renommage des .sh (le .sh est deja Unix) + signpost cross-OS (voir le garde en bas du header).
 # L'ancien nom kizuna.ps1 reste fonctionnel = un shim qui delegue ici (zéro-breaking 16/12).
 # Principe : tout ce qui est faisable sans IA se fait sans IA.
 #   - l'IA (l'agent opencode) n'intervient QUE pour : conduire (mode B), ecouter (mode C), decider (add-ons).
@@ -14,7 +15,7 @@
 #   - le bootstrap (bootstrap.ps1/.sh, dans le projet) retablit le bundle SANS IA : pointer/chercher/installer,
 #     en annoncant + confirmant avant chaque action, puis propose le harness opencode.
 #
-# Usage : .\kizuna.win.ps1 <cmd> [args]  (macOS/Linux : ./kizuna.sh <cmd> [args] - nommage Unix a trancher en P2)
+# Usage : .\kizuna.win.ps1 <cmd> [args]  (macOS/Linux : ./kizuna.sh <cmd> [args])
 #   scan               liste les projets des racines (assistes / pourraient / sans signal)
 #   statut <projet>    phase + gate + avancement d'un projet (sans argument : le projet courant, ou la liste)
 #   liste              les chantiers (nom + methode + phase + gate) - depuis le kit ou les racines (full : + le scan)
@@ -32,6 +33,12 @@
 # Pure ASCII (Windows PowerShell 5.1 lit les .ps1 en ANSI sans BOM UTF-8).
 # La logique de scan/statut vit ICI (source unique) : les commandes opencode /ap-scan-projets /ap-statut-projet l'appellent.
 
+# Signpost cross-OS (P2' 16/12, WP-0123) : .win.ps1 sur non-Windows (pwsh) -> renvoi
+# vers l'entry-point Unix (ce n'est pas l'OS de ce script, on indique le bon).
+if ($PSVersionTable.PSVersion.Major -ge 6 -and -not $IsWindows) {
+  Write-Host "Non-Windows detected: use the Unix entry point - kizuna.sh"
+  exit 1
+}
 $ErrorActionPreference = "Stop"
 # PSScriptRoot (et pas $MyInvocation.MyCommand.Path) : robuste quel que soit le mode d'appel
 # (-File, & depuis un autre script, dot-sourcing). = le dossier qui contient ce script.
