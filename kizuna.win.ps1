@@ -258,6 +258,22 @@ function Ask-Dossier([string]$q, [string]$defaut = "") {
   }
 }
 
+# Confirmation avant creation d'un chemin EXACT (annonce + confirmation, WP-0125 - pattern
+# bootstrap de la decision 04/11). Retourne $true = continuer, $false = annuler.
+# Mode non interactif (stdin redirige / ASSISTANT_NO_WIZARD) : pas de question - la
+# destination est affichee et on continue (le mode machine ne doit jamais s'arreter sur
+# une entree fermee). EOF a la question = annuler.
+function Confirm-Creation([string]$target) {
+  if (-not (Test-Wizard)) {
+    Write-Host ("  Sera cree : {0}" -f $target)
+    return $true
+  }
+  Write-Host ("  Le projet sera cree ici : {0}" -f $target)
+  $n = Ask-Choix "Creer a cette adresse ?" @("oui","annuler") 1
+  if ($n -eq 0) { return $false }
+  return $true
+}
+
 # Les projets des racines (1 dossier avec projet.md ou <meta>/fiche.md = 1 projet).
 function Get-Projets {
   $seen = @{}; $rows = @()
@@ -938,6 +954,7 @@ function Cmd-New([string]$name, [string]$rootOverride, [bool]$doc) {
   }
   if ($doc) {
     # Projet sans code (WP-0019) : SEUL le dossier kit est cree (fiche + squelette + phases), pas le kit.
+    if (-not (Confirm-Creation $target)) { Write-Host "  Annule : rien n'a ete cree."; return }
     $date = Get-Date -Format "yyyy-MM-dd"
     $utf8 = New-Object System.Text.UTF8Encoding($false)
     $phaseDirs = @(Get-ChildItem -Path (Join-Path $Root "methode/PM2/fr") -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^0[0-9] ' } | ForEach-Object { "$target/$MetaFolder/$($_.Name)" })
@@ -958,6 +975,7 @@ function Cmd-New([string]$name, [string]$rootOverride, [bool]$doc) {
     Write-Host "    sans l'agent : ouvrir $MetaFolder/fiche.md et travailler le markdown directement"
     return
   }
+  if (-not (Confirm-Creation $target)) { Write-Host "  Annule : rien n'a ete cree."; return }
   New-Item -ItemType Directory -Force -Path $target | Out-Null
   $res = Deploy-Kit -Target $target -Nom $name
   Write-Host ""

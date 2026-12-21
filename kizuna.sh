@@ -371,6 +371,22 @@ ask_dossier() { # ask_dossier <question> [defaut] -> REPLY = dossier EXISTANT (c
   done
 }
 
+# confirm_creation <chemin> -> 0 = continuer, 1 = annuler (WP-0125 : annonce +
+# confirmation avant création — pattern bootstrap de la décision 04/11). Mode non
+# interactif (stdin redirigé / ASSISTANT_NO_WIZARD) : pas de question — la destination
+# est affichée et on continue (le mode machine ne doit jamais s'arrêter sur une entrée
+# fermée). EOF à la question = annuler.
+confirm_creation() {
+  local target="$1"
+  wizard_on || { printf '  Sera créé : %s\n' "$target" >&2; return 0; }
+  printf '  Le projet sera créé ici : %s\n' "$target" >&2
+  ask_choix "Créer à cette adresse ?" 1 "oui" "annuler" || return 1
+  case "$REPLY" in
+    0) return 1 ;;
+  esac
+  return 0
+}
+
 projets_paths() { # projets_paths -> 1 chemin de projet par ligne (projet.md ou <meta>/fiche.md)
   local r d seen=" "
   while IFS= read -r r; do
@@ -1050,6 +1066,7 @@ cmd_new() {
   done
   if [ "$doc" = "1" ]; then
     # Projet sans code (WP-0019) : SEUL le dossier kit est créé (fiche + squelette + phases), pas le kit.
+    confirm_creation "$target" || { echo "  Annulé : rien n'a été créé."; return; }
     local date; date="$(date +%F)"
     mkdir -p "$target/$META/backlog" "$target/$META/logs" "$target/$META/report" "$target/$META/registry"
     local pd
@@ -1069,6 +1086,7 @@ cmd_new() {
     echo "    sans l'agent : ouvrir $META/fiche.md et travailler le markdown directement"
     return
   fi
+  confirm_creation "$target" || { echo "  Annulé : rien n'a été créé."; return; }
   mkdir -p "$target"
   local skipfile; skipfile="$(mktemp)"
   local copied
