@@ -26,7 +26,7 @@
 #   menu              les actions à envisager AU VU DE L'ÉTAT (projet courant ou portefeuille) — WP-0039
 #   journal-watch       watcher du journal des échanges : ouvre l'éditeur de note à chaque création/modification (WP-0049)
 #   modules           les modules déclarés dans modules.json (fetch + merge des skills) - WP-0113/0114/0115
-#   ? / (aucun arg)    ce menu (toutes les commandes)
+#   ? / (aucun arg)    le menu (contextuel WP-0126 : dans un projet = les actions projet ; hors projet = toutes les commandes)
 #
 # La logique de scan/statut vit ICI (source unique) : les commandes opencode /ap-scan-projets /ap-statut-projet l'appellent.
 
@@ -1650,14 +1650,49 @@ cmd_journal_watch() {
   esac
 }
 
+# Menu sans arg / "?" (WP-0126) : CONTEXTUEL — même test que cmd_menu (WP-0039) :
+# dans un projet (is_projet du CWD) = le menu PROJET (les actions projet seulement ;
+# les commandes portefeuille n'ont pas de sens depuis un dossier projet) ; hors projet
+# (racine du bundle, ~/bin, ...) = le menu COMPLET. Aucune commande n'est supprimée :
+# scan/liste/new/add/install restent invocables explicitement depuis un projet.
 show_menu() {
+  if is_projet "$(pwd)"; then show_menu_projet; else show_menu_kit; fi
+}
+
+show_menu_projet() {
+  local leaf; leaf="$(basename "$(pwd)")"
+  cat <<EOF
+
+================================================
+ assistant - menu : $leaf  (projet - sans IA : rapide, gratuit)
+  PM2 : Lancement → Planification → Exécution → Clôture  (1 gate = 1 checklist par phase)
+================================================
+  statut               le statut du projet courant (sans argument)
+  sync [--force-harness]  vérifier le bundle (version) + le harness opencode (remplace update - WP-0025)
+  bootstrap          (ré)installer le bundle sur cette machine : pointer / chercher / installer + harness
+  modules            les modules déclarés dans modules.json (fetch + merge des skills) — WP-0113/0114/0115
+  remark <texte>       journal des remarques au vol (remontée au projet assistant)
+  commence <nom>       → L'AGENT : ouvre opencode dans le projet (conduite, mode B/C)
+   menu                 les actions à envisager AU VU DE L'ÉTAT (projet courant ou portefeuille) — WP-0039
+   journal-watch [-statut|-stop]  watcher du journal des échanges : ouvre l'éditeur (note_editor) à chaque création/modification — WP-0049
+  ?                  le menu COMPLET (aussi les commandes portefeuille, qui restent invocables explicitement)
+
+  Les commandes portefeuille (scan / liste / new / add / install) vivent dans le BUNDLE (le corps du kit) : depuis la racine du bundle  $ROOT
+  Une option manquante ? Elle est demandée (wizard) — jamais un refus.  (WP-0106)
+  Mode non interactif : ASSISTANT_NO_WIZARD=1   |   Forcer les questions : ASSISTANT_WIZARD=oui
+
+EOF
+}
+
+show_menu_kit() {
   cat <<'EOF'
 
 ================================================
  assistant - menu  (sans IA : rapide, gratuit)
+================================================
   PM2 : Lancement → Planification → Exécution → Clôture  (1 gate = 1 checklist par phase)
   methode/ : les méthodes (PM2/fr — à venir : PfM2, PMFLEX, SAFe, Scrum, PRINCE2, Lean…)
-================================================
+
   -- Gérer les projets (depuis le kit ou les racines) --
   scan                 les projets des racines : assistés (mince / copie complète) / pourraient / sans signal
   liste                les chantiers (nom + méthode + phase + gate)
@@ -1678,6 +1713,7 @@ show_menu() {
    journal-watch [-statut|-stop]  watcher du journal des échanges : ouvre l'éditeur (note_editor) à chaque création/modification — WP-0049
   ? / (aucun arg)      ce menu (toutes les commandes)
 
+  Dans un dossier projet, sans arg = le menu PROJET (les actions projet seulement) — WP-0126
   Une option manquante ? Elle est demandée (wizard) — jamais un refus.  (WP-0106)
   Mode non interactif : ASSISTANT_NO_WIZARD=1   |   Forcer les questions : ASSISTANT_WIZARD=oui
 
@@ -1715,7 +1751,7 @@ case "$c" in
   commence) cmd_commence "${2:-}" ;;
   menu) cmd_menu ;;
   journal-watch) shift; cmd_journal_watch "$@" ;;
-  \?) show_menu ;;
+  \?) show_menu_kit ;;
   *)
     # WP-0106 : commande inconnue -> on demande l'acte, on ne râle pas.
     if wizard_on; then

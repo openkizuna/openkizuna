@@ -28,7 +28,7 @@
 #   commence <nom>     -> l'agent : ouvre opencode dans le projet (handoff)
 #   menu              les actions a envisager AU VU DE L'ETAT (projet courant ou portefeuille) - WP-0039
 #   journal-watch       watcher du journal des echanges : ouvre l'editeur de note a chaque creation/modification (WP-0049)
-#   ? / (aucun arg)    ce menu (toutes les commandes)
+#   ? / (aucun arg)    le menu (contextuel WP-0126 : dans un projet = les actions projet ; hors projet = toutes les commandes)
 #
 # Pure ASCII (Windows PowerShell 5.1 lit les .ps1 en ANSI sans BOM UTF-8).
 # La logique de scan/statut vit ICI (source unique) : les commandes opencode /ap-scan-projets /ap-statut-projet l'appellent.
@@ -313,24 +313,20 @@ function Deploy-Kit([string]$target, [string]$nom) {
   $skipped = @()
 
   # 1) projet.md : copie du template avec pre-remplissage (nom + date)
-  $pmdSrc = Join-Path $Root "projet.md"
+  #    WP-0126 : le template = tools/templates/projet.md (VIERGE, {{NOM}}/{{DATE}}).
+  #    L'ancienne source (le projet.md DU KIT - la fiche du kit, remplie) produisait des
+  #    projets COPIES byte-identiques du kit : le pre-remplissage ne touchait que les
+  #    valeurs vides (key: ""), absentes d'une fiche remplie. Cas reel : cmdb (22/12).
+  $pmdSrc = Join-Path $Root "tools/templates/projet.md"
   if (Test-Path (Join-Path $target "projet.md")) {
     $skipped += "projet.md"
-  } else {
-    $lines = [System.IO.File]::ReadAllLines($pmdSrc, [System.Text.Encoding]::UTF8)
-    $out = @()
-    foreach ($l in $lines) {
-      $repl = $null
-      if ($l -match '^([A-Za-z][A-Za-z0-9\p{L}]*)[ \t]*:[ \t]*""[ \t]*$') {
-        $key = $Matches[1]
-        if ($key -eq "projet") { $repl = "projet: `"${nom}`"" }
-        elseif ($key -like "cr*") { $repl = "${key}: ${date}" }   # cree : date
-      } elseif ($l.Trim() -eq "# <Nom du projet>") { $repl = "# ${nom}" }
-      if ($null -ne $repl) { $out += $repl; continue }
-      $out += $l.Replace("<AAAA-MM-JJ>", $date)
-    }
-    [System.IO.File]::WriteAllLines((Join-Path $target "projet.md"), $out, $utf8)
+  } elseif (Test-Path $pmdSrc) {
+    $pmd = [System.IO.File]::ReadAllText($pmdSrc, [System.Text.Encoding]::UTF8)
+    $pmd = $pmd.Replace("{{NOM}}", $nom).Replace("{{DATE}}", $date)
+    [System.IO.File]::WriteAllText((Join-Path $target "projet.md"), $pmd, $utf8)
     $copied += 1
+  } else {
+    $skipped += "projet.md (template absent : tools/templates/projet.md)"
   }
 
   # 2) Dossiers de phases (01..05) VIDES DANS LE DOSSIER KIT (WP-0112, 12/12) :
@@ -1419,7 +1415,40 @@ function Cmd-JournalWatch([string[]]$ex) {
   }
 }
 
+# Menu sans arg / "?" (WP-0126) : CONTEXTUEL - le meme test que Cmd-Menu (WP-0039) :
+# dans un projet (Test-ProjectDir du CWD) = le menu PROJET (les actions projet seulement ;
+# les commandes portefeuille n'ont pas de sens depuis un dossier projet) ; hors projet
+# (racine du kit, ~/bin, ...) = le menu COMPLET. Aucune commande n'est supprimee :
+# scan/liste/new/add/install restent invocables explicitement depuis un projet.
 function Show-Menu {
+  if (Test-ProjectDir (Get-Location).Path) { Show-Menu-Projet } else { Show-Menu-Kit }
+}
+
+function Show-Menu-Projet {
+  $leaf = Split-Path (Get-Location).Path -Leaf
+  Write-Host ""
+  Write-Host "================================================"
+  Write-Host " assistant - menu : $leaf  (projet - sans IA : rapide, gratuit)"
+  Write-Host "================================================"
+  Write-Host "  PM2 : Lancement -> Planification -> Execution -> Cloture  (1 gate = 1 checklist par phase)"
+  Write-Host ""
+  Write-Host "  statut               le statut du projet courant (sans argument)"
+  Write-Host "  sync [--force-harness]  verifier le bundle (version) + le harness opencode (remplace update - WP-0025)"
+  Write-Host "  bootstrap          (re)installer le bundle sur cette machine : pointer / chercher / installer + harness"
+  Write-Host "  modules            les modules declares dans modules.json (fetch + merge des skills) - WP-0113/0114/0115"
+  Write-Host "  remark <texte>       journal des remarques au vol (remontee au projet assistant)"
+  Write-Host "  commence <nom>       -> L'AGENT : ouvre opencode dans le projet (conduite, mode B/C)"
+  Write-Host "  menu               les actions a envisager AU VU DE L'ETAT (projet courant ou portefeuille) - WP-0039"
+  Write-Host "  journal-watch [-statut|-stop]  watcher du journal des echanges : ouvre l'editeur (note_editor) a chaque creation/modification - WP-0049"
+  Write-Host "  ?                  le menu COMPLET (aussi les commandes portefeuille, qui restent invocables explicitement)"
+  Write-Host ""
+  Write-Host "  Les commandes portefeuille (scan / liste / new / add / install) vivent dans le BUNDLE (le corps du kit) : depuis la racine du bundle  $Root"
+  Write-Host "  Une option manquante ? Elle est demandee (wizard) - jamais un refus.  (WP-0106)"
+  Write-Host "  Mode non interactif : ASSISTANT_NO_WIZARD=1   |   Forcer les questions : ASSISTANT_WIZARD=oui"
+  Write-Host ""
+}
+
+function Show-Menu-Kit {
   Write-Host ""
   Write-Host "================================================"
   Write-Host " assistant - menu  (sans IA : rapide, gratuit)"
@@ -1440,12 +1469,14 @@ function Show-Menu {
   Write-Host "  statut               le statut du projet courant (sans argument)"
   Write-Host "  sync [--force-harness]  verifier le bundle (version) + le harness opencode (remplace update - WP-0025)"
   Write-Host "  bootstrap          (re)installer le bundle sur cette machine : pointer / chercher / installer + harness"
+  Write-Host "  modules            les modules declares dans modules.json (fetch + merge des skills) - WP-0113/0114/0115"
   Write-Host "  remark <texte>       journal des remarques au vol (remontee au projet assistant)"
   Write-Host "  commence <nom>       -> L'AGENT : ouvre opencode dans le projet (conduite, mode B/C)"
   Write-Host "  menu               les actions a envisager AU VU DE L'ETAT (projet courant ou portefeuille) - WP-0039"
   Write-Host "  journal-watch [-statut|-stop]  watcher du journal des echanges : ouvre l'editeur (note_editor) a chaque creation/modification - WP-0049"
   Write-Host "  ? / (aucun arg)      ce menu (toutes les commandes)"
   Write-Host ""
+  Write-Host "  Dans un dossier projet, sans arg = le menu PROJET (les actions projet seulement) - WP-0126"
   Write-Host "  Une option manquante ? Elle est demandee (wizard) - jamais un refus.  (WP-0106)"
   Write-Host "  Mode non interactif : ASSISTANT_NO_WIZARD=1   |   Forcer les questions : ASSISTANT_WIZARD=oui"
   Write-Host ""
@@ -1594,7 +1625,7 @@ switch -regex ($c) {
   '^commence$' { Cmd-Commence $args[1] }
   '^menu$' { Cmd-Menu }
   '^journal-watch$' { $ex = @(); if ($args.Count -ge 2) { $ex = @($args[1..($args.Count - 1)]) }; Cmd-JournalWatch $ex }
-  '^\?$' { Show-Menu }
+  '^\?$' { Show-Menu-Kit }
   default {
     # WP-0106 : commande inconnue -> on demande l'acte, on ne rale pas.
     if (Test-Wizard) {
