@@ -313,7 +313,7 @@ function Deploy-Kit([string]$target, [string]$nom) {
   $skipped = @()
 
   # 1) projet.md : copie du template avec pre-remplissage (nom + date)
-  #    WP-0126 : le template = tools/templates/projet.md (VIERGE, {{NOM}}/{{DATE}}).
+  #    WP-0127 : le template = tools/templates/projet.md (VIERGE, {{NOM}}/{{DATE}}).
   #    L'ancienne source (le projet.md DU KIT - la fiche du kit, remplie) produisait des
   #    projets COPIES byte-identiques du kit : le pre-remplissage ne touchait que les
   #    valeurs vides (key: ""), absentes d'une fiche remplie. Cas reel : cmdb (22/12).

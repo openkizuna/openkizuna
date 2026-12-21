@@ -427,16 +427,18 @@ deploy_kit() {
   local copied=0; local skipped=()
 
   # 1) projet.md : copie du template avec pré-remplissage (nom + date), sans écraser
-  #    (sed simple et déterministe — même logique que le .ps1 : projet, créé, titre, <AAAA-MM-JJ>)
+  #    WP-0127 : le template = tools/templates/projet.md (VIERGE, {{NOM}}/{{DATE}}).
+  #    L'ancienne source (le projet.md DU KIT — la fiche du kit, remplie) produisait des
+  #    projets COPIES byte-identiques du kit : le pré-remplissage ne touchait que les
+  #    valeurs vides (key: ""), absentes d'une fiche remplie. Cas réel : cmdb (22/12).
   if [ -e "$target/projet.md" ]; then skipped+=("projet.md")
-  else
+  elif [ -f "$ROOT/tools/templates/projet.md" ]; then
     nomsed="$(printf '%s' "$nom" | sed -e 's/[\/&\\]/\\&/g')"   # sécurise / & \
-    sed -e "s/^projet: \"\"/projet: \"${nomsed}\"/" \
-        -e "s/^créé: \"\"/créé: ${date}/" \
-        -e "s/^# <Nom du projet>$/# ${nomsed}/" \
-        -e "s/<AAAA-MM-JJ>/${date}/g" \
-        "$ROOT/projet.md" > "$target/projet.md"
+    sed -e "s/{{NOM}}/${nomsed}/g" -e "s/{{DATE}}/${date}/g" \
+      "$ROOT/tools/templates/projet.md" > "$target/projet.md"
     copied=$((copied+1))
+  else
+    skipped+=("projet.md (template absent : tools/templates/projet.md)")
   fi
 
   # 2) Dossiers de phases (01..05) VIDES DANS LE DOSSIER KIT (WP-0112, 12/12) :
