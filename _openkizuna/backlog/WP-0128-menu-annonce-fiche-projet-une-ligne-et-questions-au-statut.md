@@ -8,9 +8,9 @@ phase: Planification
 roles: [cp]
 sp_id: ""
 op_id: ""
-source: "session du 22/12/2026 (réflexion générale OpenKizuna, née du test du menu dans un projet de test externe — sans nom dans ce repo, instruction porteur 22/12) — verbatim : « Quand je suis dans un projet je suis là pour le projet. Ca pourrait être rappelé ici : Annonce de session : devant le nom rappeller les éléments de la fiche projet en une ligne : Nom - phase - Méthode - Répertoire. pas besoin de la ligne vide dans le tableau. » + « Mode ABC ca ne parle pas aux gens. Il [doit] poser la question sur ce que l'utilisateur veut faire et lui proposer selon le statut » (5 intentions verbatim ci-dessous) + « il y a tellement de possibilités pour l'auxiliaire. Qu'il ne devrait pas y avoir amené trop. Strict. Un simple statut. doit laisser l'utilisateur faire sa demande. Le menu lui va venir plus de skills. Donc on va devoir mettre en place, pour tout OpenKizuna, un skill de soutien, de conseil pour choisir la bonne méthode ou la bonne activité à faire en l'état. Mais toujours en laissant comprendre à l'utilisateur que l'on fait d'abord ce que lui a en tête. »"
+source: "session du 22/12/2026 (réflexion générale OpenKizuna, née du test du menu dans un projet de test externe — sans nom dans ce repo, instruction porteur 22/12) — verbatim : « Quand je suis dans un projet je suis là pour le projet. Ca pourrait être rappelé ici : Annonce de session : devant le nom rappeller les éléments de la fiche projet en une ligne : Nom - phase - Méthode - Répertoire. pas besoin de la ligne vide dans le tableau. » + « Mode ABC ca ne parle pas aux gens. Il [doit] poser la question sur ce que l'utilisateur veut faire et lui proposer selon le statut » (5 intentions verbatim ci-dessous) + « il y a tellement de possibilités pour l'auxiliaire. Qu'il ne devrait pas y avoir amené trop. Strict. Un simple statut. doit laisser l'utilisateur faire sa demande. Le menu lui va venir plus de skills. Donc on va devoir mettre en place, pour tout OpenKizuna, un skill de soutien, de conseil pour choisir la bonne méthode ou la bonne activité à faire en l'état. Mais toujours en laissant comprendre à l'utilisateur que l'on fait d'abord ce que lui a en tête. » + « Cela a toute mon hésitation, et j'ai envie de dire il faut que le menu y soit très cadrant pour fixer. Le cadre de l'activité est très souple. pour ce qu'on va faire, c'est-à-dire cadrer si on est bien en train de travailler sur le projet cible, et d'ailleurs ça doit être le comportement par défaut, ou si on veut faire quelque chose d'un côté, comme configurer OpenKizuna ou comment faire de l'entretien ou des trucs comme ça. » (tranché 22/12 — le menu = le cadrage par défaut, pas une liste de propositions)"
 créé: 2026-12-22
-mis_a_jour: "2026-12-22 (tracé sur verbatim — feedback du test terrain de WP-0039/N-047 ; **v2 22/12** : la réflexion est plus large que le menu — les 3 surfaces strictes + le skill de conseil ; **traces du projet de test purgées 22/12** : repo public = aucune référence au projet de test)"
+mis_a_jour: "2026-12-22 (tracé sur verbatim — feedback du test terrain de WP-0039/N-047 ; **v2 22/12** : la réflexion est plus large que le menu — les 3 surfaces strictes + le skill de conseil ; **v3 22/12** : tranché — le menu = « très cadrant, pour fixer », le **comportement PAR DÉFAUT = le projet cible** (« on travaille bien sur la cible ? ») + les entrées « à côté » = les skills (configurer OpenKizuna, faire un entretien, …) ; le conseil = une entrée « à côté », le menu n'est PAS remplacé par le conseil ; **traces du projet de test purgées 22/12** : repo public = aucune référence au projet de test)"
 ---
 
 # WP-0128 — La posture de l'auxiliaire : surfaces strictes, demandes d'abord, le menu par les skills
@@ -51,27 +51,43 @@ L'annonce rappelle la fiche projet **en une ligne, devant le nom** (verbatim 22/
   `gate_suivant`) — rien de re-établi à la main.
 - `[À confirmer : le gate reste-t-il dans la ligne d'annonce ou dans le détail ?]`
 
-## 2. Le menu — la question, puis les skills
+## 2. Le menu — « très cadrant, pour fixer » (tranché 22/12)
 
 « Mode ABC ça ne parle pas aux gens » : les **modes A/B/C disparaissent de
 l'affichage** (la mécanique interne du protocole reste — seul le langage change).
 
-- **D'abord, la question** : *ce que tu veux faire ?* — **ensuite, les propositions
-  selon le statut** (le gate reste la règle : rien de la phase suivante tant que le
-  gate n'est pas vert).
-- **Le menu = les skills** : chaque entrée du menu pointe vers **une skill** (une
-  activité soutenue) ; la liste **grandit avec les skills** — le menu ne réimplimente
-  rien, il **route** (règle du portail, 08/12).
-- Les 5 intentions **verbatim** du 22/12 (le mapping skill par skill = le fil de
-  réalisation de ce WP) :
+**Le menu est TRÈS CADRANT, pour fixer** (verbatim 22/12 : « il faut que le menu y
+soit très cadrant pour fixer ») : il ne **propose** pas une liste d'actions, il
+**pince le cadre** de ce que l'on fait. **Le cadre de l'activité est souple** — le
+menu ne fige rien, mais il **pose le cadre** :
 
-| # | Intention (verbatim) | Skill visé [mapping à trancher] |
+- **Le comportement PAR DÉFAUT = le projet cible** : le menu s'ouvre sur **le
+  cadrage — « on est bien en train de travailler sur le projet cible ? »** : le
+  projet (la ligne d'annonce §1 : Nom — phase — Méthode — Répertoire), la phase
+  courante, le gate, et **la prochaine action du projet** (le prochain artefact dû —
+  le gate reste la règle : rien de la phase suivante tant que le gate n'est pas
+  vert). C'est ce que l'on fait **d'abord** : celui qui ouvre le menu est **posé sur
+  la cible**, pas devant une liste.
+- **Les entrées « à côté »** (le cadre est souple : on peut en sortir) : ce que
+  l'on veut faire **d'un côté** — **configurer OpenKizuna**, **faire un entretien**
+  (remplir un document par l'entretien du template), … — ce sont **les skills**
+  (1 skill = 1 activité soutenue ; le menu **grandit avec les skills**, il
+  **route** et ne réimplimente rien — règle du portail, 08/12).
+- **Le conseil** (§3) est **une entrée « à côté »** (quand l'utilisateur hésite),
+  **pas** le remplacement du menu : le menu reste la surface du **cadrage**.
+
+Les intentions **verbatim** du 22/12 (le mapping = le fil de réalisation de ce WP) :
+
+| # | Intention (verbatim) | Surface visée [mapping à trancher] |
 |---|---|---|
-| 1 | Compléter les documents recommandés de l'activité | la skill du prochain artefact dû (les `ap-pm2-XX` existent — 22 skills PM²) |
-| 2 | Ajouter des éléments de travail (déclarer des objectifs, tâches, …) | le module tâches (WP-0096/SP) + le backlog kit |
-| 3 | Configurer les préférences de l'auxiliaire | `configure` (existant — à transformer en skill si la règle menu=skills s'applique) |
-| 4 | Faire un audit | **n'existe pas** — à tracer (candidat skill + WP dédié) |
-| 5 | Préparer une session avec des participants | **WP-0080** (préparation réunion — a-faire) |
+| — | **Le défaut : on est bien en train de travailler sur le projet cible ?** | **le cadrage** (défaut du menu — la ligne d'annonce §1 + la prochaine action du projet) |
+| 1 | Compléter les documents recommandés de l'activité | = **le défaut lui-même** (le prochain artefact dû ; les `ap-pm2-XX` — 22 skills PM² — le remplissent) |
+| 2 | Ajouter des éléments de travail (déclarer des objectifs, tâches, …) | « à côté » — le module tâches (WP-0096/SP) + le backlog kit |
+| 3 | Configurer les préférences de l'auxiliaire | « à côté » — `configure` (existant) |
+| — | Faire un entretien (« comment faire de l'entretien ») | « à côté » — l'entretien du template = la mécanique de remplissage (la skill par artefact) |
+| 4 | Faire un audit | « à côté » — **n'existe pas** : à tracer (candidat skill + WP dédié) |
+| 5 | Préparer une session avec des participants | « à côté » — **WP-0080** (préparation réunion — a-faire) |
+| — | Choisir la bonne méthode / la bonne activité en l'état (quand on hésite) | « à côté » — **le skill de conseil** (§3) |
 
 ## 3. Le skill de conseil — « la bonne méthode / la bonne activité en l'état »
 
@@ -104,11 +120,11 @@ Le **nouveau skill** demandé verbatim (22/12) : un **soutien de conseil** pour
 | Surface | Rôle | État 22/12 |
 |---|---|---|
 | `statut` | l'état, strict, **sans proposition** | à assainir (supprimer les actions proposées de la surface `statut`) |
-| `menu` | la question + les skills + le conseil (le gate filtre) | v1 existant (WP-0039) — à réorganiser en menu=skills |
-| le conseil | « la bonne méthode / la bonne activité en l'état » | **nouveau skill** (§3) |
+| `menu` | **le cadrage** (« très cadrant, pour fixer ») : défaut = le projet cible + les entrées « à côté » = les skills (le gate filtre) | **tranché 22/12 (v3)** — le v1 « actions à envisager » (WP-0039) est **réorganisé** en cadrage (défaut) + skills (« à côté ») |
+| le conseil | « la bonne méthode / la bonne activité en l'état » (quand l'utilisateur hésite) | **nouveau skill** (§3) — **une entrée « à côté »** du menu, pas son remplacement |
 
-  `[À confirmer : le `menu` natif actuel (les « actions à envisager ») passe-t-il tel
-  quel sur la surface du conseil, ou est-il remplacé par le menu=skills + le skill ?]`
+  `[À trancher à l'implémentation : la forme exacte du défaut (la ligne d'annonce §1 +
+  la prochaine action du projet) + l'ordre des entrées « à côté ».]`
 
 ## Les critères de réalisation
 
@@ -118,9 +134,12 @@ Le **nouveau skill** demandé verbatim (22/12) : un **soutien de conseil** pour
 - [ ] **`statut` strict** : `kizuna statut` (PS+sh, parité) = l'état seul — les
       « actions à envisager » **retirées** de cette surface (elles vivent sur la
       surface du menu / du conseil).
-- [ ] **Le menu** : la **question** (« ce que tu veux faire ? ») + les **skills** en
-      entrées — les 5 intentions verbatim couvertes ; plus de « mode B / mode C » dans
-      l'affichage ; le gate continue de filtrer.
+- [ ] **Le menu = le cadrage** (« très cadrant, pour fixer ») : le **défaut = le
+      projet cible** (« on est bien en train de travailler sur la cible ? » — la ligne
+      d'annonce §1 + la prochaine action du projet) ; les entrées **« à côté » = les
+      skills** (configurer OpenKizuna, faire un entretien, …) — les intentions verbatim
+      couvertes ; plus de « mode B / mode C » dans l'affichage ; le gate continue de
+      filtrer.
 - [ ] **Le skill de conseil** : créé (nom + périmètre tranchés) — choisit la bonne
       méthode / activité **en l'état**, ouvert par la question, d'abord ce que
       l'utilisateur a en tête ; source = la synthèse des méthodes (pas de 2ᵉ synthèse).
