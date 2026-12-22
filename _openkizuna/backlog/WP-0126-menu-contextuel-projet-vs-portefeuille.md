@@ -8,9 +8,9 @@ phase: Execution
 roles: [cp]
 sp_id: ""
 op_id: ""
-source: "session du 22/12 (cas réel « cmdb ») : le lanceur mince d'un projet (cmdb/kizuna.ps1) delegue au bundle sans arg -> le menu complet est affiche, dont les actions PORTEFEUILLE (scan, liste, new, add, install) qui n'ont aucun sens depuis un dossier projet. Verbatim porteur : « Je suis dans un rep qui est 'un dossier projet'… je ne vois pas pourquoi il y a Configure, parce que Configure c'est une action de OpenKizuna, donc dans le corps. Ici, je doit juste avoir un lanceur pour gerer le projet courant. »"
+source: "session du 22/12 (cas réel : un projet de test externe — nom masqué, repo publique) : le lanceur mince d'un projet (<projet>/kizuna.ps1) delegue au bundle sans arg -> le menu complet est affiche, dont les actions PORTEFEUILLE (scan, liste, new, add, install) qui n'ont aucun sens depuis un dossier projet. Verbatim porteur : « Je suis dans un rep qui est 'un dossier projet'… je ne vois pas pourquoi il y a Configure, parce que Configure c'est une action de OpenKizuna, donc dans le corps. Ici, je doit juste avoir un lanceur pour gerer le projet courant. »"
 créé: 2026-12-22
-mis_a_jour: "2026-12-22 — fait (Win kizuna.win.ps1 + Unix kizuna.sh en miroir + doc install + testé sur le cas cmdb)"
+mis_a_jour: "2026-12-22 — fait (Win kizuna.win.ps1 + Unix kizuna.sh en miroir + doc install + testé sur le projet de test)"
 ---
 
 # WP-0126 — le menu sans arg est contextuel (projet vs portefeuille)
@@ -43,7 +43,7 @@ elles appartiennent au **corps du kit** (le bundle). Le menu doit devenir **cont
 - [x] **Header d'usage** des 2 scripts : la ligne `? / (aucun arg)` documente la
   contextualité (« dans un projet : le menu projet (WP-0126) »).
 - [x] **doc** : `docs/install.md` — la ligne `? / (aucun arg)` de la table du menu natif.
-- [x] **Le cas testé** : lancé depuis le dossier projet **cmdb** (`SynologyDrive\code\gitlab\cmdb`)
+- [x] **Le cas testé** : lancé depuis le dossier du projet de test (chemin omis, repo externe)
   → menu projet uniquement (pas de `scan`/`liste`/`new`/`add`/`install`), avec le pointeur
   vers le bundle ; lancé depuis un dossier **non projet** → le menu complet des 2 sections.
 

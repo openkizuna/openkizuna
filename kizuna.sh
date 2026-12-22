@@ -430,7 +430,7 @@ deploy_kit() {
   #    WP-0127 : le template = tools/templates/projet.md (VIERGE, {{NOM}}/{{DATE}}).
   #    L'ancienne source (le projet.md DU KIT — la fiche du kit, remplie) produisait des
   #    projets COPIES byte-identiques du kit : le pré-remplissage ne touchait que les
-  #    valeurs vides (key: ""), absentes d'une fiche remplie. Cas réel : cmdb (22/12).
+  #    valeurs vides (key: ""), absentes d'une fiche remplie.
   if [ -e "$target/projet.md" ]; then skipped+=("projet.md")
   elif [ -f "$ROOT/tools/templates/projet.md" ]; then
     nomsed="$(printf '%s' "$nom" | sed -e 's/[\/&\\]/\\&/g')"   # sécurise / & \

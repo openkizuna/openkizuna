@@ -316,7 +316,7 @@ function Deploy-Kit([string]$target, [string]$nom) {
   #    WP-0127 : le template = tools/templates/projet.md (VIERGE, {{NOM}}/{{DATE}}).
   #    L'ancienne source (le projet.md DU KIT - la fiche du kit, remplie) produisait des
   #    projets COPIES byte-identiques du kit : le pre-remplissage ne touchait que les
-  #    valeurs vides (key: ""), absentes d'une fiche remplie. Cas reel : cmdb (22/12).
+  #    valeurs vides (key: ""), absentes d'une fiche remplie.
   $pmdSrc = Join-Path $Root "tools/templates/projet.md"
   if (Test-Path (Join-Path $target "projet.md")) {
     $skipped += "projet.md"
