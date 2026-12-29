@@ -1,5 +1,5 @@
 ---
-wp_id: WP-0129
+wp_id: WP-0134
 titre: "Étude queue / event-driven pour les ticks — MQTT (pub/sub) vs file fichier vs SQLite/NATS"
 type: amelioration
 statut: a-faire
@@ -8,16 +8,16 @@ phase: Planification
 roles: [cp]
 sp_id: ""
 op_id: ""
-source: "session du 25/12 (porteur : « on peut envisager de mettre en service une queue (mqtt c'est ça ?) … démarre simple mais ajoutes des WP dans un track pour améliorer ça ») — suite de l'expérience automation 12 min (WP-0128)"
+source: "session du 25/12 (porteur : « on peut envisager de mettre en service une queue (mqtt c'est ça ?) … démarre simple mais ajoutes des WP dans un track pour améliorer ça ») — suite de l'expérience automation 12 min (WP-0133)"
 créé: 2026-12-25
-mis_a_jour: "2026-12-25 — tracé"
+mis_a_jour: "2026-12-29 — **renuméroté WP-0129 → WP-0134** (collision de numéro avec `WP-0129-memoire-de-noms…`, décision 29/12 « renum ») ; 2026-12-25 — tracé"
 ---
 
-# WP-0129 — Étude queue / event-driven (MQTT et alternatives)
+# WP-0134 — Étude queue / event-driven (MQTT et alternatives)
 
 ## Objectif
 
-Trancher si le tick de fond doit rester **pollé** (file fichier, WP-0128) ou passer à une
+Trancher si le tick de fond doit rester **pollé** (file fichier, WP-0133) ou passer à une
 **queue / déclenchement événementiel** — et lever l'ambiguïté « MQTT = une queue ? ».
 
 ## Critères de réalisation
@@ -28,7 +28,7 @@ Trancher si le tick de fond doit rester **pollé** (file fichier, WP-0128) ou pa
       à priorités native. Utilisable comme **déclencheur** (« un WP a été créé »), pas comme
       ordonnanceur de WPs.
 - [ ] **Comparatif** (simplicité · persistance · priorités · multi-workers · fit OpenCode V2) :
-      **file fichier + `state.json`** (WP-0128) · **SQLite** (file transactionnelle + index
+      **file fichier + `state.json`** (WP-0133) · **SQLite** (file transactionnelle + index
       priorité, 0 service) · **Redis Streams / NATS JetStream / RabbitMQ** · **MQTT** (broker).
 - [ ] **Lien avec `automation.event`** : vérifier si un MCP serveur peut exposer un push
       (event trigger) sans maintenir un broker ; sinon documenting pourquoi le `every` reste

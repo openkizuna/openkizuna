@@ -1,5 +1,5 @@
 ---
-wp_id: WP-0129
+wp_id: WP-0136
 titre: "La mémoire des habitudes — les demandes récurrentes de l'utilisateur deviennent des entrées fixes du menu (auto-apprentissage, à 2 niveaux : l'instance + le projet)"
 type: amelioration
 statut: a-faire
@@ -10,10 +10,10 @@ sp_id: ""
 op_id: ""
 source: "session du 22/12/2026 (verbatim) : « Puisqu'on utilise de l'IA. Tout ceci peut être avec une espèce d'auto-apprentissage, que ce soit au niveau de l'instance ou au niveau de chaque projet, avoir une mémoire. qui, justement, dans une discussion floue, repère que l'utilisateur vient souvent sur la même demande et elle, petit à petit, devient un élément du menu fixe. »"
 créé: 2026-12-22
-mis_a_jour: "2026-12-22 (tracé sur verbatim — face à l'implémentation de WP-0128 v3/v4)"
+mis_a_jour: "2026-12-29 — **renuméroté WP-0129 → WP-0136** (2ᵉ doublon préexistant du 22/12, découvert 29/12 à la passe « renum ») ; 2026-12-22 (tracé sur verbatim — face à l'implémentation de WP-0128 v3/v4)"
 ---
 
-# WP-0129 — La mémoire des habitudes : les demandes récurrentes → entrées fixes du menu
+# WP-0136 - La mémoire des habitudes : les demandes récurrentes → entrées fixes du menu
 
 ## Objectif
 

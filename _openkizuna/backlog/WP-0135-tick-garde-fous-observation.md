@@ -1,5 +1,5 @@
 ---
-wp_id: WP-0130
+wp_id: WP-0135
 titre: "Tick de fond — garde-fous anti-concurrence, retry push et observation des runs"
 type: amelioration
 statut: a-faire
@@ -8,12 +8,12 @@ phase: Execution
 roles: [cp]
 sp_id: ""
 op_id: ""
-source: "session du 25/12 : retour d'expérience de l'automation `every: 12 minutes` (WPs 0128/0129) + incident `fusermount3 -u -z` (cache VFS non flushé) + diffs CRLF des copies Synology Drive"
+source: "session du 25/12 : retour d'expérience de l'automation `every: 12 minutes` (WPs 0133/0134) + incident `fusermount3 -u -z` (cache VFS non flushé) + diffs CRLF des copies Synology Drive"
 créé: 2026-12-25
-mis_a_jour: "2026-12-25 — tracé"
+mis_a_jour: "2026-12-29 — **renuméroté WP-0130 → WP-0135** (regroupement du track tick en 0133/0134/0135, décision 29/12 « renum ») ; 2026-12-25 — tracé"
 ---
 
-# WP-0130 — Garde-fous du tick automatique
+# WP-0135 — Garde-fous du tick automatique
 
 ## Objectif
 

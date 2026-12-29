@@ -1,5 +1,5 @@
 ---
-wp_id: WP-0128
+wp_id: WP-0133
 titre: "Tick de fond v1 — file de tâches fichier + priorités déterministes (expérience 12 min)"
 type: amelioration
 statut: a-faire
@@ -10,10 +10,10 @@ sp_id: ""
 op_id: ""
 source: "session du 25/12 : expérience automation OpenCode V2 sur le VPS (`every: 12 minutes`, 1 WP par tick) — 36 WPs de skills posés dans les 18 modules, 4 livrés à la main, 32 restants ; remplace le bloc libre de `09 scratch/ne-pas-toucher-document-pour-taches-de-fond.md.donteditmanually` pour le périmètre code"
 créé: 2026-12-25
-mis_a_jour: "2026-12-25 — tracé (prototypé en direct par l'automation 12 min)"
+mis_a_jour: "2026-12-29 — **renuméroté WP-0128 → WP-0133** (collision de numéro avec `WP-0128-menu-annonce…`, décision 29/12 « renum ») ; 2026-12-25 — tracé (prototypé en direct par l'automation 12 min)"
 ---
 
-# WP-0128 — Tick de fond v1 : file fichier + priorités
+# WP-0133 — Tick de fond v1 : file fichier + priorités
 
 ## Objectif
 
@@ -42,7 +42,7 @@ propre, priorité explicite, traçabilité et idempotence — sans dépendre d'u
 ## Notes
 
 - **Décision « démarrer simple »** (porteur 25/12) : pas de broker pour commencer ; MQTT /
-  NATS / SQLite sont étudiés séparément dans WP-0129.
+  NATS / SQLite sont étudiés séparément dans WP-0134.
 - Le bloc `[OKIZ]` de `09 scratch/ne-pas-toucher-document-pour-taches-de-fond.md.donteditmanually`
   reste le miroir lisible côté coffre (état + consignes), pas la source de vérité.
 - **Casquette** : cp.
