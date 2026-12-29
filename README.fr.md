@@ -14,6 +14,14 @@
 >
 > **Le principe de base est volontairement simple : 1 fichier Markdown = 1 objet métier.**
 
+> **Le vocabulaire — 3 mots** : le kit gère des **activités** (l'unité de travail : un projet,
+> une action, un package de travail, un risque, une décision) ; chaque activité vit
+> physiquement dans un **dossier** (un répertoire déclaré comme « racine » de la config) ;
+> le **projet** est la première **saveur d'activité** implémentée — celle qui suit un cycle
+> PM² (phases `01..05`, gates, checklists). « Projet » désigne donc la première
+> implémentation, pas la limite du système : l'architecture n'a pas vocation à décréter
+> que toute activité est un projet (principe « Universel », ci-dessous).
+
 Chaque objet associe :
 
 - un **frontmatter structuré**, qui porte les propriétés nécessaires pour identifier, relier, filtrer, transformer ou synchroniser l'objet ;
@@ -529,6 +537,8 @@ Le contenu vit dans la doc — le readme pointe :
 
 -------------------------
 # openkizuna — assistant de constitution de projet PM² (le bundle — projets minces)
+
+> « Projet » dans cette section = la première **saveur d'activité** (cycle PM²) — le vocabulaire complet (dossier / activité / projet) est en tête de page.
 
 > **Ce que c'est** : un **assistant Markdown + protocole d'agent IA** qui t'aide à **constituer et mener un projet selon PM²** (v3.0.1). **Le projet est MINCE** : le projet = la **data** (un dossier : `projet.md` + le dossier kit `_openkizuna/` : l'état + les phases `01..05`) ; l'**outillage** (templates, checklists, protocole, harness agent) = **ce repo, le « bundle »**, pointé par la config de connexion du projet. Un projet sync chez un tiers ne porte que la doc + la config + un lanceur mince + un bootstrap qui retablit le lien vers le bundle **sans IA** (pointer / chercher / installer, annonce + confirmation à chaque action).
 >
