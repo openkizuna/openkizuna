@@ -114,9 +114,9 @@ Ils peuvent vivre dans l'espace de fichiers adapté à ton contexte :
 
 - un dossier local ;
 - un disque externe ;
-- Git ;
-- un NAS ;
-- OneDrive ;
+- un espace versionné (Git, …) ;
+- un espace réseau (NAS, …) ;
+- un drive en ligne (iCloud Drive, pCloud, Synology Drive, ownCloud, …) ;
 - un espace synchronisé ;
 - ou toute autre solution capable d'héberger des fichiers.
 

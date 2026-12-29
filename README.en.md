@@ -107,9 +107,9 @@ They can live in the file space that fits your context:
 
 - a local folder;
 - an external drive;
-- Git;
-- a NAS;
-- OneDrive;
+- a versioned space (Git, …);
+- a network space (NAS, …);
+- an online drive (iCloud Drive, pCloud, Synology Drive, ownCloud, …);
 - a synced space;
 - or any other solution able to host files.
 
