@@ -1,0 +1,20 @@
+{
+  "enabled": [
+    "linter",
+    "web-viewer",
+    "glance",
+    "opencode",
+    "delegate",
+    "plugin-compat",
+    "git",
+    "excalidraw",
+    "projects",
+    "learning",
+    "books",
+    "machines"
+  ],
+  "disabled": [
+    "dictation",
+    "claude-code"
+  ]
+}

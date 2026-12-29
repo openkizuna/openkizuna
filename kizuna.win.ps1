@@ -26,7 +26,8 @@
 #   modules          les modules declares dans modules.json (fetch + merge des skills) - WP-0113/0114/0115
 #   remark <texte>     (depuis un projet) journal des remarques au vol (remontee au projet assistant)
 #   commence <nom>     -> l'agent : ouvre opencode dans le projet (handoff)
-#   menu              les actions a envisager AU VU DE L'ETAT (projet courant ou portefeuille) - WP-0039
+#   menu              le CADRAGE (beta-v1, WP-0128) : le projet cible + la prochaine action + les entrees fixes + les activites a cote
+#   memoire           la memoire des habitudes apprises (niveaux instance + projet) - WP-0129
 #   journal-watch       watcher du journal des echanges : ouvre l'editeur de note a chaque creation/modification (WP-0049)
 #   ? / (aucun arg)    le menu (contextuel WP-0126 : dans un projet = les actions projet ; hors projet = toutes les commandes)
 #
@@ -68,6 +69,10 @@ function Get-MetaFolder {
   return "_openkizuna"
 }
 $MetaFolder = Get-MetaFolder
+
+# Version du rendu des surfaces (beta-v1, WP-0128 22/12 : le porteur compare les
+# variantes du rendu pendant la beta - la prochaine = beta-v2).
+$VERSION_MENU = "beta-v1"
 
 # Les noms du dossier kit reconnus par lecture (WP-0112, 12/12 - compat zéro-breaking) :
 # le NEUF = _openkizuna ; les anciens = _meta / _projet (les projets non migrés restent
@@ -1160,11 +1165,56 @@ function Cmd-Commence([string]$name) {
   try { opencode } finally { Pop-Location }
 }
 
-# -- Menu d'etat (WP-0039) : "kizuna menu" v1 --
-# Les actions a envisager AU VU DE L'ETAT :
-#   dans un projet  -> l'etat (phase, gate, avancement, A confirmer, roles, WPs, git) + les actions proposees
+# -- Menu CADRANT (WP-0128, beta-v1) : "kizuna menu" --
+# Le menu ne propose pas une liste, il PINCE LE CADRE (tranche 22/12) :
+#   dans un projet  -> le CADRAGE : l'annonce 1 ligne (Nom - phase - Methode - Repertoire)
+#                      + le gate + la PROCHAINE ACTION (le gate filtre) + les entrees
+#                      fixes (memoire, WP-0129) + les activites "a cote" (1 skill = 1 activite)
 #   hors projet     -> le portefeuille (projets des racines + etat du gate) + les projets a pousser
+# L'etat COMPLET (a confirmer, roles, WPs, git) = la surface "statut" (strict, sans proposition).
 # Meme regle que statut/scan : lecture determinee, source unique dans le moteur.
+
+# Memoire des habitudes (WP-0129) : les entrees FIXES (fixe: oui), 2 niveaux :
+#   projet   : <projet>/<dossier-kit>/registry/memoire.md
+#   instance : ~/.config/openkizuna/memoire.md  (hors git - pattern des capacites, N-023)
+# Format : 1 bloc par habitude, la ligne "- <description>" + une ligne "fixe: oui|non" dessous.
+function Get-MemoireFixes([string]$p) {
+  $out = @()
+  $cand = @()
+  foreach ($mn in (Get-MetaNames)) { $cand += @{ File = (Join-Path $p "$mn/registry/memoire.md"); Niveau = "projet" } }
+  $cand += @{ File = (Join-Path $env:USERPROFILE ".config/openkizuna/memoire.md"); Niveau = "instance" }
+  foreach ($c in $cand) {
+    if (-not (Test-Path $c.File)) { continue }
+    $desc = ""; $fixed = $false
+    foreach ($l in [System.IO.File]::ReadAllLines($c.File, [System.Text.Encoding]::UTF8)) {
+      if ($l -match '^\s*-\s+(.+)$' -and $l -notmatch '^\s*-\s*(fixe|date|niveau)\s*:') {
+        if ($fixed -and $desc -ne "") { $out += [pscustomobject]@{ Desc = $desc; Niveau = $c.Niveau } }
+        $desc = $Matches[1].Trim(); $fixed = $false
+      } elseif ($l -match '^\s*fixe\s*:\s*oui' -and $desc -ne "") { $fixed = $true }
+    }
+    if ($fixed -and $desc -ne "") { $out += [pscustomobject]@{ Desc = $desc; Niveau = $c.Niveau } }
+  }
+  return $out
+}
+
+function Cmd-Memoire {
+  $p = (Get-Location).Path
+  $fixes = @(Get-MemoireFixes $p)
+  Write-Host ""
+  Write-Host "=== Memoire des habitudes   ($VERSION_MENU) ==="
+  $n = 0
+  foreach ($x in $fixes) { $n++; Write-Host ("  {0}. {1}   [{2}]" -f $n, $x.Desc, $x.Niveau) }
+  if ($n -eq 0) { Write-Host "  (aucune habitude fixe pour l'instant - l'IA alimente la memoire des demandes recurrentes ; la fixation est proposee, jamais decisionne)" }
+  Write-Host ""
+  $paths = @()
+  if (Test-ProjectDir $p) {
+    foreach ($mn in (Get-MetaNames)) { $f = Join-Path $p "$mn/registry/memoire.md"; if (Test-Path $f) { $paths += $f } }
+  }
+  $fi = Join-Path $env:USERPROFILE ".config/openkizuna/memoire.md"
+  if (Test-Path $fi) { $paths += $fi }
+  foreach ($pp in $paths) { Write-Host ("  fichier : {0}" -f $pp) }
+}
+
 function Get-ProjetEtat([string]$p, [bool]$lite = $false) {
   $st = @{ phase = ""; gate = ""; gateCell = ""; avancement = ""; roles = ""; aConfirmer = 0; wps = 0; wpsHautes = ""; dirty = -1 }
   $srcFile = Get-ProjetSource $p
@@ -1250,30 +1300,46 @@ function Cmd-Menu {
     $st = Get-ProjetEtat $p
     $leaf = Split-Path $p -Leaf
     $green = $st["gateCell"].Contains($ok1) -or $st["gateCell"].Contains($ok2)
+    $fm = Read-Frontmatter (Get-ProjetSource $p)
+    $gateLbl = $st["gate"]
+    if ($gateLbl -eq "") { $gateLbl = "-" }
     Write-Host ""
-    Write-Host "=== Menu : $leaf  (les actions a envisager au vu de l'etat) ==="
-    Write-Host ("  Phase : {0}   |   Gate : {1}   |   Avancement : {2}   |   Gate check : {3}" -f $st["phase"], $st["gate"], $st["avancement"], $st["gateCell"])
-    $prop = @()
+    # L'annonce 1 ligne (WP-0128) : Nom - phase - Methode - Repertoire
+    Write-Host ("{0}  -  {1}  -  {2}  -  {3}" -f $leaf, $st["phase"], $fm["methode"], $p)
+    Write-Host ("   (gate : {0})" -f $gateLbl)
+    Write-Host ""
+    # Le cadre : on est bien sur la cible ? + la prochaine action du projet (le gate filtre)
     if (-not $green) {
-      $prop += ("Terminer la phase : le prochain artefact du referentiel (mode B/C)  ->  commence {0}   (ou : opencode dans le projet)" -f $leaf)
-      $prop += "Verifier la checklist du gate : methode/PM2/fr/checklists/gate-$($st["gate"]).md (dans le bundle)"
+      Write-Host ("  Prochaine action : completer le prochain artefact de la phase  ->  commence {0}" -f $leaf)
+      Write-Host ("  Gate a valider : methode/PM2/fr/checklists/gate-{0}.md (rien de la phase suivante tant qu'il n'est pas vert)" -f $gateLbl)
+    } else {
+      Write-Host "  Gate VERT : proposer le passage a la phase suivante (gate_suivant -> phase + 1, a valider)."
     }
-    if ([int]$st["aConfirmer"] -gt 0) { $prop += "Valider les $($st["aConfirmer"]) items [A confirmer] (preuve, pas invention - chacun a sa source)" }
-    if ($st["roles"] -eq "") { $prop += "Identifier les 4 roles piliers (sponsor / bm / cp / moe) - requis pour le gate" }
-    if ([int]$st["wps"] -gt 0) {
-      $w = "WPs ouverts : $($st["wps"])  ($MetaFolder/backlog/)"
-      if ($st["wpsHautes"] -ne "") { $w += "   haute priorite : $($st["wpsHautes"])" }
-      $prop += $w
+    # Les entrees fixes (la memoire des habitudes, WP-0129) - entre le cadre et les activites.
+    # NB : @(...) = tableau certain (PS 5.1 : .Count absent sur un objet unique non enveloppe).
+    $fixes = @(Get-MemoireFixes $p)
+    if ($fixes.Count -gt 0) {
+      Write-Host ""
+      Write-Host "  Entrees fixes (habitudes apprises) :"
+      $nf = 0
+      foreach ($x in $fixes) { $nf++; Write-Host ("  {0}. {1}   [{2}]" -f $nf, $x.Desc, $x.Niveau) }
     }
-    if ($st["dirty"] -ge 0 -and [int]$st["dirty"] -gt 0) { $prop += "Commit / push : $($st["dirty"]) fichiers modifies (repo git)" }
-    $prop += "Verifier le bundle + le harness  ->  sync"
-    $prop += "Noter une remarque au vol  ->  remark '<texte>'"
+    # Les activites "a cote" (le cadre est souple : on peut en sortir) - 1 skill = 1 activite
     Write-Host ""
-    Write-Host "  Actions a envisager :"
-    $n = 0
-    foreach ($x in $prop) { $n++; Write-Host ("  {0}. {1}" -f $n, $x) }
+    Write-Host "  A cote (les activites) :"
+    $na = 0
+    # NB (PS 5.1) : pre-calculer la 1re chaine AVANT le tableau - un "-f" en tete de liste
+    # absorberait le reste de la liste comme arguments de format (1 seul resultat).
+    $a1 = "Completer les documents recommandes  ->  commence {0}   (l'entretien du template)" -f $leaf
+    foreach ($x in @($a1,
+                     "Ajouter des elements de travail (objectifs, taches)  ->  le plan de travail / le backlog",
+                     "Configurer les preferences de l'auxiliaire  ->  configure",
+                     "Faire un audit  ->  a venir   (a tracer)",
+                     "Preparer une session avec des participants  ->  a venir   (WP-0080)",
+                     "Choisir la bonne methode / la bonne activite  ->  le skill de conseil (a venir)")) { $na++; Write-Host ("  {0}. {1}" -f $na, $x) }
     Write-Host ""
-    Write-Host "  (detail : statut   -   toutes les commandes : ?)"
+    Write-Host "  (l'etat strict : statut   -   la memoire : memoire   -   toutes les commandes : ?)"
+    Write-Host "  ($VERSION_MENU)"
   } else {
     Write-Host ""
     Write-Host "=== Menu : portefeuille  (hors projet - au vu de l'etat des racines) ==="
@@ -1318,7 +1384,7 @@ function Cmd-Menu {
                      "Creer un projet MINCE  ->  new <nom> [racine]   (-doc : sans code)",
                      "Ajouter l'assistant a un projet existant  ->  add <dossier>")) { $n++; Write-Host ("  {0}. {1}" -f $n, $x) }
     Write-Host ""
-    Write-Host "  (toutes les commandes : ?)"
+    Write-Host "  ($VERSION_MENU   -   toutes les commandes : ?)"
   }
 }
 
@@ -1438,7 +1504,8 @@ function Show-Menu-Projet {
   Write-Host "  modules            les modules declares dans modules.json (fetch + merge des skills) - WP-0113/0114/0115"
   Write-Host "  remark <texte>       journal des remarques au vol (remontee au projet assistant)"
   Write-Host "  commence <nom>       -> L'AGENT : ouvre opencode dans le projet (conduite, mode B/C)"
-  Write-Host "  menu               les actions a envisager AU VU DE L'ETAT (projet courant ou portefeuille) - WP-0039"
+  Write-Host "  menu               le CADRAGE ($VERSION_MENU) : le projet cible + la prochaine action + les entrees fixes + les activites - WP-0128"
+  Write-Host "  memoire            la memoire des habitudes apprises (entrees fixes du menu, niveaux instance + projet) - WP-0129"
   Write-Host "  journal-watch [-statut|-stop]  watcher du journal des echanges : ouvre l'editeur (note_editor) a chaque creation/modification - WP-0049"
   Write-Host "  ?                  le menu COMPLET (aussi les commandes portefeuille, qui restent invocables explicitement)"
   Write-Host ""
@@ -1472,7 +1539,8 @@ function Show-Menu-Kit {
   Write-Host "  modules            les modules declares dans modules.json (fetch + merge des skills) - WP-0113/0114/0115"
   Write-Host "  remark <texte>       journal des remarques au vol (remontee au projet assistant)"
   Write-Host "  commence <nom>       -> L'AGENT : ouvre opencode dans le projet (conduite, mode B/C)"
-  Write-Host "  menu               les actions a envisager AU VU DE L'ETAT (projet courant ou portefeuille) - WP-0039"
+  Write-Host "  menu               le CADRAGE ($VERSION_MENU) : le projet cible + la prochaine action + les entrees fixes + les activites - WP-0128"
+  Write-Host "  memoire            la memoire des habitudes apprises (entrees fixes du menu, niveaux instance + projet) - WP-0129"
   Write-Host "  journal-watch [-statut|-stop]  watcher du journal des echanges : ouvre l'editeur (note_editor) a chaque creation/modification - WP-0049"
   Write-Host "  ? / (aucun arg)      ce menu (toutes les commandes)"
   Write-Host ""
@@ -1624,6 +1692,7 @@ switch -regex ($c) {
   }
   '^commence$' { Cmd-Commence $args[1] }
   '^menu$' { Cmd-Menu }
+  '^memoire$' { Cmd-Memoire }
   '^journal-watch$' { $ex = @(); if ($args.Count -ge 2) { $ex = @($args[1..($args.Count - 1)]) }; Cmd-JournalWatch $ex }
   '^\?$' { Show-Menu-Kit }
   default {
@@ -1637,7 +1706,8 @@ switch -regex ($c) {
                 "new - creer un projet MINCE",
                 "add - ajouter l'assistant a un dossier existant",
                 "commence - ouvrir un projet avec l'agent",
-                 "menu - les actions a envisager au vu de l'etat",
+                 "menu - le cadrage (projet cible + prochaine action + entrees fixes + activites)",
+                  "memoire - la memoire des habitudes (entrees fixes du menu)",
                  "annuler")
       $n = Ask-Choix "Que veux-tu faire ?" $cmds 1
       switch ($n) {
@@ -1648,6 +1718,7 @@ switch -regex ($c) {
         5 { Cmd-Add "" }
         6 { Cmd-Commence "" }
         7 { Cmd-Menu }
+        8 { Cmd-Memoire }
         default { Write-Host "  Annule." }
       }
       return

@@ -10,7 +10,7 @@ sp_id: ""
 op_id: ""
 source: "session du 22/12/2026 (réflexion générale OpenKizuna, née du test du menu dans un projet de test externe — sans nom dans ce repo, instruction porteur 22/12) — verbatim : « Quand je suis dans un projet je suis là pour le projet. Ca pourrait être rappelé ici : Annonce de session : devant le nom rappeller les éléments de la fiche projet en une ligne : Nom - phase - Méthode - Répertoire. pas besoin de la ligne vide dans le tableau. » + « Mode ABC ca ne parle pas aux gens. Il [doit] poser la question sur ce que l'utilisateur veut faire et lui proposer selon le statut » (5 intentions verbatim ci-dessous) + « il y a tellement de possibilités pour l'auxiliaire. Qu'il ne devrait pas y avoir amené trop. Strict. Un simple statut. doit laisser l'utilisateur faire sa demande. Le menu lui va venir plus de skills. Donc on va devoir mettre en place, pour tout OpenKizuna, un skill de soutien, de conseil pour choisir la bonne méthode ou la bonne activité à faire en l'état. Mais toujours en laissant comprendre à l'utilisateur que l'on fait d'abord ce que lui a en tête. » + « Cela a toute mon hésitation, et j'ai envie de dire il faut que le menu y soit très cadrant pour fixer. Le cadre de l'activité est très souple. pour ce qu'on va faire, c'est-à-dire cadrer si on est bien en train de travailler sur le projet cible, et d'ailleurs ça doit être le comportement par défaut, ou si on veut faire quelque chose d'un côté, comme configurer OpenKizuna ou comment faire de l'entretien ou des trucs comme ça. » (tranché 22/12 — le menu = le cadrage par défaut, pas une liste de propositions)"
 créé: 2026-12-22
-mis_a_jour: "2026-12-22 (tracé sur verbatim — feedback du test terrain de WP-0039/N-047 ; **v2 22/12** : la réflexion est plus large que le menu — les 3 surfaces strictes + le skill de conseil ; **v3 22/12** : tranché — le menu = « très cadrant, pour fixer », le **comportement PAR DÉFAUT = le projet cible** (« on travaille bien sur la cible ? ») + les entrées « à côté » = les skills (configurer OpenKizuna, faire un entretien, …) ; le conseil = une entrée « à côté », le menu n'est PAS remplacé par le conseil ; **traces du projet de test purgées 22/12** : repo public = aucune référence au projet de test)"
+mis_a_jour: "2026-12-22 (tracé sur verbatim — feedback du test terrain de WP-0039/N-047 ; **v2 22/12** : la réflexion est plus large que le menu — les 3 surfaces strictes + le skill de conseil ; **v3 22/12** : tranché — le menu = « très cadrant, pour fixer », le **comportement PAR DÉFAUT = le projet cible** (« on travaille bien sur la cible ? ») + les entrées « à côté » = les skills (configurer OpenKizuna, faire un entretien, …) ; le conseil = une entrée « à côté », le menu n'est PAS remplacé par le conseil ; **v4 22/12** : **versionné `beta-v1`** (le porteur compare les versions pendant la bêta) + la section **Entrées fixes = la mémoire des habitudes** (WP-0129) + le nom d'affichage (openkizuna vs okiz) = [À confirmer], pas d'invention ; **traces du projet de test purgées 22/12** : repo public = aucune référence au projet de test)"
 ---
 
 # WP-0128 — La posture de l'auxiliaire : surfaces strictes, demandes d'abord, le menu par les skills
@@ -126,6 +126,29 @@ Le **nouveau skill** demandé verbatim (22/12) : un **soutien de conseil** pour
   `[À trancher à l'implémentation : la forme exacte du défaut (la ligne d'annonce §1 +
   la prochaine action du projet) + l'ordre des entrées « à côté ».]`
 
+## 5. Versionné `beta-v1` (22/12)
+
+Le porteur (22/12) : **« Face à l'implémentation de V3, mais en gardant cette mention
+V3, comme ça on va pouvoir en comparer plusieurs tant qu'on est en OpenKizuna, de type
+bêta développement. »**
+
+- **Cette implémentation est versionnée `beta-v1`** : le versionnage porte **le rendu
+  des surfaces** (l'annonce + `menu` + `statut`), pas le moteur.
+- **La mention dans le rendu** : chaque surface affiche sa version (`menu` : le titre
+  du cadre porte `(beta-v1)` ; `statut` : la ligne de source porte `(beta-v1)`) —
+  **lisible à l'œil** lors de la comparaison des versions.
+- **La constante** : 1 variable `VERSION_MENU` (en tête de `kizuna.win.ps1` +
+  `kizuna.sh`, en parité) = `beta-v1` — la prochaine variante (autre forme du
+  cadrage, autre ordre des entrées) = `beta-v2`, et c'est le porteur qui **compare**
+  les rendus (bêta développement : rien n'est figé tant que le porteur n'a pas tranché
+  entre les variantes).
+- **Le nom d'affichage (22/12)** : le porteur signale la confusion **openkizuna vs
+  okiz** — les **2 noms coexistent** dans le kit (le nom produit tranché 11/12 =
+  **openkizuna** ; `okiz` = le raccourci d'entrée, D2 15/12 ; la convention des
+  modules du 21/12 parle « okiz »). **Le choix du nom dans l'affichage du menu =
+  [À confirmer par le porteur]** — `beta-v1` utilise **openkizuna** (le tranché 11/12)
+  et le point ouvert est noté, **pas tranché à la place du porteur**.
+
 ## Les critères de réalisation
 
 - [ ] **L'annonce** : 1 ligne `Nom — phase — Méthode — Répertoire` (+ gate) dans le
@@ -147,9 +170,14 @@ Le **nouveau skill** demandé verbatim (22/12) : un **soutien de conseil** pour
       comme règle d'affichage (`AGENT-projet.md` §4 — la voix + le protocole de session).
 - [ ] **L'intention « audit »** : tracée (skill + WP dédié) — le menu l'affiche avec
       son état (« à venir »).
-- [ ] **Recette** : `kizuna statut` (strict) + `kizuna menu` (question + skills) +
-      le skill de conseil, dans un projet (sandbox ou projet de test) et hors projet ;
-      parité PS/bash.
+- [ ] **Versionné `beta-v1`** : la constante `VERSION_MENU` (PS+sh, parité) + la
+      mention `(beta-v1)` dans le rendu `menu` + `statut` (§5).
+- [ ] **La mémoire (WP-0129)** : la section **« Entrées fixes »** du menu (habitudes
+      apprises, niveaux instance + projet — le WP-0129 porte le cycle d'apprentissage,
+      ce WP porte la place dans le rendu).
+- [ ] **Recette** : `kizuna statut` (strict) + `kizuna menu` (cadrage + entrées fixes +
+      skills) + le skill de conseil, dans un projet (sandbox ou projet de test) et hors
+      projet ; parité PS/bash.
 - [ ] **Docs** : `README.fr.md`/`README.en.md` + `docs/install.md` — les surfaces à
       jour (aucun nom de projet réel dans les exemples).
 
@@ -165,7 +193,9 @@ Le **nouveau skill** demandé verbatim (22/12) : un **soutien de conseil** pour
   mécanique du build) — `registry/decisions.md`.
 - **Affinités** : **N-047** (le harness déployé dans un projet, incompréhensible pour
   l'utilisateur — même fil : la séparation des niveaux portefeuille/projet dans
-  l'affichage) · **WP-0039** (le menu v1 — la surface « actions à envisager » d'où ce
+  l'affichage) · **WP-0129** (la mémoire des habitudes — les demandes récurrentes
+  deviennent des entrées fixes du menu : la section « Entrées fixes » de ce WP) ·
+  **WP-0039** (le menu v1 — la surface « actions à envisager » d'où ce
   WP naît) · **WP-0121** (menus okiz v2 : boucle + pédagogie + pagination — le
   menu=skills s'y greffe ; à trancher si WP-0039 est absorbé, l'audit WP-0122
   tranchera) · **WP-0080** (l'intention 5) · **WP-0126** (menu contextuel projet vs

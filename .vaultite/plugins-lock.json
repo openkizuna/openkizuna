@@ -1,0 +1,65 @@
+{
+  "books": {
+    "source": "Vaultite/plugins/books",
+    "repo": "Vaultite/plugins",
+    "tag": "books/v1.0.1",
+    "commit": "26e1e53fdd15b23ab4b0f2b47f1f60d614aa1c0f",
+    "version": "1.0.1",
+    "hash": "567e2708edd231b3",
+    "installed": "2026-12-19"
+  },
+  "excalidraw": {
+    "source": "Vaultite/plugins/excalidraw",
+    "repo": "Vaultite/plugins",
+    "tag": "excalidraw/v1.1.3",
+    "commit": "bf6eee1445e563f3a24aa2ca7d9cec52a2e37d67",
+    "version": "1.1.3",
+    "hash": "e35df6eff12ab7bd",
+    "installed": "2026-12-19"
+  },
+  "git": {
+    "source": "Vaultite/plugins/git",
+    "repo": "Vaultite/plugins",
+    "tag": "git/v1.0.1",
+    "commit": "657e92a303d44e58144a936a7b26b92630248c17",
+    "version": "1.0.1",
+    "hash": "3c316bc467eb0e00",
+    "installed": "2026-12-19"
+  },
+  "learning": {
+    "source": "Vaultite/plugins/learning",
+    "repo": "Vaultite/plugins",
+    "tag": "learning/v1.0.0",
+    "commit": "fa9a82bad699995dc5c55aa2489ccd9ac62f3e28",
+    "version": "1.0.0",
+    "hash": "c31eed5250225736",
+    "installed": "2026-12-19"
+  },
+  "opencode": {
+    "source": "Vaultite/plugins/opencode",
+    "repo": "Vaultite/plugins",
+    "tag": "opencode/v1.2.1",
+    "commit": "32571527d9c44ec164d1b3b154ff93f92b02fffd",
+    "version": "1.2.1",
+    "hash": "fe83eb97eb965655",
+    "installed": "2026-12-19"
+  },
+  "plugin-compat": {
+    "source": "Vaultite/plugins/plugin-compat",
+    "repo": "Vaultite/plugins",
+    "tag": "plugin-compat/v1.4.2",
+    "commit": "ee7010c2aa3cc50ef99ca4cf64ec1aa5bd1c26ad",
+    "version": "1.4.2",
+    "hash": "1b3d3bee48750c05",
+    "installed": "2026-12-19"
+  },
+  "projects": {
+    "source": "Vaultite/plugins/projects",
+    "repo": "Vaultite/plugins",
+    "tag": "projects/v1.0.0",
+    "commit": "fa9a82bad699995dc5c55aa2489ccd9ac62f3e28",
+    "version": "1.0.0",
+    "hash": "eb729c28cc0f9176",
+    "installed": "2026-12-19"
+  }
+}

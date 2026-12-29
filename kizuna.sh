@@ -40,6 +40,10 @@ esac
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# Version du rendu des surfaces (beta-v1, WP-0128 22/12 : le porteur compare les
+# variantes du rendu pendant la bête — la prochaine = beta-v2).
+VERSION_MENU="beta-v1"
+
 # ── Modules (WP-0113/0114/0115 v0) ──────────────────────────────────────────
 # 1 module = 1 repo ; le bundle les met en cache sous modules/<repo>/ et les merge :
 #   methode/<NOM>/ + .opencode/skills/. (voir Cmd-Modules de kizuna.win.ps1, parité bash.)
@@ -1339,17 +1343,79 @@ cmd_remark() {
   echo "  Pour une amélioration du kit : ajouter [pour l'assistant] dans l'entrée."
 }
 
-# ── Menu d'état (WP-0039) : "kizuna menu" v1 ─────────────────────────────
-# Les actions à envisager AU VU DE L'ÉTAT :
-#   dans un projet  -> l'état (phase, gate, avancement, À confirmer, rôles, WPs, git) + actions proposées
+# ── Menu CADRANT (WP-0128, beta-v1) : "kizuna menu" ─────────────
+# Le menu ne propose pas une liste, il PINCE LE CADRE (tranché 22/12) :
+#   dans un projet  -> le CADRAGE : l'annonce 1 ligne (Nom - phase - Méthode - Répertoire)
+#                      + le gate + la PROCHAINE ACTION (le gate filtre) + les entrées
+#                      fixes (mémoire, WP-0129) + les activités "côté" (1 skill = 1 activité)
 #   hors projet     -> le portefeuille (projets des racines + état du gate) + les projets à pousser
+# L'état COMPLET (à confirmer, rôles, WPs, git) = la surface "statut" (strict, sans proposition).
+# Même règle que statut/scan : lecture déterministe, source unique dans le moteur.
+#
+# mémoire des habitudes (WP-0129) : les entrées FIXES (fixe: oui), 2 niveaux :
+#   projet   : <projet>/<dossier-kit>/registry/memoire.md
+#   instance : ~/.config/openkizuna/memoire.md  (hors git - pattern des capacités, N-023)
+# Format : 1 bloc par habitude, la ligne "- <description>" + une ligne "fixe: oui|non" dessous.
+memoire_fixes() {
+  local p="$1" f desc="" fixed=0 line
+  local cands=()
+  for mn in $(get_meta_names); do cands+=("$p/$mn/registry/memoire.md|projet"); done
+  cands+=("$HOME/.config/openkizuna/memoire.md|instance")
+  for f in "${cands[@]}"; do
+    local file="${f%|*}" niv="${f#*|}"
+    [ -f "$file" ] || continue
+    desc=""; fixed=0
+    while IFS= read -r line || [ -n "$line" ]; do
+      if printf '%s' "$line" | grep -qE '^[[:space:]]*-[^-]' && ! printf '%s' "$line" | grep -qE '^[[:space:]]*-[[:space:]]*(fixe|date|niveau)[[:space:]]*:'; then
+        if [ "$fixed" = "1" ] && [ -n "$desc" ]; then
+          printf '%s\n' "$desc|$niv"
+        fi
+        desc="$(printf '%s' "$line" | sed -E 's/^[[:space:]]*-[[:space:]]*//;s/[[:space:]]+$//')"
+        fixed=0
+      elif printf '%s' "$line" | grep -qE '^[[:space:]]*fixe[[:space:]]*:[[:space:]]*oui' && [ -n "$desc" ]; then
+        fixed=1
+      fi
+    done < "$file"
+    if [ "$fixed" = "1" ] && [ -n "$desc" ]; then
+      printf '%s\n' "$desc|$niv"
+    fi
+  done
+  return 0
+}
+
+cmd_memoire() {
+  local p; p="$(pwd)"
+  local n=0 line
+  echo ""
+  echo "=== Mémoire des habitudes   ($VERSION_MENU) ==="
+  while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    n=$((n+1))
+    printf '  %s. %s   [%s]\n' "$n" "${line%|*}" "${line#*|}"
+  done <<< "$(memoire_fixes "$p")"
+  if [ "$n" = "0" ]; then
+    echo "  (aucune habitude fixe pour l'instant - l'IA alimente la mémoire des demandes récurrentes ; la fixation est proposée, jamais décidée)"
+  fi
+  echo ""
+  local f mn
+  if is_projet "$p"; then
+    for mn in $(get_meta_names); do
+      f="$p/$mn/registry/memoire.md"
+      [ -f "$f" ] && echo "  fichier : $f"
+    done
+  fi
+  f="$HOME/.config/openkizuna/memoire.md"
+  if [ -f "$f" ]; then echo "  fichier : $f"; fi
+  return 0
+}
+
 # projet_etat <dossier> [lite] : écrit l'état au format clé=valeur (1 par ligne)
 projet_etat() {
   local p="$1" lite="${2:-}"
   local src
   src="$(projet_source "$p")"
   if [ ! -f "$src" ]; then
-    printf 'phase=\ngate=\ngatecell=\navancement=\nroles=\naconfirmer=0\nwps=0\nwps_hautes=\ndirty=-1\n'
+    printf 'phase=\ngate=\nmethode=\ngatecell=\navancement=\nroles=\naconfirmer=0\nwps=0\nwps_hautes=\ndirty=-1\n'
     return
   fi
   local phase gate roles
@@ -1367,8 +1433,11 @@ projet_etat() {
       if (name=="Phase" || name ~ /^-+$/) next;
       if (index(name, cp) == 1) { printf "%s\t%s", cc[4], cc[5]; exit }
     }' "$src")"
+  local methode
+  methode="$(awk '{sub(/\r$/,"")} /^---$/{c++;next} c==1{if(/^methode:/){sub(/^methode:[ \t]*/,""); gsub(/^"|"$/,""); print; exit}}' "$src")"
   printf 'phase=%s\n' "$phase"
   printf 'gate=%s\n' "$gate"
+  printf 'methode=%s\n' "$methode"
   printf 'gatecell=%s\n' "$(printf '%s' "$cur" | cut -f2)"
   printf 'avancement=%s\n' "$(printf '%s' "$cur" | cut -f1)"
   printf 'roles=%s\n' "$roles"
@@ -1426,11 +1495,12 @@ cmd_menu() {
   local p; p="$(pwd)"
   local ok1="☑" ok2="✅" dash="—"
   if is_projet "$p"; then
-    local phase="" gate="" gatecell="" avancement="" roles="" aconf=0 wps=0 whautes="" dirty=-1
+    local phase="" gate="" methode="" gatecell="" avancement="" roles="" aconf=0 wps=0 whautes="" dirty=-1
     while IFS='=' read -r k v; do
       case "$k" in
         phase) phase="$v";;
         gate) gate="$v";;
+        methode) methode="$v";;
         gatecell) gatecell="$v";;
         avancement) avancement="$v";;
         roles) roles="$v";;
@@ -1443,34 +1513,40 @@ cmd_menu() {
     local leaf; leaf="$(basename "$p")"
     local green=0
     case "$gatecell" in "$ok1"*|"$ok2"*) green=1;; esac
+    local gate_lbl="${gate:-?}"
     echo ""
-    echo "=== Menu : $leaf  (les actions à envisager au vu de l'état) ==="
-    printf '  Phase : %s   |   Gate : %s   |   Avancement : %s   |   Gate check : %s\n' "${phase:-?}" "${gate:-?}" "${avancement:-?}" "${gatecell:-?}"
+    # L'annonce 1 ligne (WP-0128) : Nom - phase - Méthode - Répertoire
+    printf '%s  -  %s  -  %s  -  %s\n' "$leaf" "${phase:-?}" "${methode:-?}" "$p"
+    printf '   (gate : %s)\n' "$gate_lbl"
     echo ""
-    echo "  Actions à envisager :"
-    local n=0 wt
+    # Le cadre : on est bien sur la cible ? + la prochaine action du projet (le gate filtre)
     if [ "$green" -eq 0 ]; then
-      n=$((n+1)); printf '  %s. Terminer la phase : le prochain artefact du référentiel (mode B/C)  ->  commence %s   (ou : opencode dans le projet)\n' "$n" "$leaf"
-      n=$((n+1)); printf '  %s. Vérifier la checklist du gate : methode/PM2/fr/checklists/gate-%s.md (dans le bundle)\n' "$n" "${gate:-?}"
+      printf '  Prochaine action : compléter le prochain artefact de la phase  ->  commence %s\n' "$leaf"
+      printf '  Gate à valider : methode/PM2/fr/checklists/gate-%s.md (rien de la phase suivante tant qu’il n’est pas vert)\n' "$gate_lbl"
+    else
+      echo "  Gate VERT : proposer le passage à la phase suivante (gate_suivant -> phase + 1, à valider)."
     fi
-    if [ "${aconf:-0}" -gt 0 ] 2>/dev/null; then
-      n=$((n+1)); printf '  %s. Valider les %s items [À confirmer] (preuve, pas invention — chacun a sa source)\n' "$n" "$aconf"
-    fi
-    if [ -z "$roles" ]; then
-      n=$((n+1)); echo "  $n. Identifier les 4 rôles piliers (sponsor / bm / cp / moe) — requis pour le gate"
-    fi
-    if [ "${wps:-0}" -gt 0 ] 2>/dev/null; then
-      wt="WPs ouverts : $wps  ($META/backlog/)"
-      [ -n "$whautes" ] && wt="$wt   haute priorité : $whautes"
-      n=$((n+1)); echo "  $n. $wt"
-    fi
-    if [ "${dirty:--1}" -ge 0 ] 2>/dev/null && [ "${dirty:-0}" -gt 0 ] 2>/dev/null; then
-      n=$((n+1)); printf '  %s. Commit / push : %s fichiers modifiés (repo git)\n' "$n" "$dirty"
-    fi
-    n=$((n+1)); echo "  $n. Vérifier le bundle + le harness  ->  sync"
-    n=$((n+1)); echo "  $n. Noter une remarque au vol  ->  remark '<texte>'"
+    # Les entrées fixes (la mémoire des habitudes, WP-0129) - entre le cadre et les activités
+    local nf=0 fixline
+    while IFS= read -r fixline; do
+      [ -n "$fixline" ] || continue
+      if [ "$nf" = "0" ]; then echo ""; echo "  Entrées fixes (habitudes apprises) :"; fi
+      nf=$((nf+1))
+      printf '  %s. %s   [%s]\n' "$nf" "${fixline%|*}" "${fixline#*|}"
+    done <<< "$(memoire_fixes "$p")"
+    # Les activités "côté" (le cadre est souple : on peut en sortir) - 1 skill = 1 activité
     echo ""
-    echo "  (détail : statut   -   toutes les commandes : ?)"
+    echo "  Côté (les activités) :"
+    local na=0
+    na=$((na+1)); printf '  %s. Compléter les documents recommandés  ->  commence %s   (l’entretien du template)\n' "$na" "$leaf"
+    na=$((na+1)); echo "  $na. Ajouter des éléments de travail (objectifs, tâches)  ->  le plan de travail / le backlog"
+    na=$((na+1)); echo "  $na. Configurer les préférences de l’auxiliaire  ->  configure"
+    na=$((na+1)); echo "  $na. Faire un audit  ->  à venir   (à tracer)"
+    na=$((na+1)); echo "  $na. Préparer une session avec des participants  ->  à venir   (WP-0080)"
+    na=$((na+1)); echo "  $na. Choisir la bonne méthode / la bonne activité  ->  le skill de conseil (à venir)"
+    echo ""
+    echo "  (l’état strict : statut   -   la mémoire : memoire   -   toutes les commandes : ?)"
+    echo "  ($VERSION_MENU)"
   else
     echo ""
     echo "=== Menu : portefeuille  (hors projet — au vu de l'état des racines) ==="
@@ -1531,7 +1607,7 @@ cmd_menu() {
     n=$((n+1)); echo "  $n. Créer un projet MINCE  ->  new <nom> [racine]   (-doc : sans code)"
     n=$((n+1)); echo "  $n. Ajouter l'assistant à un projet existant  ->  add <dossier>"
     echo ""
-    echo "  (toutes les commandes : ?)"
+    echo "  ($VERSION_MENU   -   toutes les commandes : ?)"
   fi
 }
 
@@ -1675,7 +1751,8 @@ show_menu_projet() {
   modules            les modules déclarés dans modules.json (fetch + merge des skills) — WP-0113/0114/0115
   remark <texte>       journal des remarques au vol (remontée au projet assistant)
   commence <nom>       → L'AGENT : ouvre opencode dans le projet (conduite, mode B/C)
-   menu                 les actions à envisager AU VU DE L'ÉTAT (projet courant ou portefeuille) — WP-0039
+   menu                 le CADRAGE ($VERSION_MENU) : le projet cible + la prochaine action + les entrées fixes + les activités — WP-0128
+   memoire            la mémoire des habitudes apprises (entrées fixes du menu, niveaux instance + projet) — WP-0129
    journal-watch [-statut|-stop]  watcher du journal des échanges : ouvre l'éditeur (note_editor) à chaque création/modification — WP-0049
   ?                  le menu COMPLET (aussi les commandes portefeuille, qui restent invocables explicitement)
 
@@ -1711,7 +1788,8 @@ show_menu_kit() {
   modules            les modules déclarés dans modules.json (fetch + merge des skills) — WP-0113/0114/0115
   remark <texte>       journal des remarques au vol (remontée au projet assistant)
   commence <nom>       → L'AGENT : ouvre opencode dans le projet (conduite, mode B/C)
-   menu                 les actions à envisager AU VU DE L'ÉTAT (projet courant ou portefeuille) — WP-0039
+   menu                 le CADRAGE ($VERSION_MENU) : le projet cible + la prochaine action + les entrées fixes + les activités — WP-0128
+   memoire            la mémoire des habitudes apprises (entrées fixes du menu, niveaux instance + projet) — WP-0129
    journal-watch [-statut|-stop]  watcher du journal des échanges : ouvre l'éditeur (note_editor) à chaque création/modification — WP-0049
   ? / (aucun arg)      ce menu (toutes les commandes)
 
@@ -1752,6 +1830,7 @@ case "$c" in
     cmd_remark "$*" ;;
   commence) cmd_commence "${2:-}" ;;
   menu) cmd_menu ;;
+  memoire) cmd_memoire ;;
   journal-watch) shift; cmd_journal_watch "$@" ;;
   \?) show_menu_kit ;;
   *)
@@ -1766,7 +1845,8 @@ case "$c" in
         "new - créer un projet MINCE" \
         "add - ajouter l'assistant à un dossier existant" \
         "commence - ouvrir un projet avec l'agent" \
-        "menu - les actions à envisager au vu de l'état" \
+        "menu - le cadrage (projet cible + prochaine action + entrées fixes + activités)" \
+        "memoire - la mémoire des habitudes (entrées fixes du menu)" \
         "annuler" || { echo "  Annulé."; exit 0; }
       case "$REPLY" in
         1) cmd_scan ;;
@@ -1776,6 +1856,7 @@ case "$c" in
         5) cmd_add "" ;;
         6) cmd_commence "" ;;
         7) cmd_menu ;;
+        8) cmd_memoire ;;
         *) echo "  Annulé." ;;
       esac
       exit 0

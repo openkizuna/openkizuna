@@ -164,7 +164,7 @@ Cela ouvre la voie aux connecteurs avec les outils réellement utilisés par les
 
 ## Et l'assistance dans tout ça ?
 
-Il reste important, mais il n'est plus nécessaire de considérer **l'assistance comme le cœur du système**.
+Elle reste importante, mais il n'est plus nécessaire de considérer **l'assistance comme le cœur du système**.
 
 L'assistance est une manière d'interagir avec ces objets.
 
